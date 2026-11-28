@@ -1,0 +1,22 @@
+node_modules/
+dist/
+.vite/
+*.local
+.DS_Store
+
+# 数据缓存（体积大、可由 sync 脚本重新生成）
+data/raw/*.lua
+
+# 运行日志
+*.log
+
+# pnpm 本地仓库
+.pnpm-store/
+
+# ---- 桌面版 ----
+# 第三方缓存：WebView2 SDK / rcedit，由 desktop/download.cjs 按需下载（约 62 MB）
+desktop/vendors/
+# 构建产物：单文件 exe 与快捷方式（每次构建重新生成）
+desktop/dist/
+# 构建中间产物：图标由 gen-icon 生成，desktop-tools.exe 由 csc 编译
+desktop/assets/

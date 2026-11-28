@@ -1,0 +1,163 @@
+/**
+ * 单元格片段：档位 chip、稀有度、出处 chip、掉落 chip 等。
+ * 用 h() 拼，方便被列定义直接调用。
+ *
+ * 关于交互：所有游戏文本都带 `data-copy`，由 core/copy.ts 的全局监听器负责复制。
+ * 本身可点开的 chip（出处、掉落、遗物）仍然保留自己的 click：
+ *  - 单击 = 复制文本（不会冒泡到行，所以不会打开详情）
+ *  - Alt + 单击 = 执行它原本的动作（打开详情 / 聚焦出处）
+ * 行点击（非 chip 区域）照旧打开详情。
+ */
+import { h, type VNode } from 'vue';
+import type { RelicDropBrief, RelicLocation } from '@shared/types.ts';
+import { RARITY_CN, TIER_CN } from '@shared/constants.ts';
+import { chanceClass, dFull, dPlanet, dType, fmtChance, fmtLevel } from '@/core/format.ts';
+
+/** 是否按住了 Alt（Alt + 单击 = 走 chip 原本的动作） */
+function withAlt(e: MouseEvent): boolean {
+  return e.altKey;
+}
+
+/** 档位 chip（只显示中文：古纪 / 前纪 / 中纪 / 后纪 / 安魂） */
+export function tierChip(tier: string): VNode {
+  const cn = TIER_CN[tier] ?? tier;
+  return h('span', { class: `tier tier-${tier}`, 'data-copy': cn, 'data-copy-en': tier }, cn);
+}
+
+/** 稀有度 */
+export function rarityBadge(rarity: string): VNode {
+  const cls = rarity === 'Rare' ? 'r' : rarity === 'Uncommon' ? 'u' : 'c';
+  return h('span', { class: `drop ${cls}` }, RARITY_CN[rarity] ?? rarity);
+}
+
+/** 通用 badge（ok / no / partial / cn / warn） */
+export function badge(text: string, cls = ''): VNode {
+  return h('span', { class: `badge ${cls}`.trim() }, text);
+}
+
+/** 「详情 ›」提示 */
+export function detailHint(text = '详情 ›'): VNode {
+  return h('span', { class: 'rowinfo noRowClick' }, text);
+}
+
+/** 灰色占位 */
+export function muted(text = '—'): VNode {
+  return h('span', { class: 'muted' }, text);
+}
+
+/** 一个出处 chip（地图 · 节点 · 任务类型 · 轮次 · 概率） */
+export function locChip(loc: RelicLocation, onFocus: (loc: RelicLocation) => void): VNode {
+  const children: VNode[] = [];
+  const planet = dPlanet(loc.planet, loc.planetCN);
+  children.push(h('span', { class: 'pl' }, planet));
+
+  const showNode = Boolean(loc.node) && loc.node !== loc.planet && loc.node !== loc.type;
+  if (showNode) children.push(h('span', { class: 'nd' }, loc.node));
+
+  const type = loc.type ? dType(loc.type, loc.typeCN) : '';
+  if (loc.type) {
+    children.push(h('span', { class: 'tp' }, `${showNode ? ' · ' : ''}${type}`));
+  }
+  if (loc.rotation) children.push(h('span', { class: 'rot' }, `轮次 ${loc.rotation}`));
+  if (loc.radiant) children.push(h('span', { class: 'rd' }, '光辉'));
+
+  const chance = fmtChance(loc.chance);
+  if (chance) children.push(h('span', { class: `pc ${chanceClass(loc.chance)}`.trim() }, chance));
+
+  // 复制内容是「地图 · 节点 · 任务类型」这种可直接拿去检索的短串，不含轮次与概率
+  const copyText = [planet, showNode ? loc.node : '', type].filter(Boolean).join(' · ');
+
+  const title = [
+    `节点：${loc.node || loc.planet}`,
+    loc.type ? `任务类型：${loc.type}` : '',
+    loc.minLevel != null || loc.maxLevel != null ? `等级：${fmtLevel(loc.minLevel, loc.maxLevel)}` : '',
+    loc.darkSector ? '黑暗地带' : '',
+    loc.archwing ? 'Archwing' : '',
+    loc.synthetic ? '该出处没有固定星图节点，按掉落表名称归并' : '',
+    chance ? `概率：${chance}` : '',
+    '',
+    '单击复制 · Alt+单击聚焦',
+  ]
+    .filter((line, i, arr) => line !== '' || i === arr.length - 2)
+    .join('\n');
+
+  return h(
+    'span',
+    {
+      class: `loc clickable noRowClick${loc.synthetic ? ' syn' : ''}`,
+      title,
+      'data-copy': copyText,
+      onClick: (e: MouseEvent) => {
+        e.stopPropagation();
+        if (withAlt(e)) onFocus(loc);
+      },
+    },
+    children,
+  );
+}
+
+/** 出处列表：最多 max 个，超出折叠为 `+N 更多` */
+export function locList(
+  locs: RelicLocation[],
+  onFocus: (loc: RelicLocation) => void,
+  max = 3,
+): Array<VNode | string> {
+  if (!locs.length) return [h('span', { class: 'locs-none' }, '—')];
+  const shown: VNode[] = locs.slice(0, max).map((loc) => locChip(loc, onFocus));
+  if (locs.length > max) {
+    shown.push(h('span', { class: 'locmore noRowClick' }, `+${locs.length - max} 更多`));
+  }
+  return [h('span', { class: 'locwrap' }, shown)];
+}
+
+/** 掉落 chip（单击复制部件名，Alt + 单击跳到物品详情） */
+export function dropChip(
+  d: RelicDropBrief,
+  rarity: 'Common' | 'Uncommon' | 'Rare',
+  onItem: (item: string) => void,
+): VNode {
+  const cls = rarity === 'Rare' ? 'r' : rarity === 'Uncommon' ? 'u' : 'c';
+  const text = dFull(d);
+  return h(
+    'span',
+    {
+      class: `drop ${cls} clickable noRowClick`,
+      title: `${d.full}\n\n单击复制 · Alt+单击查看物品详情`,
+      'data-copy': text,
+      'data-copy-en': d.full,
+      onClick: (e: MouseEvent) => {
+        e.stopPropagation();
+        if (withAlt(e)) onItem(d.item);
+      },
+    },
+    text,
+  );
+}
+
+/** 一组掉落 chip；空时显示 — */
+export function dropChips(
+  list: RelicDropBrief[],
+  rarity: 'Common' | 'Uncommon' | 'Rare',
+  onItem: (item: string) => void,
+): Array<VNode | string> {
+  if (!list.length) return [muted()];
+  return list.map((d) => dropChip(d, rarity, onItem));
+}
+
+/** 可点击遗物 chip（部件表 / 物品总览用），入库的加删除线。单击复制，Alt + 单击打开 */
+export function relicChip(name: string, vaulted: boolean, onOpen: (name: string) => void): VNode {
+  const state = vaulted ? '已入库' : '当前在库';
+  return h(
+    'span',
+    {
+      class: `chip relicchip noRowClick${vaulted ? ' vault' : ''}`,
+      title: `${name}（${state}）\n\n单击复制 · Alt+单击查看详情`,
+      'data-copy': name,
+      onClick: (e: MouseEvent) => {
+        e.stopPropagation();
+        if (withAlt(e)) onOpen(name);
+      },
+    },
+    name,
+  );
+}

@@ -1,0 +1,322 @@
+[
+ {
+  "relic": "Lith A13",
+  "tier": "Lith",
+  "introduced": "44.0",
+  "common": "Fang Prime Blade / Steflos Prime Receiver / Paris Prime Lower Limb",
+  "uncommon": "Dual Zoren Prime Blueprint / Gyre Prime Chassis Blueprint",
+  "rare": "Alternox Prime Blueprint"
+ },
+ {
+  "relic": "Lith C7",
+  "tier": "Lith",
+  "introduced": "29.10",
+  "common": "Forma Blueprint / Hikou Prime Pouch / Valkyr Prime Blueprint",
+  "uncommon": "Nyx Prime Systems Blueprint / Scindo Prime Blueprint",
+  "rare": "Cernos Prime Lower Limb"
+ },
+ {
+  "relic": "Lith C15",
+  "tier": "Lith",
+  "introduced": "44.0",
+  "common": "Daikyu Prime String / Corufell Prime Stock / Burston Prime Receiver",
+  "uncommon": "Forma Blueprint / Yareli Prime Blueprint",
+  "rare": "Cedo Prime Blueprint"
+ },
+ {
+  "relic": "Lith G14",
+  "tier": "Lith",
+  "introduced": "41",
+  "common": "Forma Blueprint / Lavos Prime Chassis Blueprint / Paris Prime Lower Limb",
+  "uncommon": "Fang Prime Handle / Vadarya Prime Receiver",
+  "rare": "Gyre Prime Neuroptics Blueprint"
+ },
+ {
+  "relic": "Lith L8",
+  "tier": "Lith",
+  "introduced": "44.0",
+  "common": "Orthos Prime Handle / Kestrel Prime Blade / Perigale Prime Blueprint",
+  "uncommon": "Alternox Prime Barrel / Akbronco Prime Link",
+  "rare": "Lavos Prime Systems Blueprint"
+ },
+ {
+  "relic": "Lith S18",
+  "tier": "Lith",
+  "introduced": "43.0",
+  "common": "Kestrel Prime Blade / Burston Prime Stock / Daikyu Prime String",
+  "uncommon": "Vadarya Prime Barrel / Forma Blueprint",
+  "rare": "Styanax Prime Neuroptics Blueprint"
+ },
+ {
+  "relic": "Lith S19",
+  "tier": "Lith",
+  "introduced": "44.0",
+  "common": "Bronco Prime Receiver / Forma Blueprint / Braton Prime Barrel",
+  "uncommon": "Citrine Prime Systems Blueprint / Orthos Prime Blueprint",
+  "rare": "Sarofang Prime Blade"
+ },
+ {
+  "relic": "Lith V11",
+  "tier": "Lith",
+  "introduced": "43.0",
+  "common": "Kompressa Prime Blueprint / Braton Prime Stock / Orthos Prime Handle",
+  "uncommon": "Caliban Prime Blueprint / Dual Zoren Prime Blueprint",
+  "rare": "Voruna Prime Systems Blueprint"
+ },
+ {
+  "relic": "Meso A12",
+  "tier": "Meso",
+  "introduced": "43.0",
+  "common": "Perigale Prime Blueprint / Sarofang Prime Handle / Forma Blueprint",
+  "uncommon": "Voruna Prime Neuroptics Blueprint / Bronco Prime Barrel",
+  "rare": "Afentis Prime Blade"
+ },
+ {
+  "relic": "Meso C11",
+  "tier": "Meso",
+  "introduced": "44.0",
+  "common": "Kompressa Prime Blueprint / Lavos Prime Chassis Blueprint / Paris Prime Blueprint",
+  "uncommon": "Forma Blueprint / Daikyu Prime Upper Limb",
+  "rare": "Citrine Prime Blueprint"
+ },
+ {
+  "relic": "Meso D8",
+  "tier": "Meso",
+  "introduced": "42.0.6",
+  "common": "Braton Prime Blueprint / Bronco Prime Barrel / Dual Zoren Prime Handle",
+  "uncommon": "Voruna Prime Neuroptics Blueprint / Yareli Prime Blueprint",
+  "rare": "Daikyu Prime Grip"
+ },
+ {
+  "relic": "Meso D9",
+  "tier": "Meso",
+  "introduced": "44.0",
+  "common": "Paris Prime Upper Limb / Afentis Prime Handle / Burston Prime Blueprint",
+  "uncommon": "Cedo Prime Receiver / Steflos Prime Stock",
+  "rare": "Dual Zoren Prime Blade"
+ },
+ {
+  "relic": "Meso K9",
+  "tier": "Meso",
+  "introduced": "44.0",
+  "common": "Yareli Prime Chassis Blueprint / Athodai Prime Blueprint / Fang Prime Blueprint",
+  "uncommon": "Perigale Prime Receiver / Caliban Prime Blueprint",
+  "rare": "Kestrel Prime Grip"
+ },
+ {
+  "relic": "Meso N11",
+  "tier": "Meso",
+  "introduced": "29.10",
+  "common": "Cernos Prime Upper Limb / Scindo Prime Handle / Lex Prime Barrel",
+  "uncommon": "Forma Blueprint / Valkyr Prime Neuroptics Blueprint",
+  "rare": "Nyx Prime Neuroptics Blueprint"
+ },
+ {
+  "relic": "Meso V13",
+  "tier": "Meso",
+  "introduced": "41",
+  "common": "Braton Prime Blueprint / Bronco Prime Receiver / Forma Blueprint",
+  "uncommon": "Burston Prime Barrel / Caliban Prime Blueprint",
+  "rare": "Venato Prime Blade"
+ },
+ {
+  "relic": "Meso V17",
+  "tier": "Meso",
+  "introduced": "44.0",
+  "common": "Forma Blueprint / Corufell Prime Blueprint / Akbronco Prime Blueprint",
+  "uncommon": "Lavos Prime Blueprint / Paris Prime Grip",
+  "rare": "Voruna Prime Systems Blueprint"
+ },
+ {
+  "relic": "Meso Y2",
+  "tier": "Meso",
+  "introduced": "43.0",
+  "common": "Gyre Prime Systems Blueprint / Lex Prime Blueprint / Bronco Prime Receiver",
+  "uncommon": "Daikyu Prime Upper Limb / Styanax Prime Chassis Blueprint",
+  "rare": "Yareli Prime Neuroptics Blueprint"
+ },
+ {
+  "relic": "Neo A16",
+  "tier": "Neo",
+  "introduced": "43.0",
+  "common": "Dual Zoren Prime Handle / Perigale Prime Stock / Yareli Prime Chassis Blueprint",
+  "uncommon": "Lavos Prime Blueprint / Sarofang Prime Blueprint",
+  "rare": "Athodai Prime Barrel"
+ },
+ {
+  "relic": "Neo C7",
+  "tier": "Neo",
+  "introduced": "41",
+  "common": "Braton Prime Barrel / Forma Blueprint / Kompressa Prime Blueprint",
+  "uncommon": "Vadarya Prime Receiver / Daikyu Prime Upper Limb",
+  "rare": "Caliban Prime Neuroptics Blueprint"
+ },
+ {
+  "relic": "Neo C10",
+  "tier": "Neo",
+  "introduced": "44.0",
+  "common": "Braton Prime Stock / Forma Blueprint / Caliban Prime Chassis Blueprint",
+  "uncommon": "Afentis Prime Barrel / Styanax Prime Systems Blueprint",
+  "rare": "Corufell Prime Receiver"
+ },
+ {
+  "relic": "Neo C11",
+  "tier": "Neo",
+  "introduced": "44.0",
+  "common": "Daikyu Prime Blueprint / Citrine Prime Chassis Blueprint / Lex Prime Receiver",
+  "uncommon": "Vadarya Prime Receiver / Cedo Prime Barrel",
+  "rare": "Caliban Prime Systems Blueprint"
+ },
+ {
+  "relic": "Neo K10",
+  "tier": "Neo",
+  "introduced": "44.0",
+  "common": "Gyre Prime Systems Blueprint / Bronco Prime Blueprint / Forma Blueprint",
+  "uncommon": "Daikyu Prime Lower Limb / Venato Prime Blueprint",
+  "rare": "Kompressa Prime Barrel"
+ },
+ {
+  "relic": "Neo O1",
+  "tier": "Neo",
+  "introduced": "22.15.1",
+  "common": "Forma Blueprint / Odonata Prime Harness Blueprint / Volt Prime Blueprint",
+  "uncommon": "Aklex Prime Blueprint / Volt Prime Systems Blueprint",
+  "rare": "Odonata Prime Wings Blueprint"
+ },
+ {
+  "relic": "Neo V9",
+  "tier": "Neo",
+  "introduced": "29.10",
+  "common": "Forma Blueprint / Nyx Prime Blueprint / Venka Prime Blades",
+  "uncommon": "Cernos Prime Blueprint / Lex Prime Blueprint",
+  "rare": "Valkyr Prime Chassis Blueprint"
+ },
+ {
+  "relic": "Neo V13",
+  "tier": "Neo",
+  "introduced": "44.0",
+  "common": "Styanax Prime Blueprint / Paris Prime String / Sarofang Prime Handle",
+  "uncommon": "Forma Blueprint / Lavos Prime Neuroptics Blueprint",
+  "rare": "Vadarya Prime Blueprint"
+ },
+ {
+  "relic": "Neo Y2",
+  "tier": "Neo",
+  "introduced": "44.0",
+  "common": "Lex Prime Blueprint / Burston Prime Stock / Venato Prime Handle",
+  "uncommon": "Forma Blueprint / Steflos Prime Blueprint",
+  "rare": "Yareli Prime Systems Blueprint"
+ },
+ {
+  "relic": "Axi A2",
+  "tier": "Axi",
+  "introduced": "19.8.1",
+  "common": "Lex Prime Receiver / Forma Blueprint / Lex Prime Barrel",
+  "uncommon": "Aklex Prime Blueprint / Lex Prime Blueprint",
+  "rare": "Aklex Prime Link"
+ },
+ {
+  "relic": "Axi A5",
+  "tier": "Axi",
+  "introduced": "24.0.6",
+  "common": "Forma Blueprint / Vasto Prime Barrel / Vasto Prime Receiver",
+  "uncommon": "Akvasto Prime Link / Vasto Prime Blueprint",
+  "rare": "Akvasto Prime Blueprint"
+ },
+ {
+  "relic": "Axi A21",
+  "tier": "Axi",
+  "introduced": "43.0",
+  "common": "Vadarya Prime Stock / Styanax Prime Blueprint / Forma Blueprint",
+  "uncommon": "Cedo Prime Barrel / Voruna Prime Chassis Blueprint",
+  "rare": "Alternox Prime Stock"
+ },
+ {
+  "relic": "Axi A22",
+  "tier": "Axi",
+  "introduced": "43.0",
+  "common": "Venato Prime Handle / Dual Zoren Prime Handle / Burston Prime Blueprint",
+  "uncommon": "Kompressa Prime Receiver / Forma Blueprint",
+  "rare": "Afentis Prime Blueprint"
+ },
+ {
+  "relic": "Axi C12",
+  "tier": "Axi",
+  "introduced": "44.0",
+  "common": "Alternox Prime Receiver / Vadarya Prime Stock / Daikyu Prime Blueprint",
+  "uncommon": "Corufell Prime Handle / Kestrel Prime Blueprint",
+  "rare": "Citrine Prime Neuroptics Blueprint"
+ },
+ {
+  "relic": "Axi C13",
+  "tier": "Axi",
+  "introduced": "44.1.3",
+  "common": "Bronco Prime Barrel / Sarofang Prime Handle / Forma Blueprint",
+  "uncommon": "Braton Prime Receiver / Voruna Prime Chassis Blueprint",
+  "rare": "Caliban Prime Neuroptics Blueprint"
+ },
+ {
+  "relic": "Axi D6",
+  "tier": "Axi",
+  "introduced": "42.0.6",
+  "common": "Lavos Prime Chassis Blueprint / Lex Prime Receiver / Paris Prime Lower Limb",
+  "uncommon": "Cedo Prime Barrel / Orthos Prime Blade",
+  "rare": "Dual Zoren Prime Blade"
+ },
+ {
+  "relic": "Axi M5",
+  "tier": "Axi",
+  "introduced": "36.0.8",
+  "common": "Akmagnus Prime Blueprint / Forma Blueprint / Magnus Prime Blueprint",
+  "uncommon": "Akmagnus Prime Link / Magnus Prime Receiver",
+  "rare": "Magnus Prime Barrel"
+ },
+ {
+  "relic": "Axi P10",
+  "tier": "Axi",
+  "introduced": "43.0",
+  "common": "Caliban Prime Chassis Blueprint / Fang Prime Blade / Forma Blueprint",
+  "uncommon": "Lavos Prime Neuroptics Blueprint / Athodai Prime Receiver",
+  "rare": "Perigale Prime Barrel"
+ },
+ {
+  "relic": "Axi S8",
+  "tier": "Axi",
+  "introduced": "29.10",
+  "common": "Cernos Prime Grip / Forma Blueprint / Hikou Prime Blueprint",
+  "uncommon": "Nyx Prime Chassis Blueprint / Venka Prime Blueprint",
+  "rare": "Scindo Prime Blade"
+ },
+ {
+  "relic": "Axi S21",
+  "tier": "Axi",
+  "introduced": "44.0",
+  "common": "Cedo Prime Stock / Caliban Prime Chassis Blueprint / Dual Zoren Prime Handle",
+  "uncommon": "Gyre Prime Blueprint / Forma Blueprint",
+  "rare": "Steflos Prime Barrel"
+ },
+ {
+  "relic": "Axi V8",
+  "tier": "Axi",
+  "introduced": "22.15.1",
+  "common": "Forma Blueprint / Lex Prime Receiver / Odonata Prime Systems Blueprint",
+  "uncommon": "Volt Prime Chassis Blueprint / Odonata Prime Blueprint",
+  "rare": "Volt Prime Neuroptics Blueprint"
+ },
+ {
+  "relic": "Axi V10",
+  "tier": "Axi",
+  "introduced": "29.10",
+  "common": "Cernos Prime String / Hikou Prime Stars / Lex Prime Receiver",
+  "uncommon": "Forma Blueprint / Valkyr Prime Systems Blueprint",
+  "rare": "Venka Prime Gauntlet"
+ },
+ {
+  "relic": "Axi V14",
+  "tier": "Axi",
+  "introduced": "42.0.6",
+  "common": "Alternox Prime Receiver / Fang Prime Blueprint / Lex Prime Barrel",
+  "uncommon": "Forma Blueprint / Kompressa Prime Receiver",
+  "rare": "Voruna Prime Blueprint"
+ }
+]

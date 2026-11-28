@@ -1,0 +1,4 @@
+{
+  "version": "1.0.0",
+  "note": "桌面版发版号的唯一来源。发新版本时只改 version 这一行（支持 1.0.0 或 1.0.0.0），然后重新构建：powershell -ExecutionPolicy Bypass -File desktop\\build-desktop.ps1"
+}

@@ -1,0 +1,1606 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Warframe 遗物数据库</title>
+<style>
+  :root {
+    --bg: #0e1116;
+    --panel: #161b22;
+    --panel2: #1c2230;
+    --border: #2a3242;
+    --border-hi: #3d4961;
+    --text: #d7dde8;
+    --muted: #8b96a8;
+    --accent: #4d9fff;
+    --accent-dim: #2b5c96;
+    --common: #8b96a8;
+    --uncommon: #4cc2a0;
+    --rare: #f0b433;
+    --danger: #e35d6a;
+    --ok: #3fb27f;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font: 14px/1.5 "Segoe UI", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  header {
+    padding: 14px 20px 12px;
+    border-bottom: 1px solid var(--border);
+    background: var(--panel);
+    flex: 0 0 auto;
+  }
+  .topline { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+  h1 { font-size: 17px; margin: 0; font-weight: 600; letter-spacing: .3px; }
+  h1 span { color: var(--accent); }
+  .meta { color: var(--muted); font-size: 12px; }
+  .meta b { color: var(--text); font-weight: 600; }
+
+  .tabs { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
+  .tab {
+    padding: 6px 14px; border-radius: 6px; cursor: pointer; font-size: 13px;
+    background: var(--panel2); border: 1px solid var(--border); color: var(--muted);
+    user-select: none; transition: .12s;
+  }
+  .tab:hover { border-color: var(--border-hi); color: var(--text); }
+  .tab.active { background: var(--accent-dim); border-color: var(--accent); color: #fff; }
+  .tab .cnt { opacity: .65; font-size: 11px; margin-left: 5px; }
+
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+  input[type=search], select, button {
+    background: var(--panel2); border: 1px solid var(--border); color: var(--text);
+    border-radius: 6px; padding: 6px 10px; font-size: 13px; font-family: inherit;
+    outline: none; transition: .12s;
+  }
+  input[type=search] { width: 220px; }
+  input[type=search]:focus, select:focus { border-color: var(--accent); }
+  select option { background: var(--panel2); }
+  button { cursor: pointer; }
+  button:hover { border-color: var(--border-hi); }
+  button.primary { background: var(--accent-dim); border-color: var(--accent); color: #fff; }
+  button.primary:hover { background: #346ea8; }
+  .sep { width: 1px; height: 22px; background: var(--border); margin: 0 4px; }
+
+  .chipbar { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
+  .chip {
+    padding: 4px 10px; border-radius: 20px; font-size: 12px; cursor: pointer;
+    background: var(--panel2); border: 1px solid var(--border); color: var(--muted);
+    user-select: none;
+  }
+  .chip:hover { border-color: var(--border-hi); }
+  .chip.active { border-color: var(--accent); color: #fff; background: rgba(77,159,255,.14); }
+  .chip.vault.active { border-color: #7a6a58; background: rgba(240,180,51,.12); color: #f0b433; }
+
+  .activefilters { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; align-items: center; }
+  .activefilters:empty { display: none; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px; font-size: 12px;
+    padding: 3px 8px; border-radius: 5px; background: rgba(77,159,255,.13);
+    border: 1px solid var(--accent-dim); color: #bcd8ff; cursor: pointer;
+  }
+  .pill b { color: #fff; font-weight: 500; }
+  .pill .x { opacity: .7; }
+  .pill:hover .x { opacity: 1; color: #fff; }
+
+  main { flex: 1 1 auto; overflow: auto; }
+  table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; }
+  thead th {
+    position: sticky; top: 0; z-index: 3;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    text-align: left; padding: 9px 10px; font-weight: 600; color: var(--muted);
+    white-space: nowrap; user-select: none;
+  }
+  thead th.sortable { cursor: pointer; }
+  thead th.sortable:hover { color: var(--text); }
+  thead th .arrow { font-size: 10px; opacity: .45; margin-left: 4px; }
+  thead th.sorted { color: var(--accent); }
+  thead th.sorted .arrow { opacity: 1; }
+
+  tbody td {
+    padding: 8px 10px; border-bottom: 1px solid rgba(42,50,66,.55); vertical-align: top;
+  }
+  tbody tr:hover td { background: rgba(77,159,255,.05); }
+  tbody tr.vaulted td { opacity: .5; }
+
+  .relic { font-weight: 600; white-space: nowrap; }
+  .tier { font-size: 11px; padding: 1px 6px; border-radius: 4px; white-space: nowrap; }
+  .tier-Lith { background: #3a2f1a; color: #d3a75c; }
+  .tier-Meso { background: #1a3038; color: #5fc0d0; }
+  .tier-Neo { background: #2a1f3d; color: #a58ae0; }
+  .tier-Axi { background: #3d1f24; color: #e08a94; }
+  .tier-Requiem { background: #2b2b2b; color: #aaa; }
+
+  .drop {
+    display: inline-block; padding: 1px 7px; margin: 1px 3px 1px 0; border-radius: 4px;
+    font-size: 12px; white-space: nowrap; border: 1px solid transparent;
+  }
+  .drop.c { color: var(--common); background: rgba(139,150,168,.10); }
+  .drop.u { color: var(--uncommon); background: rgba(76,194,160,.10); }
+  .drop.r { color: var(--rare); background: rgba(240,180,51,.13); border-color: rgba(240,180,51,.32); font-weight: 500; }
+  .drop.match { outline: 1px solid var(--accent); }
+
+  .badge { font-size: 11px; padding: 1px 7px; border-radius: 4px; white-space: nowrap; }
+  .badge.ok { background: rgba(63,178,127,.16); color: var(--ok); }
+  .badge.no { background: rgba(120,120,130,.16); color: #8b96a8; }
+  .badge.partial { background: rgba(240,180,51,.14); color: var(--rare); }
+  .badge.cn { background: rgba(76,194,160,.12); color: var(--uncommon); }
+  .badge.warn { background: rgba(227,93,106,.14); color: var(--danger); }
+
+  .num { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+  .srcs { color: var(--muted); font-size: 12px; line-height: 1.75; }
+  .srcs .s { display: inline-block; margin-right: 6px; }
+  .srcs .s.v { text-decoration: line-through; opacity: .45; }
+  .srcs .s.a { color: #bcd8ff; }
+
+  footer {
+    flex: 0 0 auto; padding: 8px 20px; border-top: 1px solid var(--border);
+    background: var(--panel); color: var(--muted); font-size: 12px;
+    display: flex; gap: 16px; flex-wrap: wrap; align-items: center;
+  }
+  footer b { color: var(--text); }
+  .empty { padding: 60px 20px; text-align: center; color: var(--muted); }
+  .empty b { color: var(--text); display: block; margin-bottom: 6px; font-size: 15px; }
+
+  .hidden { display: none !important; }
+
+  /* ---- 详情抽屉 ---- */
+  .drawer {
+    position: fixed; top: 0; right: 0; bottom: 0; width: 520px; max-width: 92vw; z-index: 60;
+    background: var(--panel); border-left: 1px solid var(--border-hi);
+    box-shadow: -18px 0 44px rgba(0,0,0,.55);
+    display: flex; flex-direction: column;
+    animation: slideIn .16s ease-out;
+  }
+  @keyframes slideIn { from { transform: translateX(24px); opacity: .4; } to { transform: none; opacity: 1; } }
+  .drawer-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 13px 16px; border-bottom: 1px solid var(--border); font-weight: 600;
+  }
+  .drawer-head button { padding: 2px 9px; }
+  .drawer-body { overflow: auto; padding: 14px 16px 30px; }
+  .dsec { margin-bottom: 18px; }
+  .dsec h3 {
+    font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted);
+    margin: 0 0 8px; font-weight: 600;
+  }
+  .drow { display: flex; gap: 10px; padding: 5px 0; border-bottom: 1px dashed rgba(42,50,66,.8); font-size: 13px; }
+  .drow .k { color: var(--muted); min-width: 82px; flex: 0 0 82px; }
+  .drow .v { flex: 1 1 auto; }
+  .dchain {
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12px;
+    padding: 6px 0;
+  }
+  .dchain .arrow { color: var(--muted); }
+  .clickable { cursor: pointer; }
+  .clickable:hover { text-decoration: underline; }
+
+  /* 吸顶第一列 */
+  table.sticky1 thead th:first-child,
+  table.sticky1 tbody td:first-child {
+    position: sticky; left: 0; z-index: 2;
+    background: var(--bg);
+    box-shadow: 1px 0 0 var(--border);
+  }
+  table.sticky1 thead th:first-child { z-index: 4; background: var(--panel); }
+  tbody tr:hover td:first-child { background: #12161d; }
+  tbody tr.vaulted td:first-child { background: var(--bg); }
+  .rowinfo { color: var(--muted); cursor: pointer; margin-left: 6px; font-size: 12px; }
+  .rowinfo:hover { color: var(--accent); }
+
+  /* ---------- 筛选面板：每个类别一行，标签展示，可折叠 ---------- */
+  .filters { margin-top: 8px; display: flex; flex-direction: column; gap: 5px; }
+  .frow {
+    display: flex; align-items: flex-start; gap: 8px;
+    border-top: 1px solid rgba(42,50,66,.6); padding-top: 5px;
+  }
+  .frow:first-child { border-top: 0; padding-top: 0; }
+  .fhead {
+    flex: 0 0 auto; display: flex; align-items: center; gap: 5px; cursor: pointer;
+    font-size: 12px; color: var(--muted); padding: 3px 7px; user-select: none;
+    min-width: 84px; border-radius: 6px; border: 1px solid transparent;
+  }
+  .fhead:hover { color: var(--text); background: rgba(77,159,255,.10); border-color: rgba(77,159,255,.22); }
+  .fhead:active { background: rgba(77,159,255,.18); }
+  /* 选项已全部显示时，行首不再是按钮 */
+  .fhead.static, .fhead.static:hover { cursor: default; background: transparent; border-color: transparent; color: var(--muted); }
+  .fhead.static .caret { opacity: .28; }
+  .fhead .caret { font-size: 9px; opacity: .85; width: 9px; display: inline-block; transition: transform .12s; }
+  .frow.open .fhead .caret { transform: rotate(90deg); }
+  .fhead .fname { font-weight: 500; }
+  .fhead .fcount {
+    font-size: 10px; padding: 0 5px; border-radius: 8px;
+    background: var(--accent-dim); color: #fff; font-weight: 600;
+  }
+  .fhead .fcount:empty { display: none; }
+  .fbody { flex: 1 1 auto; display: flex; flex-wrap: wrap; gap: 4px 5px; min-width: 0; }
+    .ftag {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 8px; border-radius: 12px; font-size: 12px; cursor: pointer;
+    background: var(--panel2); border: 1px solid var(--border); color: var(--muted);
+    user-select: none; white-space: nowrap; line-height: 1.5;
+  }
+  .ftag:hover { border-color: var(--border-hi); color: var(--text); }
+  .ftag.on {
+    border-color: var(--accent); color: #fff;
+    background: rgba(77,159,255,.20); box-shadow: inset 0 0 0 1px rgba(77,159,255,.25);
+  }
+  .ftag .n { font-size: 10px; opacity: .6; }
+  .ftag.on .n { opacity: .85; }
+  .ftag.g-tier-Lith.on { background: #3a2f1a; border-color: #d3a75c; color: #f0d29c; }
+  .ftag.g-tier-Meso.on { background: #1a3038; border-color: #5fc0d0; color: #a8e6ef; }
+  .ftag.g-tier-Neo.on { background: #2a1f3d; border-color: #a58ae0; color: #cbbcf0; }
+  .ftag.g-tier-Axi.on { background: #3d1f24; border-color: #e08a94; color: #f0b8bf; }
+  .ftag.g-tier-Requiem.on { background: #2b2b2b; border-color: #aaa; color: #ddd; }
+  .ftag.g-vault.on { background: rgba(240,180,51,.16); border-color: #7a6a58; color: #f0b433; }
+  .ftag.more { color: var(--accent); background: transparent; border-style: dashed; }
+  .fmore { font-size: 11px; color: var(--accent); cursor: pointer; white-space: nowrap; padding: 3px 6px; align-self: center; }
+  .fmore:hover { text-decoration: underline; }
+  .f-empty { font-size: 12px; color: var(--muted); padding: 3px 2px; }
+  .f-tools { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-left: auto; }
+  .count-badge {
+    font-size: 11px; background: var(--accent-dim); color: #fff; border-radius: 10px;
+    padding: 1px 7px; margin-left: 6px;
+  }
+  ::-webkit-scrollbar { width: 11px; height: 11px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: #2a3242; border-radius: 6px; border: 2px solid var(--bg); }
+  ::-webkit-scrollbar-thumb:hover { background: #3d4961; }
+  .langbar { display: flex; align-items: center; gap: 6px; margin: 8px 0 2px; font-size: 12px; }
+  .langbar .lbl { color: var(--muted); margin-right: 2px; }
+  .langbar button {
+    background: var(--panel); color: var(--muted); border: 1px solid var(--border);
+    border-radius: 6px; padding: 3px 10px; cursor: pointer; font-size: 12px;
+  }
+  .langbar button.on { background: var(--accent-dim); color: #fff; border-color: var(--accent-dim); }
+  .langbar .hint { color: var(--muted); opacity: .75; margin-left: 8px; }
+  .drop .en { color: var(--muted); opacity: .7; font-size: 11px; margin-left: 3px; }
+
+  /* 出处（地图 / 节点 / 轮次） */
+  .loc {
+    display: inline-flex; align-items: baseline; gap: 4px; margin: 0 4px 3px 0;
+    padding: 1px 6px; border-radius: 4px; font-size: 11.5px; line-height: 1.5;
+    background: rgba(83, 96, 120, .18); border: 1px solid rgba(83, 96, 120, .38);
+    color: #c6d2e4; white-space: nowrap;
+  }
+  .loc .pl { color: #8fb6e8; }
+  .loc .nd { color: var(--text); }
+  .loc .tp { color: var(--muted); }
+  .loc .rot {
+    font-size: 10px; padding: 0 3px; border-radius: 3px;
+    background: rgba(77,159,255,.22); color: #bcd8ff;
+  }
+  .loc .pc { font-size: 10.5px; color: var(--muted); }
+  .loc .pc.lo { color: #d98b5a; }
+  .loc .pc.hi { color: #6fcf7c; }
+  .loc .rd { font-size: 10px; color: #e8c96a; }
+  .loc.clickable:hover { border-color: var(--accent); text-decoration: none; }
+  .loc.syn { border-style: dashed; opacity: .88; }
+  .locwrap { display: flex; flex-wrap: wrap; align-items: flex-start; }
+  .locwrap.short { max-height: 46px; overflow: hidden; }
+  .locmore { font-size: 11px; color: var(--accent); cursor: pointer; white-space: nowrap; padding: 1px 4px; }
+  .locs-none { color: var(--muted); font-size: 12px; }
+
+</style>
+</head>
+<body>
+
+<header>
+  <div class="topline">
+    <h1>Warframe <span>遗物数据库</span></h1>
+    <div class="meta" id="meta">加载中…</div>
+  </div>
+
+  <div class="tabs" id="tabs"></div>
+
+  <div class="langbar" id="langbar"></div>
+
+  <div class="toolbar" id="toolbar"></div>
+
+  <div class="filters" id="filters"></div>
+
+  <div class="chipbar" id="chipbar"></div>
+  <div class="activefilters" id="activefilters"></div>
+</header>
+
+<aside id="drawer" class="drawer hidden">
+  <div class="drawer-head">
+    <span id="drawer-title">详情</span>
+    <button id="drawer-close" title="关闭 (Esc)">✕</button>
+  </div>
+  <div id="drawer-body" class="drawer-body"></div>
+</aside>
+
+<main id="main">
+  <div class="empty">正在加载 relics.json …</div>
+</main>
+
+<footer id="footer"></footer>
+
+<script>
+/* =====================================================================
+   Warframe 遗物数据库 — 多维表格前端
+   数据：relics.json（由 sync.mjs 生成，可随时重新同步）
+   ===================================================================== */
+
+let DATA = null;
+let ROWS = [];       // 当前视图的行（统一结构）
+let COLUMNS = [];    // 当前视图的列定义
+
+/** 全局筛选状态（两个表格共享） */
+const F = {
+  q: '',
+  tiers: new Set(),          // Lith/Meso/Neo/Axi/Requiem
+  rarities: new Set(),       // Common/Uncommon/Rare
+  status: 'available',       // all | available | vaulted
+  items: new Set(),          // 物品名
+  categories: new Set(),     // 分类
+  parts: new Set(),          // 部件名（英文 key）
+  sources: new Set(),        // 出处遗物
+  planets: new Set(),        // 地图（星球 / 比邻星）
+  mtypes: new Set(),         // 任务类型
+  onlyBaro: false,
+  obtainable: 'all',         // all | yes | partial | no
+  era: 'all',
+};
+let VIEW = 'relics';
+let SORT = { key: 'relic', dir: 1 };
+
+const TIER_ORDER = ['Lith', 'Meso', 'Neo', 'Axi', 'Requiem'];
+const RARITY_ORDER = { Common: 0, Uncommon: 1, Rare: 2 };
+const RARITY_CN = { Common: '常见', Uncommon: '少见', Rare: '稀有' };
+
+/* ---------------- 显示语言 ---------------- */
+/** cn = 纯中文 | raw = 纯英文 | both = 中文（英文） */
+let LANG = localStorage.getItem('relicdb.lang') || 'cn';
+const LANG_MODES = [
+  ['cn', '中文'],
+  ['raw', '原文'],
+  ['both', '中文（英文）'],
+];
+
+/** 取物品显示名 */
+function dItem(x) {
+  if (!x) return '';
+  const cn = x.itemCN || x.item;
+  if (LANG === 'raw') return x.item;
+  if (LANG === 'both' && cn !== x.item) return `${cn}（${x.item}）`;
+  return cn;
+}
+
+/** 取「物品 + 部件」完整显示名 */
+function dFull(d) {
+  if (!d) return '';
+  const cn = d.fullCN || d.full;
+  if (LANG === 'raw') return d.full;
+  if (LANG === 'both' && cn !== d.full) return `${cn}（${d.full}）`;
+  return cn;
+}
+
+/** 中文名里是否已含英文（战甲名形如「Ash 龙卷风 Prime」，避免重复） */
+function cnHasLatin(cn) {
+  return /[A-Za-z]/.test(cn);
+}
+
+/** 取物品「中文 / 中英」显示名，供筛选下拉用 */
+function dItemLabel(it) {
+  const cn = it.itemCN || it.item;
+  if (LANG === 'raw') return it.item;
+  return cn;
+}
+
+/* ---------------- 工具 ---------------- */
+
+const $ = (s, r = document) => r.querySelector(s);
+const el = (tag, cls, txt) => {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (txt != null) e.textContent = txt;
+  return e;
+};
+
+/**
+ * 遗物排序键：[档位, 字母, 数字]。
+ * 注意 num 必须按「数字」比较，不能按字符串比，否则 V1/V10/V11/V12/V2/V3 会错排。
+ */
+function relicSortKey(name) {
+  const parts = String(name).split(' ');
+  const tier = parts[0] ?? '';
+  const rest = parts.slice(1).join(' ');
+  const m = rest.match(/^([A-Za-z]+)\s*(\d+)?/);
+  const letter = m?.[1] ?? '';
+  const num = m?.[2] ? Number(m[2]) : 0;
+  return [TIER_ORDER.indexOf(tier) < 0 ? 99 : TIER_ORDER.indexOf(tier), letter, num];
+}
+function cmpRelic(a, b) {
+  const A = relicSortKey(a), B = relicSortKey(b);
+  if (A[0] !== B[0]) return A[0] - B[0];
+  if (A[1] !== B[1]) return A[1].localeCompare(B[1]);
+  return A[2] - B[2];
+}
+
+function matchQ(text) {
+  if (!F.q) return true;
+  const q = F.q.toLowerCase();
+  return String(text).toLowerCase().includes(q);
+}
+
+/** 某遗物行是否通过当前筛选 */
+function relicPasses(r) {
+  if (F.status === 'available' && r.vaulted) return false;
+  if (F.status === 'vaulted' && !r.vaulted) return false;
+  if (F.tiers.size && !F.tiers.has(r.tier)) return false;
+  if (F.onlyBaro && !r.isBaro) return false;
+  if (!passesLocation(r)) return false;
+  if (F.era !== 'all') {
+    const major = parseInt(String(r.introduced).split('.')[0], 10);
+    if (F.era === 'cur' && !(major >= 43)) return false;
+    if (F.era === 'old' && !(major < 30)) return false;
+  }
+  if (F.categories.size) {
+    const cats = new Set(r.drops.map(d => DATA_CAT(d.item)));
+    if (![...cats].some(c => F.categories.has(c))) return false;
+  }
+  if (F.items.size && !r.drops.some(d => F.items.has(d.item))) return false;
+  if (F.rarities.size) {
+    const has = r.drops.some(d => F.rarities.has(d.rarity));
+    if (!has) return false;
+  }
+  if (F.parts.size && !r.drops.some(d => F.parts.has(d.part))) return false;
+  if (F.q) {
+    const hay = [r.name, r.tierCN, r.introduced, ...r.drops.map(d => d.full), ...r.drops.map(d => d.fullCN || ''), ...r.drops.map(d => d.partCN)].join(' ');
+    const locHay = r.locations.map(l => [l.planet, l.planetCN, l.node, l.nodeCN, l.type, l.typeCN].join(' ')).join(' ');
+    if (!(hay + ' ' + locHay).toLowerCase().includes(F.q.toLowerCase())) return false;
+  }
+  return true;
+}
+
+/** 地图 + 任务类型筛选：两个维度都选中时，要求落在同一个出处上 */
+function passesLocation(r) {
+  if (!F.planets.size && !F.mtypes.size) return true;
+  return (r.locations || []).some(l =>
+    (!F.planets.size || F.planets.has(l.planet)) &&
+    (!F.mtypes.size || F.mtypes.has(l.type)));
+}
+
+/** 该遗物当前筛选下仍然符合条件、可以展示的出处 */
+function visibleLocations(r, planetSet = F.planets, typeSet = F.mtypes) {
+  const locs = r.locations || [];
+  if (!planetSet.size && !typeSet.size) return locs;
+  return locs.filter(l =>
+    (!planetSet.size || planetSet.has(l.planet)) &&
+    (!typeSet.size || typeSet.has(l.type)));
+}
+
+/** 某部件行是否通过当前筛选 */
+function partPasses(p) {
+  const parent = ITEM_INDEX.get(p.item);
+  if (F.status === 'available' && p.availableFrom.length === 0) return false;
+  if (F.status === 'vaulted' && p.availableFrom.length > 0) return false;
+  if (!fltPassesLocations([p.item])) return false;
+  if (F.tiers.size) {
+    const ts = new Set(p.sources.map(s => s.split(' ')[0]));
+    if (![...ts].some(t => F.tiers.has(t))) return false;
+  }
+  if (F.rarities.size && !F.rarities.has(p.rarity)) return false;
+  if (F.onlyBaro) {
+    const baroRelics = new Set(DATA.relics.filter(r => r.isBaro).map(r => r.name));
+    if (!p.sources.some(s => baroRelics.has(s))) return false;
+  }
+  if (F.era !== 'all') {
+    const rel = new Map(DATA.relics.map(r => [r.name, r]));
+    const eras = p.sources.map(s => parseInt(String(rel.get(s)?.introduced || '0').split('.')[0], 10));
+    if (F.era === 'cur' && !eras.some(e => e >= 43)) return false;
+    if (F.era === 'old' && !eras.some(e => e < 30)) return false;
+  }
+  if (F.categories.size && !F.categories.has(parent.category)) return false;
+  if (F.items.size && !F.items.has(p.item)) return false;
+  if (F.parts.size && !F.parts.has(p.part)) return false;
+  if (F.sources.size && !p.sources.some(s => F.sources.has(s))) return false;
+  if (F.obtainable !== 'all') {
+    if (F.obtainable === 'yes' && !parent.obtainable) return false;
+    if (F.obtainable === 'partial' && !(parent.partially && !parent.obtainable)) return false;
+    if (F.obtainable === 'no' && parent.obtainable) return false;
+  }
+  if (F.q) {
+    const hay = [p.full, p.fullCN || '', p.partCN, p.item, parent.category, ...p.sources].join(' ');
+    const locHay = p.sources
+      .flatMap(s => locationsOfRelic(s))
+      .map(l => [l.planet, l.planetCN, l.node, l.nodeCN, l.type, l.typeCN].join(' '))
+      .join(' ');
+    if (!(hay + ' ' + locHay).toLowerCase().includes(F.q.toLowerCase())) return false;
+  }
+  return true;
+}
+
+let ITEM_INDEX = new Map();
+function DATA_CAT(item) {
+  return ITEM_INDEX.get(item)?.category ?? '其他';
+}
+
+/** 某个遗物名对应的出处列表（部件表 / 物品表用） */
+const RELIC_BY_NAME = new Map();
+function locationsOfRelic(relicName) {
+  return RELIC_BY_NAME.get(relicName)?.locations || [];
+}
+
+/** 一组遗物名里是否有满足地图/任务类型筛选的 */
+function fltPassesLocations(relicNames) {
+  if (!F.planets.size && !F.mtypes.size) return true;
+  return relicNames.some(n => passesLocation({ locations: locationsOfRelic(n) }));
+}
+
+/* ---------------- 筛选面板：每类一行 · 标签 · 多选 · 可展开全部 ---------------- */
+
+/**
+ * 哪些类别是「已展开全部选项」状态（行首类别名、行尾 `+N 个`、工具条按钮共用这一份状态）。
+ * 记在 localStorage，刷新后保留。
+ */
+const FEXPAND = (() => {
+  try { return new Set(JSON.parse(localStorage.getItem('relicdb.expand') || '[]')); }
+  catch { return new Set(); }
+})();
+function saveExpand() {
+  try { localStorage.setItem('relicdb.expand', JSON.stringify([...FEXPAND])); } catch {}
+}
+
+/**
+ * 渲染一行筛选。
+ * @param {object} o
+ * @param {string} o.label    类别名（同时是展开记忆的 key）
+ * @param {Array}  o.options  [{value,label,sub,cls}]
+ * @param {Set}    o.state    选中的 value 集合（就地修改）
+ * @param {Function} [o.onChange]
+ * @param {number} [o.collapsedLimit] 未展开时最多显示多少个标签，默认 18
+ */
+function filterRow({ label, options, state, onChange, collapsedLimit = 18 }) {
+  const expanded = FEXPAND.has(label);
+  const row = el('div', 'frow' + (expanded ? ' open' : ''));
+  row.dataset.cat = label;
+
+  // —— 行首类别名：与行尾 `+N 个` 完全同一条逻辑（展开 / 收回全部选项）
+  const head = el('div', 'fhead');
+  head.append(el('span', 'caret', '▶'), el('span', 'fname', label));
+  const cnt = el('span', 'fcount', state.size ? String(state.size) : '');
+  head.append(cnt);
+  head.title = expanded
+    ? `收回「${label}」的选项，只看前 ${collapsedLimit} 个`
+    : `展开「${label}」的全部 ${options.length} 项`;
+  head.setAttribute('role', 'button');
+  head.tabIndex = 0;
+
+  const setExpand = (on) => {
+    if (on) FEXPAND.add(label); else FEXPAND.delete(label);
+    saveExpand();
+    buildFilters();
+  };
+  // 选项本来就没超过 18 个 → 没什么可展开的，行首就别装成按钮
+  const expandable = options.length > collapsedLimit;
+  if (expandable) {
+    head.onclick = (e) => { if (e && e.stopPropagation) e.stopPropagation(); setExpand(!FEXPAND.has(label)); };
+    head.onkeydown = (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setExpand(!FEXPAND.has(label)); }
+    };
+  } else {
+    head.classList.add('static');
+    head.title = `${label}：共 ${options.length} 项，已全部显示`;
+  }
+
+  // —— 内容（标签）
+  const body = el('div', 'fbody');
+
+  if (!options.length) {
+    body.append(el('span', 'f-empty', '（当前视图没有该项）'));
+    row.append(head, body);
+    return row;
+  }
+
+  /** 生成一个标签 */
+  const mkTag = (opt, on) => {
+    const t = el('span', 'ftag' + ((on === undefined ? state.has(opt.value) : on) ? ' on' : '') + (opt.cls ? ' ' + opt.cls : ''));
+    t.append(document.createTextNode(opt.label));
+    if (opt.sub != null && opt.sub !== '') t.append(el('span', 'n', String(opt.sub)));
+    t.title = String(opt.value);
+    t.onclick = () => {
+      if (state.has(opt.value)) state.delete(opt.value);
+      else state.add(opt.value);
+      (onChange || render)();
+    };
+    return t;
+  };
+
+  const shown = expanded ? options : options.slice(0, collapsedLimit);
+  for (const opt of shown) body.append(mkTag(opt));
+
+  if (!expanded && options.length > shown.length) {
+    const more = el('span', 'ftag more', `+${options.length - shown.length} 个`);
+    more.title = `展开「${label}」的其余 ${options.length - shown.length} 项`;
+    more.onclick = () => setExpand(true);
+    body.append(more);
+  } else if (expanded && options.length > collapsedLimit) {
+    const less = el('span', 'ftag more', `只看 ${collapsedLimit} 个`);
+    less.title = `收回「${label}」的选项`;
+    less.onclick = () => setExpand(false);
+    body.append(less);
+  }
+
+  // 有选中项但当前没显示出来时，补一个「清空」
+  if (state.size) {
+    const clr = el('span', 'fmore', `清空 ${label}`);
+    clr.onclick = () => { state.clear(); (onChange || render)(); };
+    body.append(clr);
+  }
+
+  row.append(head, body);
+  return row;
+}
+
+/** 构建整个筛选面板 */
+function buildFilters() {
+  const box = $('#filters');
+  if (!box) return;
+  box.innerHTML = '';
+
+  const row = (cfg) => {
+    const r = filterRow(cfg);
+    box.append(r);
+    return r;
+  };
+  const refreshOnChange = () => { buildFilters(); render(); };
+
+  // 档位
+  const tierMaster = row({
+    label: '档位',
+    options: TIER_ORDER.map(t => ({
+      value: t,
+      label: `${DATA.meta.tierCN[t]} ${t}`,
+      sub: DATA.stats.byTier[t].available,
+      cls: 'g-tier-' + t,
+    })),
+    state: F.tiers,
+    onChange: refreshOnChange,
+  });
+  tierMaster.classList.add('frow-tier');
+
+  // 稀有度
+  row({
+    label: '稀有度',
+    options: ['Common', 'Uncommon', 'Rare'].map(r => ({ value: r, label: RARITY_CN[r], sub: r })),
+    state: F.rarities,
+    onChange: refreshOnChange,
+  });
+
+  // 分类
+  const cats = [...new Set(DATA.items.map(i => i.category))].sort();
+  row({
+    label: '分类',
+    options: cats.map(c => ({ value: c, label: c, sub: DATA.items.filter(i => i.category === c).length })),
+    state: F.categories,
+    onChange: refreshOnChange,
+  });
+
+  // 物品
+  const itemNames = [...new Set(DATA.items.map(i => i.item))].sort((a, b) => a.localeCompare(b));
+  row({
+    label: '物品',
+    options: itemNames.map(n => {
+      const cn = ITEM_INDEX.get(n)?.itemCN || n;
+      return { value: n, label: LANG === 'raw' ? n : cn, sub: n.endsWith('Prime') ? 'P' : '' };
+    }),
+    state: F.items,
+    onChange: refreshOnChange,
+  });
+
+  // 部件
+  const partNames = [...new Set(DATA.items.flatMap(i => i.parts.map(p => p.part)))].filter(Boolean).sort();
+  const partCNMap = new Map();
+  for (const it of DATA.items) for (const p of it.parts) partCNMap.set(p.part, p.partCN);
+  row({
+    label: '部件',
+    options: partNames.map(p => ({ value: p, label: partCNMap.get(p) || p, sub: '' })),
+    state: F.parts,
+    onChange: refreshOnChange,
+  });
+
+  // 出处遗物（部件表）
+  if (VIEW === 'parts') {
+    row({
+      label: '出处遗物',
+      options: [...new Set(DATA.items.flatMap(i => i.parts.flatMap(p => p.sources)))].sort(cmpRelic)
+        .map(r => ({ value: r, label: r, sub: '' })),
+      state: F.sources,
+      onChange: refreshOnChange,
+    });
+  }
+
+  // 地图
+  const planets = DATA.facets?.planets ?? [];
+  row({
+    label: '地图',
+    options: planets.map(p => ({
+      value: p.key,
+      label: LANG === 'raw' ? p.key : (p.cn || p.key),
+      sub: p.count,
+    })),
+    state: F.planets,
+    onChange: refreshOnChange,
+  });
+
+  // 任务类型
+  const mtypes = DATA.facets?.missionTypes ?? [];
+  row({
+    label: '任务类型',
+    options: mtypes.map(t => ({
+      value: t.key,
+      label: LANG === 'raw' ? t.key : (t.cn || t.key),
+      sub: t.count,
+    })),
+    state: F.mtypes,
+    onChange: refreshOnChange,
+  });
+
+  // 可获取性（单选，也用标签行表现）
+  if (VIEW === 'parts' || VIEW === 'items') {
+    const r = filterRow({
+      label: '可获取性',
+      options: [
+        { value: 'all', label: '全部' },
+        { value: 'yes', label: '仅在库可全套凑齐' },
+        { value: 'partial', label: '部分部件可获取' },
+        { value: 'no', label: '全部入库' },
+      ],
+      state: new Set([F.obtainable]),
+      onChange: refreshOnChange,
+    });
+    // 单选语义：点谁就只留谁（「展开 N 项」这类辅助 chip 不参与）
+    for (const t of r.querySelectorAll('.ftag:not(.more)')) {
+      const v = t.title;
+      t.onclick = () => { F.obtainable = v; buildFilters(); render(); };
+    }
+    box.append(r);
+  }
+}
+
+/** 一次性「展开全部选项」/「收回成前 18 个」（对全部筛选类别生效） */
+function setAllExpand(on) {
+  for (const r of document.querySelectorAll('#filters .frow')) {
+    const cat = r.dataset.cat;
+    if (!cat) continue;
+    if (on) FEXPAND.add(cat); else FEXPAND.delete(cat);
+  }
+  saveExpand();
+  buildFilters();
+}
+
+/* ---------------- 构建各视图 ---------------- */
+
+function buildTabs() {
+  const tabs = $('#tabs');
+  tabs.innerHTML = '';
+  const defs = [
+    ['relics', '遗物表', DATA.relics.length],
+    ['parts', '部件/物品表', DATA.items.reduce((n, i) => n + i.parts.length, 0)],
+    ['items', '物品总览', DATA.items.length],
+  ];
+  for (const [key, name, cnt] of defs) {
+    const t = el('div', 'tab' + (VIEW === key ? ' active' : ''), name);
+    t.append(el('span', 'cnt', String(cnt)));
+    t.onclick = () => { VIEW = key; buildTabs(); buildFilters(); render(); };
+    tabs.append(t);
+  }
+}
+
+function buildToolbar() {
+  const tb = $('#toolbar');
+  tb.innerHTML = '';
+
+  // 搜索
+  const search = el('input');
+  search.type = 'search';
+  search.placeholder = '搜索遗物 / 物品 / 部件 / 地图 / 任务…  ( / )';
+  search.value = F.q;
+  search.oninput = () => { F.q = search.value; render(); };
+  search.id = 'searchbox';
+  tb.append(search);
+
+  tb.append(el('div', 'sep'));
+
+  // 全部展开 / 折叠
+  const ex = el('button', null, '展开筛选');
+  ex.title = '把所有类别的选项一次性全部铺开（等同逐个点行首类别名）';
+  ex.onclick = () => setAllExpand(true);
+  tb.append(ex);
+
+  const fo = el('button', null, '折叠筛选');
+  fo.title = '把所有类别收回成每行前 18 个，方便看表格';
+  fo.onclick = () => setAllExpand(false);
+  tb.append(fo);
+
+  const reset = el('button', null, '重置筛选');
+  reset.onclick = () => {
+    F.q = ''; F.tiers.clear(); F.rarities.clear(); F.categories.clear();
+    F.items.clear(); F.parts.clear(); F.sources.clear();
+    F.planets.clear(); F.mtypes.clear();
+    F.status = 'available'; F.onlyBaro = false; F.obtainable = 'all'; F.era = 'all';
+    FEXPAND.clear();
+    buildToolbar(); buildFilters(); buildChips(); render();
+  };
+  tb.append(reset);
+
+  tb.append(el('div', 'sep'));
+
+  if (VIEW === 'relics') {
+    const sync = el('button', 'primary', '重新同步数据');
+    sync.title = '在服务器上运行 node sync.mjs 后，改变 mtime 即可';
+    sync.onclick = async () => {
+      sync.textContent = '同步中…';
+      await loadData(true);
+      sync.textContent = '重新同步数据';
+    };
+    tb.append(sync);
+  }
+
+  // 导出当前视图（受筛选影响）为 CSV
+  const exp = el('button', null, '导出 CSV');
+  exp.title = '把当前筛选后的结果导出成 CSV（Excel 可直接打开）';
+  exp.onclick = () => exportCSV();
+  tb.append(exp);
+}
+
+function buildChips() {
+  const bar = $('#chipbar');
+  bar.innerHTML = '';
+
+  const groups = [
+    ['状态', [
+      ['available', '仅显示在库'],
+      ['all', '全部'],
+      ['vaulted', '仅显示入库'],
+    ], 'status'],
+    ['纪元', [
+      ['all', '全部'],
+      ['cur', '新版 (U43+)'],
+      ['old', '旧版 (U30-)'],
+    ], 'era'],
+  ];
+
+  for (const [gname, opts, key] of groups) {
+    bar.append(el('span', 'meta', gname));
+    for (const [val, label] of opts) {
+      const c = el('span', 'chip' + (F[key] === val ? ' active' : '') + (val === 'vaulted' ? ' vault' : ''), label);
+      c.onclick = () => { F[key] = val; buildChips(); render(); };
+      bar.append(c);
+    }
+    bar.append(el('div', 'sep'));
+  }
+
+  // Baro 开关
+  const bchip = el('span', 'chip' + (F.onlyBaro ? ' active' : ''), '仅 Baro 限定遗物');
+  bchip.onclick = () => { F.onlyBaro = !F.onlyBaro; buildChips(); render(); };
+  bar.append(bchip);
+}
+
+function buildActivePills() {
+  const bar = $('#activefilters');
+  bar.innerHTML = '';
+  const add = (label, val, clear) => {
+    const p = el('span', 'pill');
+    p.append(el('b', null, label), document.createTextNode(' ' + val), el('span', 'x', ' ✕'));
+    p.onclick = () => { clear(); buildFilters(); buildChips(); render(); };
+    bar.append(p);
+  };
+  if (F.q) add('搜索', `"${F.q}"`, () => { F.q = ''; $('#searchbox').value = ''; });
+  if (F.tiers.size) add('档位', [...F.tiers].join(' / '), () => F.tiers.clear());
+  if (F.rarities.size) add('稀有度', [...F.rarities].map(r => RARITY_CN[r]).join(' / '), () => F.rarities.clear());
+  if (F.categories.size) add('分类', [...F.categories].join(' / '), () => F.categories.clear());
+  if (F.items.size) add('物品', [...F.items].map(en => (ITEM_INDEX.get(en)?.itemCN || en)).join(' / '), () => F.items.clear());
+  if (F.parts.size) add('部件', [...F.parts].join(' / '), () => F.parts.clear());
+  if (F.sources.size) add('出处', [...F.sources].join(' / '), () => F.sources.clear());
+  if (F.planets.size) {
+    const nm = new Map((DATA.facets?.planets ?? []).map(p => [p.key, p.cn || p.key]));
+    add('地图', [...F.planets].map(k => (LANG === 'raw' ? k : nm.get(k) || k)).join(' / '), () => F.planets.clear());
+  }
+  if (F.mtypes.size) {
+    const nm = new Map((DATA.facets?.missionTypes ?? []).map(t => [t.key, t.cn || t.key]));
+    add('任务类型', [...F.mtypes].map(k => (LANG === 'raw' ? k : nm.get(k) || k)).join(' / '), () => F.mtypes.clear());
+  }
+  if (F.onlyBaro) add('Baro 限定', '是', () => { F.onlyBaro = false; });
+  if (F.obtainable !== 'all') add('可获取性', F.obtainable === 'yes' ? '仅可全套' : F.obtainable === 'partial' ? '部分可获取' : '全部入库', () => { F.obtainable = 'all'; });
+}
+
+/* ---------------- 三个视图的列定义与渲染 ---------------- */
+
+function relicColumns() {
+  return [
+    { key: 'relic', label: '遗物', sort: r => r.name, cmp: (a, b) => cmpRelic(a.name, b.name) },
+    { key: 'tier', label: '档位', sort: r => r.tier, cmp: (a, b) => TIER_ORDER.indexOf(a.tier) - TIER_ORDER.indexOf(b.tier) },
+    { key: 'status', label: '状态', sort: r => (r.vaulted ? 1 : 0) },
+    { key: 'era', label: '引入版本', sort: r => parseFloat(r.introduced) || 0 },
+    {
+      key: 'loc',
+      label: '出处（地图 · 任务）',
+      sort: r => visibleLocations(r).length,
+      cmp: (a, b) => visibleLocations(a).length - visibleLocations(b).length,
+    },
+    { key: 'rare', label: '稀有（R）', sort: r => r.rare.length },
+    { key: 'uncommon', label: '少见（U）', sort: r => r.uncommon.length },
+    { key: 'common', label: '常见（C）', sort: r => r.common.length },
+  ];
+}
+
+function partColumns() {
+  return [
+    { key: 'relic', label: '出处遗物', sort: r => r.sources[0], cmp: (a, b) => cmpRelic(a.sources[0], b.sources[0]) },
+    { key: 'item', label: '物品', sort: r => r.item },
+    { key: 'part', label: '部件', sort: r => r.part },
+    { key: 'category', label: '分类', sort: r => r.category },
+    { key: 'rarity', label: '稀有度', sort: r => RARITY_ORDER[r.rarity] ?? 9 },
+    { key: 'avail', label: '在库出处', sort: r => r.availableFrom.length },
+    { key: 'all', label: '全部出处', sort: r => r.sources.length },
+  ];
+}
+
+function itemColumns() {
+  return [
+    { key: 'item', label: '物品', sort: r => r.item },
+    { key: 'category', label: '分类', sort: r => r.category },
+    { key: 'parts', label: '部件数', sort: r => r.partCount },
+    { key: 'status', label: '凑齐状态', sort: r => (r.obtainable ? 0 : r.partially ? 1 : 2) },
+    { key: 'live', label: '在库件', sort: r => r.parts.filter(p => p.availableFrom.length).length },
+    { key: 'sources', label: '需要的在库遗物', sort: r => r.parts.reduce((n, p) => n + p.availableFrom.length, 0) },
+  ];
+}
+
+function sortRows(rows, cols) {
+  const col = cols.find(c => c.key === SORT.key);
+  if (!col) return rows;
+  const arr = [...rows];
+  arr.sort((a, b) => {
+    const va = col.sort ? col.sort(a) : '';
+    const vb = col.sort ? col.sort(b) : '';
+    let c;
+    if (col.cmp) c = col.cmp(a, b);
+    else if (typeof va === 'number' && typeof vb === 'number') c = va - vb;
+    else c = String(va).localeCompare(String(vb), 'zh-CN');
+    return c * SORT.dir;
+  });
+  return arr;
+}
+
+function makeTable(cols, rows, rowClass, cellRender, opts = {}) {
+  const table = el('table', opts.stickyFirst ? 'sticky1' : '');
+  const thead = el('thead');
+  const tr = el('tr');
+  for (const c of cols) {
+    const th = el('th', 'sortable' + (SORT.key === c.key ? ' sorted' : ''), c.label);
+    th.append(el('span', 'arrow', SORT.key === c.key ? (SORT.dir > 0 ? '▲' : '▼') : '⇅'));
+    th.onclick = () => {
+      if (SORT.key === c.key) SORT.dir *= -1;
+      else { SORT.key = c.key; SORT.dir = 1; }
+      render();
+    };
+    tr.append(th);
+  }
+  thead.append(tr);
+  table.append(thead);
+
+  const tbody = el('tbody');
+  for (const row of rows) {
+    const tr = el('tr', rowClass ? rowClass(row) : '');
+    if (opts.onRowClick) {
+      tr.style.cursor = 'pointer';
+      tr.addEventListener('click', (e) => {
+        // 点击可交互子元素（如跳转 chip）时不触发行点击
+        if (e.target.closest('.noRowClick')) return;
+        opts.onRowClick(row);
+      });
+    }
+    for (const c of cols) {
+      const td = el('td');
+      cellRender(td, row, c.key);
+      tr.append(td);
+    }
+    tbody.append(tr);
+  }
+  table.append(tbody);
+  return table;
+}
+
+function detailHint(extra = '') {
+  const s = el('span', 'rowinfo noRowClick', '详情 ›');
+  s.style.marginLeft = '6px';
+  if (extra) s.title = extra;
+  return s;
+}
+
+function dropSpan(full, rarity, partCN) {
+  const cls = rarity === 'Rare' ? 'r' : rarity === 'Uncommon' ? 'u' : 'c';
+  const s = el('span', 'drop ' + cls, full);
+  if (F.parts.size && full.toLowerCase().includes(' ')) { /* 高亮交给外层 */ }
+  return s;
+}
+
+/* ---------------- 出处（地图 / 节点 / 任务类型 / 轮次） ---------------- */
+
+/** 取地图显示名 */
+function dPlanet(l) {
+  const cn = l.planetCN || l.planet;
+  if (LANG === 'raw') return l.planet;
+  if (LANG === 'both' && cn !== l.planet) return `${cn}（${l.planet}）`;
+  return cn || '其他';
+}
+
+/** 取任务类型显示名 */
+function dType(l) {
+  const cn = l.typeCN || l.type;
+  if (LANG === 'raw') return l.type;
+  if (LANG === 'both' && cn !== l.type) return `${cn}（${l.type}）`;
+  return cn || l.type;
+}
+
+/** 掉落概率 → 颜色类 */
+function chanceClass(c) {
+  if (c == null) return '';
+  if (c < 5) return 'lo';
+  if (c >= 10) return 'hi';
+  return '';
+}
+
+/**
+ * 渲染一个出处小标签：地图 · 节点（任务类型）[轮次] 概率
+ * @param {object} l relics[].locations[] 的条目
+ * @param {object} opt { onClickLoc } 点击时按该地图/类型追加筛选
+ */
+function locChip(l, opt = {}) {
+  const c = el('span', 'loc' + (l.synthetic ? ' syn' : '') + (opt.onClickLoc ? ' clickable' : ''));
+  const pl = el('span', 'pl', dPlanet(l));
+  c.append(pl);
+  // 节点名与「类型」重复时（如赏金表）只显示一次
+  const node = l.nodeCN && LANG !== 'raw' ? l.nodeCN : l.node;
+  const showNode = node && node !== l.planet && node !== l.type;
+  if (showNode) c.append(el('span', 'nd', node));
+  if (l.type) {
+    const tp = el('span', 'tp');
+    tp.textContent = (showNode ? ' · ' : '') + dType(l);
+    c.append(tp);
+  }
+  if (l.rotation) c.append(el('span', 'rot', l.rotation));
+  if (l.radiant) c.append(el('span', 'rd', '光辉'));
+  if (l.chance != null) {
+    const pc = el('span', 'pc ' + chanceClass(l.chance), l.chance.toFixed(2).replace(/\.?0+$/, '') + '%');
+    c.append(pc);
+  }
+  const tips = [dPlanet(l)];
+  if (l.node) tips.push(`节点：${l.node}`);
+  if (l.type) tips.push(`任务类型：${l.type}`);
+  if (l.minLevel != null) tips.push(`等级：${l.minLevel}–${l.maxLevel}`);
+  if (l.darkSector) tips.push('暗区');
+  if (l.archwing) tips.push('大天使/Archwing');
+  if (l.synthetic) tips.push('（该场景没有固定星图节点，按掉落表名称归并）');
+  c.title = tips.join('\n');
+  if (opt.onClickLoc) {
+    c.onclick = (e) => { e.stopPropagation(); opt.onClickLoc(l); };
+  }
+  return c;
+}
+
+/** 一组出处 → 可折叠的标签容器 */
+function locList(locs, opt = {}) {
+  const wrap = el('div', 'locwrap');
+  if (!locs.length) {
+    wrap.append(el('span', 'locs-none', '—'));
+    return wrap;
+  }
+  const LIMIT = opt.limit ?? 4;
+  const shown = locs.slice(0, LIMIT);
+  for (const l of shown) wrap.append(locChip(l, opt));
+  if (locs.length > LIMIT) {
+    const more = el('span', 'locmore noRowClick', `+${locs.length - LIMIT} 更多`);
+    more.onclick = (e) => {
+      e.stopPropagation();
+      wrap.innerHTML = '';
+      for (const l of locs) wrap.append(locChip(l, opt));
+    };
+    wrap.append(more);
+  }
+  return wrap;
+}
+
+function renderRelics() {
+  COLUMNS = relicColumns();
+  ROWS = DATA.relics.filter(relicPasses);
+
+  const cols = COLUMNS;
+  const table = makeTable(cols, sortRows(ROWS, cols),
+    r => (r.vaulted ? 'vaulted' : ''),
+    (td, r, key) => {
+      if (key === 'relic') {
+        const s = el('span', 'relic', r.name);
+        if (r.isBaro) { const b = el('span', 'badge warn', 'Baro'); b.style.marginLeft = '6px'; td.append(s, b); }
+        else td.append(s);
+        td.append(detailHint('查看掉落详情'));
+        const tcn = el('span', 'tier tier-' + r.tier, r.tierCN); tcn.style.marginLeft = '7px'; td.append(tcn);
+      } else if (key === 'tier') {
+        const t = el('span', 'tier tier-' + r.tier, r.tierCN + ' ' + r.tier);
+        td.append(t);
+      } else if (key === 'status') {
+        td.append(el('span', 'badge ' + (r.vaulted ? 'no' : 'ok'), r.vaulted ? '已入库' : '在库'));
+        if (r.vaulted && r.vaultedIn) td.append(el('span', 'srcs', ' ' + r.vaultedIn));
+      } else if (key === 'era') {
+        td.append(el('span', 'srcs', r.introduced || '—'));
+      } else if (key === 'loc') {
+        const locs = visibleLocations(r);
+        td.append(locList(locs, { limit: 3, onClickLoc: (l) => focusLocation(l) }));
+      } else {
+        const arr = key === 'rare' ? r.rare : key === 'uncommon' ? r.uncommon : r.common;
+        const rarity = key === 'rare' ? 'Rare' : key === 'uncommon' ? 'Uncommon' : 'Common';
+        // 稀有度列里存的是 { full, fullCN, item, itemCN } 对象
+        for (const d of arr) {
+          const sp = el('span', 'drop ' + (rarity === 'Rare' ? 'r' : rarity === 'Uncommon' ? 'u' : 'c'), dFull(d));
+          if (LANG === 'cn' && d.fullCN && d.fullCN !== d.full && !cnHasLatin(d.fullCN)) {
+            sp.append(el('span', 'en', d.full));
+          }
+          if (F.items.size && F.items.has(d.item) && !F.parts.size) sp.classList.add('match');
+          td.append(sp);
+        }
+        if (!arr.length) td.append(el('span', 'srcs', '—'));
+      }
+    },
+    { stickyFirst: true, onRowClick: (r) => showRelicDetail(r.name) });
+  return table;
+}
+
+function renderParts() {
+  COLUMNS = partColumns();
+  const rows = [];
+  for (const it of DATA.items) {
+    for (const p of it.parts) {
+      const row = { ...p, item: it.item, category: it.category, obtainable: it.obtainable, parent: it };
+      if (partPasses(row)) rows.push(row);
+    }
+  }
+  ROWS = rows;
+  const cols = COLUMNS;
+  return makeTable(cols, sortRows(rows, cols),
+    r => (r.availableFrom.length === 0 ? 'vaulted' : ''),
+    (td, r, key) => {
+      if (key === 'relic') {
+        const first = r.availableFrom[0] || r.sources[0];
+        const s = el('span', 'relic', first);
+        td.append(s);
+        if (r.sources.length > 1) td.append(el('span', 'srcs', ' +' + (r.sources.length - 1)));
+      } else if (key === 'item') {
+        td.append(el('span', null, dItem(r)));
+        if (F.items.has(r.item)) td.querySelector('span').style.color = '#bcd8ff';
+      } else if (key === 'part') {
+        td.append(el('span', null, r.partCN));
+        const code = el('span', 'srcs', '  ' + r.part);
+        code.style.fontSize = '11px';
+        td.append(code);
+      } else if (key === 'category') {
+        td.append(el('span', 'badge cn', r.category));
+      } else if (key === 'rarity') {
+        const cls = r.rarity === 'Rare' ? 'r' : r.rarity === 'Uncommon' ? 'u' : 'c';
+        td.append(el('span', 'drop ' + cls, RARITY_CN[r.rarity] || r.rarity));
+      } else if (key === 'avail') {
+        if (!r.availableFrom.length) td.append(el('span', 'badge no', '—'));
+        else for (const s of r.availableFrom) {
+          const sp = el('span', 'drop u noRowClick', s);
+          sp.style.marginRight = '4px';
+          sp.classList.add('clickable');
+          sp.onclick = () => showRelicDetail(s);
+          td.append(sp);
+        }
+      } else if (key === 'all') {
+        for (const s of r.sources) {
+          const isLive = r.availableFrom.includes(s);
+          const sp = el('span', 'drop c noRowClick', s);
+          sp.classList.add('clickable');
+          if (!isLive) { sp.style.textDecoration = 'line-through'; sp.style.opacity = '.4'; }
+          sp.onclick = () => showRelicDetail(s);
+          td.append(sp);
+        }
+      }
+    },
+    { stickyFirst: true, onRowClick: (r) => showItemDetail(r.item) });
+}
+
+function renderItems() {
+  COLUMNS = itemColumns();
+  let rows = DATA.items.filter(it => {
+    if (F.status === 'available' && !it.partially) return false;
+    if (F.status === 'vaulted' && it.partially) return false;
+    if (F.categories.size && !F.categories.has(it.category)) return false;
+    if (F.items.size && !F.items.has(it.item)) return false;
+    if (F.obtainable === 'yes' && !it.obtainable) return false;
+    if (F.obtainable === 'partial' && !(it.partially && !it.obtainable)) return false;
+    if (F.obtainable === 'no' && it.partially) return false;
+    if (F.tiers.size) {
+      const ts = new Set(it.parts.flatMap(p => p.sources.map(s => s.split(' ')[0])));
+      if (![...ts].some(t => F.tiers.has(t))) return false;
+    }
+    if (!fltPassesLocations([...new Set(it.parts.flatMap(p => p.sources))])) return false;
+    if (F.q) {
+      const hay = [it.item, it.itemCN, it.category, ...it.parts.map(p => p.partCN + ' ' + p.part), ...it.parts.map(p => p.fullCN)].join(' ');
+      const locHay = it.parts.flatMap(p => p.sources)
+        .flatMap(s => locationsOfRelic(s))
+        .map(l => [l.planet, l.planetCN, l.node, l.nodeCN, l.type, l.typeCN].join(' '))
+        .join(' ');
+      if (!(hay + ' ' + locHay).toLowerCase().includes(F.q.toLowerCase())) return false;
+    }
+    return true;
+  });
+  ROWS = rows;
+  const cols = COLUMNS;
+  return makeTable(cols, sortRows(rows, cols), null, (td, r, key) => {
+    if (key === 'item') {
+      td.append(el('span', 'relic', dItem(r)), detailHint('查看部件出处'));
+    }
+    else if (key === 'category') td.append(el('span', 'badge cn', r.category));
+    else if (key === 'parts') td.append(el('span', 'num', String(r.partCount)));
+    else if (key === 'status') {
+      const cls = r.obtainable ? 'ok' : r.partially ? 'partial' : 'no';
+      const label = r.obtainable ? '✓ 可全套凑齐' : r.partially ? '部分部件可获取' : '全部入库';
+      td.append(el('span', 'badge ' + cls, label));
+    } else if (key === 'live') {
+      td.append(el('span', 'num', `${r.parts.filter(p => p.availableFrom.length).length}/${r.partCount}`));
+    } else if (key === 'sources') {
+      const set = new Set(r.parts.flatMap(p => p.availableFrom));
+      if (!set.size) td.append(el('span', 'srcs', '—'));
+      else for (const s of [...set].sort(cmpRelic)) {
+        const sp = el('span', 'drop u noRowClick clickable', s);
+        sp.style.marginRight = '4px';
+        sp.onclick = () => showRelicDetail(s);
+        td.append(sp);
+      }
+    }
+  }, { stickyFirst: true, onRowClick: (r) => showItemDetail(r.item) });
+}
+
+/** 点出处标签 → 把该地图 / 任务类型加进筛选 */
+function focusLocation(l) {
+  if (l.planet) F.planets.add(l.planet);
+  if (l.type) F.mtypes.add(l.type);
+  // 把地图/任务类型这两行临时展开，让用户一眼看到筛选生效在哪
+  FEXPAND.delete('地图'); FEXPAND.delete('任务类型'); saveExpand();
+  buildFilters();
+  render();
+}
+
+/* ---------------- 详情抽屉 ---------------- */
+
+let drawerStack = [];
+function openDrawer(title, build) {
+  const d = $('#drawer');
+  const open = !d.classList.contains('hidden');
+  if (open && $('#drawer-title').textContent !== title) {
+    // 把「重新打开上一个详情」存成闭包，返回时直接调用
+    drawerStack.push({ title: $('#drawer-title').textContent, reopen: CURRENT_DRAWER_REOPEN });
+  } else if (!open) {
+    drawerStack = [];
+  }
+  CURRENT_DRAWER_REOPEN = () => openDrawer(title, build);
+  d.classList.remove('hidden');
+  $('#drawer-title').textContent = title;
+  const body = $('#drawer-body');
+  body.innerHTML = '';
+
+  if (drawerStack.length) {
+    const prev = drawerStack[drawerStack.length - 1];
+    const back = el('div', 'pill', '‹ 返回 ' + prev.title);
+    back.style.marginBottom = '14px';
+    back.onclick = () => {
+      drawerStack.pop();
+      const stackBackup = drawerStack.slice();
+      prev.reopen();
+      drawerStack = stackBackup;   // 返回后栈不丢，可以继续前进
+    };
+    body.append(back);
+  }
+  build(body);
+}
+let CURRENT_DRAWER_REOPEN = null;
+function closeDrawer() {
+  $('#drawer').classList.add('hidden');
+  drawerStack = [];
+}
+function dsec(body, title) {
+  const s = el('div', 'dsec');
+  s.append(el('h3', null, title));
+  body.append(s);
+  return s;
+}
+function drow(sec, k, v) {
+  const r = el('div', 'drow');
+  r.append(el('span', 'k', k));
+  const val = el('span', 'v');
+  if (v instanceof Node) val.append(v); else val.textContent = v ?? '—';
+  r.append(val);
+  sec.append(r);
+  return r;
+}
+
+/** 遗物详情：掉落一览 + 一键按各部件查出处 */
+function showRelicDetail(name) {
+  const r = DATA.relics.find((x) => x.name === name);
+  if (!r) return;
+  openDrawer(name, (body) => {
+    const s1 = dsec(body, '基本信息');
+    drow(s1, '档位', `${r.tierCN}（${r.tier}）`);
+    drow(s1, '状态', r.vaulted ? `已入库 ${r.vaultedIn || ''}` : '在库（可刷）');
+    drow(s1, '引入版本', r.introduced || '—');
+    if (r.isBaro) drow(s1, '来源', 'Baro Ki\'Teer 限时兑换');
+
+    // —— 出处
+    const locs = r.locations || [];
+    const s3 = dsec(body, `出处（${locs.length} 处）`);
+    if (!locs.length) {
+      s3.append(el('div', 'locs-none',
+        r.vaulted ? '已入库，当前版本没有可刷取的节点。' : '该遗物的掉落来源尚未收录（可能是 Baro / 特殊活动限定）。'));
+    } else {
+      // 按地图分组
+      const byPlanet = new Map();
+      for (const l of locs) {
+        if (!byPlanet.has(l.planet)) byPlanet.set(l.planet, []);
+        byPlanet.get(l.planet).push(l);
+      }
+      for (const [planet, list] of byPlanet) {
+        const row = el('div', 'drow');
+        const pn = el('span', 'k');
+        const pb = el('span', 'loc clickable');
+        pb.append(el('span', 'pl', dPlanet(list[0])));
+        pb.title = '只看这张地图';
+        pb.onclick = () => { focusLocation({ planet }); closeDrawer(); };
+        pn.append(pb);
+        row.append(pn);
+        const v = el('span', 'v');
+        for (const l of list) v.append(locChip(l, { onClickLoc: (x) => { focusLocation(x); closeDrawer(); } }));
+        row.append(v);
+        s3.append(row);
+      }
+      const hint = el('div', 'srcs', '点击标签可按地图 / 任务类型筛选');
+      hint.style.marginTop = '6px';
+      s3.append(hint);
+    }
+
+    const s2 = dsec(body, `掉落（${r.drops.length} 项）`);
+    for (const rarity of ['Rare', 'Uncommon', 'Common']) {
+      const list = r.drops.filter((d) => d.rarity === rarity);
+      if (!list.length) continue;
+      const sec = el('div', 'dsec');
+      sec.append(el('h3', null, `${RARITY_CN[rarity]} · ${rarity}（${list.length}）`));
+      for (const d of list) {
+        const cls = rarity === 'Rare' ? 'r' : rarity === 'Uncommon' ? 'u' : 'c';
+        const chip = el('span', 'drop ' + cls + ' clickable', dFull(d));
+        chip.title = d.full;
+        chip.onclick = () => showItemDetail(d.item);
+        drow(sec, d.partCN, chip);
+      }
+      body.append(sec);
+    }
+  });
+}
+
+/** 物品详情：部件 → 出处遗物 */
+function showItemDetail(name) {
+  const it = DATA.items.find((x) => x.item === name);
+  if (!it) return;
+  openDrawer(dItem(it), (body) => {
+    const s1 = dsec(body, '基本信息');
+    drow(s1, '分类', it.category);
+    drow(s1, '部件数', String(it.partCount));
+    drow(s1, '凑齐状态',
+      it.obtainable ? '✓ 仅用当前在库遗物即可凑齐' :
+      it.partially ? '⚠ 部分部件仍可获得' : '✗ 全部部件已入库');
+
+    const s2 = dsec(body, '部件出处');
+    for (const p of it.parts) {
+      const row = el('div', 'drow');
+      row.append(el('span', 'k', p.partCN));
+      const v = el('span', 'v');
+      if (!p.sources.length) v.append(el('span', 'srcs', '（无）'));
+      else {
+        for (const s of p.sources) {
+          const live = p.availableFrom.includes(s);
+          const chip = el('span', 'drop ' + (live ? 'u' : 'c') + ' clickable', s);
+          if (!live) { chip.style.textDecoration = 'line-through'; chip.style.opacity = '.42'; }
+          chip.style.marginRight = '4px';
+          chip.onclick = () => showRelicDetail(s);
+          v.append(chip);
+        }
+        if (!p.availableFrom.length) v.append(el('span', 'badge no', '已入库'));
+      }
+      row.append(v);
+      s2.append(row);
+    }
+  });
+}
+
+/** 部件点选：把该物品设为主筛选项 */
+function gotoItem(item) {
+  F.items.clear(); F.items.add(item);
+  F.status = 'available';
+  if (!DATA.items.find((x) => x.item === item)?.obtainable) F.status = 'all';
+  buildFilters(); buildChips(); render();
+}
+
+$('#drawer-close').onclick = closeDrawer;
+
+/* ---------------- 导出 CSV ---------------- */
+
+function csvEscape(v) {
+  const s = String(v ?? '');
+  return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+
+function exportCSV() {
+  let header = [];
+  let lines = [];
+  if (VIEW === 'relics') {
+    header = ['遗物', '档位', '中文档位', '状态', '入库版本', '引入版本', 'Baro限定',
+      '出处数量', '出处（地图 / 节点 / 任务类型 / 轮次 / 概率）',
+      '稀有(R)', '少见(U)', '常见(C)', '掉落总数'];
+    lines = ROWS.map((r) => {
+      const locs = visibleLocations(r);
+      return [
+        r.name, r.tier, r.tierCN, r.vaulted ? '已入库' : '在库', r.vaultedIn || '',
+        r.introduced || '', r.isBaro ? '是' : '否',
+        locs.length,
+        locs.map(l => [
+          l.planet, l.node, l.type, l.rotation ? `轮次${l.rotation}` : '',
+          l.chance != null ? l.chance + '%' : '',
+        ].filter(Boolean).join(' / ')).join(' | '),
+        r.rare.map(d => d.fullCN || d.full).join(' | '),
+        r.uncommon.map(d => d.fullCN || d.full).join(' | '),
+        r.common.map(d => d.fullCN || d.full).join(' | '), r.drops.length,
+      ];
+    });
+  } else if (VIEW === 'parts') {
+    header = ['物品', '物品英文', '分类', '部件', '部件英文', '稀有度', '在库出处', '全部出处',
+      '在库出处的地图 / 任务', '可获取'];
+    lines = ROWS.map((p) => [
+      p.fullCN || p.itemCN || p.item, p.item, p.category, p.partCN, p.part, RARITY_CN[p.rarity] || p.rarity,
+      p.availableFrom.join(' | '), p.sources.join(' | '),
+      p.availableFrom.flatMap(s => visibleLocations(RELIC_BY_NAME.get(s) || { locations: [] }))
+        .map(l => `${l.planet}/${l.node}/${l.type}`).join(' | '),
+      p.availableFrom.length ? '是' : '否',
+    ]);
+  } else {
+    header = ['物品', '物品英文', '分类', '部件数', '凑齐状态', '可获取件数', '需要在库遗物'];
+    lines = ROWS.map((i) => [
+      i.itemCN || i.item, i.item, i.category, i.partCount,
+      i.obtainable ? '可全套凑齐' : i.partially ? '部分可获取' : '全部入库',
+      i.parts.filter((p) => p.availableFrom.length).length,
+      [...new Set(i.parts.flatMap((p) => p.availableFrom))].sort(cmpRelic).join(' | '),
+    ]);
+  }
+  const csv = [header, ...lines].map((row) => row.map(csvEscape).join(',')).join('\r\n');
+  const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `warframe-${VIEW}-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+}
+
+function render() {
+  buildActivePills();
+  const main = $('#main');
+  main.innerHTML = '';
+
+  let table;
+  if (VIEW === 'relics') table = renderRelics();
+  else if (VIEW === 'parts') table = renderParts();
+  else table = renderItems();
+
+  if (!ROWS.length) {
+    const e = el('div', 'empty');
+    e.append(el('b', null, '没有匹配的记录'), document.createTextNode('试试放宽筛选条件，或点「重置筛选」。'));
+    main.append(e);
+  } else {
+    main.append(table);
+  }
+
+  const total = VIEW === 'relics' ? DATA.relics.length
+    : VIEW === 'items' ? DATA.items.length
+    : DATA.items.reduce((n, i) => n + i.parts.length, 0);
+  $('#footer').innerHTML =
+    `当前显示 <b>${ROWS.length}</b> / ${total} 条 · ` +
+    `遗物 <b>${DATA.stats.availableRelics}</b> 个在库 / ${DATA.stats.totalRelics} 总数 · ` +
+    `Prime 物品 <b>${DATA.stats.obtainableItems}</b> / ${DATA.stats.totalItems} 可全套凑齐 · ` +
+    `数据源 wiki.warframe.com Module:Void/data · 中文名 灰机 DictCY · 生成于 ${new Date(DATA.meta.generatedAt).toLocaleString('zh-CN')}`;
+}
+
+/* ---------------- 数据加载 ---------------- */
+
+let DATA_MTIME = null;
+
+async function loadData(force = false) {
+  // force=true 时优先让服务器重新同步（仅 serve.mjs 提供 /api/sync；纯静态容器会 404，忽略即可）
+  if (force) {
+    try {
+      const r = await fetch('api/sync', { cache: 'no-store' });
+      if (r.ok) console.log('服务器数据已重新同步');
+    } catch { /* 静态托管环境，忽略 */ }
+  }
+  const url = 'relics.json' + (force ? '?t=' + Date.now() : '');
+  const res = await fetch(url, { cache: 'no-store' });
+  if (!res.ok) throw new Error('relics.json 加载失败 ' + res.status);
+  DATA = await res.json();
+  ITEM_INDEX = new Map(DATA.items.map(i => [i.item, i]));
+  RELIC_BY_NAME.clear();
+  for (const r of DATA.relics) RELIC_BY_NAME.set(r.name, r);
+
+  const cov = DATA.meta.cnCoverage;
+  $('#meta').innerHTML =
+    `数据源 <b>Module:Void/data</b> · 在库 <b>${DATA.stats.availableRelics}</b> 个遗物 · ` +
+    `更新于 <b>${new Date(DATA.meta.generatedAt).toLocaleString('zh-CN')}</b>` +
+    (cov ? ` · 中文名 <b>${cov.translated}/${cov.total}</b> 来自灰机 DictCY` : '');
+
+  buildTabs();
+  buildLangbar();
+  buildToolbar();
+  buildFilters();
+  buildChips();
+  render();
+}
+
+/* 快捷键 / 聚焦搜索 */
+document.addEventListener('keydown', (e) => {
+  if (e.key === '/' && document.activeElement !== $('#searchbox')) {
+    e.preventDefault();
+    $('#searchbox')?.focus();
+  }
+  if (e.key === 'Escape') {
+    closeDrawer();
+  }
+});
+
+/* ---------------- 显示语言切换 ---------------- */
+
+function buildLangbar() {
+  const bar = $('#langbar');
+  bar.innerHTML = '';
+  bar.append(el('span', 'lbl', '显示'));
+  for (const [mode, label] of LANG_MODES) {
+    const b = el('button', LANG === mode ? 'on' : null, label);
+    b.onclick = () => {
+      if (LANG === mode) return;
+      LANG = mode;
+      localStorage.setItem('relicdb.lang', mode);
+      buildLangbar(); buildToolbar(); buildFilters(); render();
+    };
+    bar.append(b);
+  }
+  const miss = DATA?.meta?.cnCoverage;
+  if (miss) {
+    const hint = el('span', 'hint',
+      `汉化 ${miss.translated}/${miss.total}` +
+      (miss.missing.length ? `，未收录 ${miss.missing.length}` : '（全覆盖）'));
+    if (miss.missing.length) {
+      hint.title = '未汉化：' + miss.missing.join('、');
+      hint.style.cursor = 'help';
+    }
+    bar.append(hint);
+  }
+}
+
+loadData().catch(err => {
+  $('#main').innerHTML =
+    `<div class="empty"><b>数据加载失败</b>${err.message}<br><br>请先在服务器目录运行 <code>node sync.mjs</code> 生成 relics.json。</div>`;
+  console.error(err);
+});
+</script>
+</body>
+</html>
+
+
+
+

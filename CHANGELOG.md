@@ -1,0 +1,77 @@
+# Changelog
+
+本项目的所有重要变更都记录在这里。
+
+格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
+版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
+
+**发版规则（必须遵守）**
+
+1. 发版前把 `desktop/version.json` 的 `version` 改成新版本号。
+2. 在本文档顶部新增一节 `## [x.y.z] - YYYY-MM-DD`，写清 `新增 / 变更 / 修复 / 移除`。
+3. 重新构建桌面版 exe（`powershell -ExecutionPolicy Bypass -File desktop\build-desktop.ps1`）。
+4. 提交后打同名 tag：`node scripts/release.ts -m "一句话说明"`。
+   - 脚本会校验 version.json 与 CHANGELOG 顶部条目是否一致、工作区是否干净、
+     CHANGELOG 里是否真的有这一节的正文，然后提交 CHANGELOG 并创建 `v<版本>` tag。
+   - tag 已存在会被拒绝，不会悄悄覆盖。
+5. 想只检查不写：`node scripts/release.ts --check`。
+
+版本号与 exe 的关系：`v1.2.0` → `WarframeRelicDesktop-v1.2.0.exe`，文件属性里是 `1.2.0.0`。
+
+---
+
+## [Unreleased]
+
+### 待办
+
+- 出处覆盖率只有 60/800，缺旧掉落表数据源。
+- 节点名没有中文，需要新的数据源（不能用拼音或翻译猜）。
+- 缺单元测试框架，目前只有 `smoke-test.ts` 等集成自检。
+
+---
+
+## [1.0.0] - 2026-11-28
+
+首个打包分发的正式版本：Warframe 遗物数据库，提供单文件 Windows 桌面版。
+
+### 新增
+
+- **遗物数据库**：800 个遗物（41 个当前在库）、176 件 Prime 物品、607 个部件行、60 个有出处数据；
+  四视图 `/relics`（遗物表）、`/relics/parts`（部件）、`/relics/items`（物品总览）、`/relics/versions`（按版本，59 个 tab）。
+- **多维筛选**：档位 / 稀有度 / 状态 / 刷取地点 / 任务类型 / 可获得性，可按列排序、详情抽屉、CSV 导出。
+- **中文名体系**：灰机 wiki UserDict 优先、DictCY「国际服名称」兜底、再走重定向，
+  覆盖 116/176 件物品；**只使用既有中文名，查不到留空，绝不推导或拼接**。
+- **界面只显示中文**：移除 `cn/raw/both` 三语切换，档位显示「古纪 / 前纪 / 中纪 / 后纪 / 安魂」。
+- **中英对照**：详情抽屉底部提供中英对照表（物品 / 部件 / 地图 / 任务类型），缺中文显示「未译」。
+- **游戏文本单击复制**：单击复制中文名，`Ctrl/⌘ + 单击` 复制英文原名，`Alt + 单击` 执行 chip 原本动作。
+- **按版本视图排序**：tab 内物品按 战甲 → 主手 → 副手 → 近战 → 其他 排列。
+- **按版本视图**：按 Prime 物品发布版本倒序分 tab，徽标区分分类。
+- **WebView2 桌面版**：单个约 1.4 MB 的 exe，站点、数据、WebView2 托管 dll、原生 loader、图标全部内嵌，
+  拷走一个文件即可用；壳内起 `127.0.0.1` 随机端口的只读服务（静态资源 + SPA 回退 + `/api/health|status|relics|versions`）。
+- **发版号机制**：`desktop/version.json` 是唯一来源，写进 exe 文件名、PE 文件属性、窗口标题、`/api/health`。
+- **自检脚本**：`--selftest`（8 项）、`--webview-selftest`、`smoke-test.ts`（43 项）、
+  `locale-check.ts`（25 项）、`render-check.ts`（59 个 tab 顺序）、`desktop-check.ts`。
+- **git 仓库**：初始化本地仓库，`.gitignore` 排除 `node_modules`、`dist`、`desktop/vendors`、桌面版产物。
+
+### 变更
+
+- 开发端口统一为 Vite 默认的 **4173**（`strictPort`，不再自动顺延）。
+- 分发形态改为**只有桌面版单文件 exe**，网页版 4173 服务不再常驻；本地开发用 `pnpm dev` 临时拉起。
+- 桌面版 exe 文件名带发版号：`WarframeRelicDesktop-v1.0.0.exe`。
+
+### 修复
+
+- **全站黑屏**（`Uncaught ReferenceError: process is not defined`）：沙箱构建缺少 define / DCE，
+  production 包里残留 267 处 `process.env.NODE_ENV`；`scripts/build-local.ts` 显式 `define` 并在 `generateBundle` 兜底替换。
+- **档位显示英文**：详情抽屉对照表与按版本视图仍读 `tier`，改为查 `TIER_CN`，只有 `Requiem` 自带 `tierCN` 的问题一并解决。
+- **桌面版在受限环境启动失败**：`%LOCALAPPDATA%` 不可写时依次回退 `%TEMP%` → exe 同级；
+  `new HttpListener()` 抛 `PlatformNotSupportedException`，改为手写 `TcpListener` 实现 HTTP/1.1。
+- **WebView2 loader 加载失败**（`DllNotFoundException 0x8007007E`）：改为把原生 loader 解到临时目录后
+  `LoadLibraryEx` 预加载，托管 `P/Invoke` 即可命中已加载模块。
+- **CSV / 数据同步**：`/api/sync` 在桌面版壳里固定返回 501，并提示在有 Node.js 的机器上重新同步构建。
+
+### 移除
+
+- `src/components/LangBar.vue` 与 `LangMode = 'cn' | 'raw' | 'both'`，`LANG_MODES` 常量、`STORAGE_KEYS.lang` 一并删除。
+- 稀有度、部件列的英文副标题（`.suben`）。
+

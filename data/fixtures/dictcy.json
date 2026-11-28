@@ -1,0 +1,9502 @@
+{
+ "source": "https://warframe.huijiwiki.com/wiki/Data:DictCY.tabx",
+ "fetchedAt": "2026-11-22",
+ "fields": [
+  "en",
+  "intl",
+  "cn(国服,不使用)",
+  "type",
+  "type1",
+  "type2"
+ ],
+ "rows": [
+  {
+   "en": "Ack & Brunt",
+   "intl": "认知&冲击",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Acrid",
+   "intl": "阿克里德",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Afuris",
+   "intl": "盗贼双枪",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Akbolto",
+   "intl": "螺钉双枪",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Akbolto Prime",
+   "intl": "螺钉双枪Prime",
+   "cn": "圣装螺钉双枪",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Akbronco",
+   "intl": "野马双枪",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Akbronco Prime",
+   "intl": "野马双枪Prime",
+   "cn": "圣装野马双枪",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "AkJagara",
+   "intl": "觉醒双枪",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Akjagara Prime",
+   "intl": "觉醒双枪Prime",
+   "cn": "圣装觉醒双枪",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Aklato",
+   "intl": "拉托双枪",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Aklex",
+   "intl": "雷克斯双枪",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Aklex Prime",
+   "intl": "雷克斯双枪Prime",
+   "cn": "圣装雷克斯双枪",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Akmagnus",
+   "intl": "麦格努斯双枪",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Aksomati",
+   "intl": "轻灵月神双枪",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Akstiletto",
+   "intl": "史提托双枪",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Akstiletto Prime",
+   "intl": "史提托双枪Prime",
+   "cn": "圣装史提托双枪",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Akvasto",
+   "intl": "瓦斯托双枪",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Akvasto Prime",
+   "intl": "瓦斯托双枪Prime",
+   "cn": "圣装瓦斯托双枪",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Akzani",
+   "intl": "荒谬双枪",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Amphis",
+   "intl": "双头蛇",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Amprex",
+   "intl": "安培克斯",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Angstrum",
+   "intl": "安格斯壮",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Anku",
+   "intl": "夺魂死神",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Ankyros",
+   "intl": "甲龙双拳",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Ankyros Prime",
+   "intl": "甲龙双拳Prime",
+   "cn": "圣装甲龙双拳",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Arca Plasmor",
+   "intl": "弧电离子枪",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Arca Scisco",
+   "intl": "弧电探知者",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Arca Titron",
+   "intl": "弧电振子锤",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Arcata",
+   "intl": "阿卡塔",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "ArchHookSword",
+   "intl": "驯象钩刃",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Argonak",
+   "intl": "氩格纳克",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Artax",
+   "intl": "阿塔克斯",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Artemis Bow",
+   "intl": "月神狩弓",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Astilla",
+   "intl": "碎裂者",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Atomos",
+   "intl": "原子矿融炮",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Atterax",
+   "intl": "阿特拉克斯",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Attica",
+   "intl": "阿提卡",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Azima",
+   "intl": "方位角",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Ballistica",
+   "intl": "布里斯提卡",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Ballistica Prime",
+   "intl": "布里斯提卡Prime",
+   "cn": "圣装布里斯提卡",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Battacor",
+   "intl": "武使之力",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Baza",
+   "intl": "苍鹰",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Bo",
+   "intl": "玻之武杖",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Bo Prime",
+   "intl": "玻之武杖Prime",
+   "cn": "圣装玻之武杖",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Boar",
+   "intl": "野猪",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Boar Prime",
+   "intl": "野猪Prime",
+   "cn": "圣装野猪",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Boltace",
+   "intl": "螺钉拐刃",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Bolto",
+   "intl": "螺钉手枪",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Boltor",
+   "intl": "螺钉步枪",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Boltor Prime",
+   "intl": "螺钉步枪Prime",
+   "cn": "圣装螺钉步枪",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Brakk",
+   "intl": "布拉克",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Braton",
+   "intl": "布莱顿",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Braton Prime",
+   "intl": "布莱顿Prime",
+   "cn": "圣装布莱顿",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Braton Vandal",
+   "intl": "布莱顿破坏者",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Broken Scepter",
+   "intl": "破损珽杖",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Broken War",
+   "intl": "破碎的战争之剑",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Bronco",
+   "intl": "野马",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Bronco Prime",
+   "intl": "野马Prime",
+   "cn": "圣装野马",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Burst Laser",
+   "intl": "激光点发",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Burston",
+   "intl": "伯斯顿",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Burston Prime",
+   "intl": "伯斯顿Prime",
+   "cn": "圣装伯斯顿",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Buzlok",
+   "intl": "巴兹火枪",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Carmine Penta",
+   "intl": "嫣红 潘塔",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Castanas",
+   "intl": "雷爆信镖",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Caustacyst",
+   "intl": "灼蚀变体镰",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Centaur",
+   "intl": "半人马",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Ceramic Dagger",
+   "intl": "陶瓷匕首",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Cerata",
+   "intl": "裸鳃刃",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Cernos",
+   "intl": "西诺斯",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Cernos Prime",
+   "intl": "西诺斯Prime",
+   "cn": "圣装西诺斯",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Cestra",
+   "intl": "锡斯特",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Cobra & Crane",
+   "intl": "眼镜蛇&鹤",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Convectrix",
+   "intl": "导热聚焦枪",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Corinth",
+   "intl": "科林斯",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Corvas",
+   "intl": "黑鸦",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Cronus",
+   "intl": "克洛诺斯",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Cyanex",
+   "intl": "氰毒",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Cycron",
+   "intl": "循环离子枪",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Cyngas",
+   "intl": "合成燃气炮",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Daikyu",
+   "intl": "大久和弓",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Dakra Prime",
+   "intl": "达克拉Prime",
+   "cn": "圣装达克拉",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Dark Dagger",
+   "intl": "暗黑匕首",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Dark Split-Sword",
+   "intl": "暗黑分合剑",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Dark Sword",
+   "intl": "暗黑长剑",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Deconstructor",
+   "intl": "分离",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Deconstructor Prime",
+   "intl": "分离Prime",
+   "cn": "圣装分离",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Dera",
+   "intl": "德拉",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Dera Vandal",
+   "intl": "德拉破坏者",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Despair",
+   "intl": "绝望",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Destreza",
+   "intl": "技巧之剑",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Destreza Prime",
+   "intl": "技巧之剑Prime",
+   "cn": "圣装技巧之剑",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Deth Machine Rifle",
+   "intl": "死亡机枪",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Detonite Injector",
+   "intl": "爆燃喷射器",
+   "cn": "保留",
+   "type": "材料",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Detron",
+   "intl": "德特昂",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Detron Mara",
+   "intl": "德特昂苦痛",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Dex Dakra",
+   "intl": "Dex达克拉双剑",
+   "cn": "灵敏达克拉",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Dex Furis",
+   "intl": "Dex盗贼双枪",
+   "cn": "灵敏盗贼双枪",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Dex Sybaris",
+   "intl": "Dex席芭莉丝",
+   "cn": "灵敏席芭莉丝",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Dragon Nikana",
+   "intl": "龙之侍刃",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Drakgoon",
+   "intl": "龙骑兵",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Dread",
+   "intl": "恐惧",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Dual Cestra",
+   "intl": "锡斯特双枪",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Dual Cleavers",
+   "intl": "斩肉双刀",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Dual Decurion",
+   "intl": "什长双枪",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Dual Ether",
+   "intl": "苍穹双剑",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Dual Heat Swords",
+   "intl": "烈焰双剑",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Dual Ichor",
+   "intl": "恶脓双斧",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Dual Kamas",
+   "intl": "双短柄战镰",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Dual Kamas Prime",
+   "intl": "双短柄战镰Prime",
+   "cn": "圣装双短柄战镰",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Dual Keres",
+   "intl": "凯瑞斯双刀",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Dual Raza",
+   "intl": "锋月双斧",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Dual Skana",
+   "intl": "空刃双刀",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Dual Toxocyst",
+   "intl": "毒囊双枪",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Dual Zoren",
+   "intl": "佐伦双斧",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Embolist",
+   "intl": "安柏勒斯",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Endura",
+   "intl": "三叶坚韧",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Ether Daggers",
+   "intl": "苍穹匕首",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Ether Reaper",
+   "intl": "苍穹死神",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Ether Sword",
+   "intl": "苍穹之剑",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Euphona Prime",
+   "intl": "悦音Prime",
+   "cn": "圣装悦音",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Exergis",
+   "intl": "晶能放射器",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Falcor",
+   "intl": "猎鹰轮",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Fang",
+   "intl": "狼牙",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Fang Prime",
+   "intl": "狼牙Prime",
+   "cn": "圣装狼牙",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Ferrox",
+   "intl": "铁晶磁轨炮",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Fluctus",
+   "intl": "巨浪",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Flux Rifle",
+   "intl": "通量步枪",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Fragor",
+   "intl": "重击巨锤",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Fragor Prime",
+   "intl": "重击巨锤Prime",
+   "cn": "圣装重击巨锤",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Fulmin",
+   "intl": "雷霆",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Furax",
+   "intl": "弗拉克斯",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Furax Wraith",
+   "intl": "弗拉克斯亡魂",
+   "cn": "红莲弗拉克斯",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Furis",
+   "intl": "盗贼",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Fusilai",
+   "intl": "齐射玻刃",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Galatine",
+   "intl": "迦伦提恩",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Galatine Prime",
+   "intl": "迦伦提恩Prime",
+   "cn": "圣装迦伦提恩",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Galvacord",
+   "intl": "电流刺索",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Gammacor",
+   "intl": "咖玛腕甲枪",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Gazal Machete",
+   "intl": "加扎勒反曲刀",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Glaive",
+   "intl": "战刃",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Glaive Prime",
+   "intl": "战刃Prime",
+   "cn": "圣装战刃",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Glaxion",
+   "intl": "冷冻光束步枪",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Glaxion Vandal",
+   "intl": "冷冻光束步枪破坏者",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Gorgon",
+   "intl": "蛇发女妖",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Gorgon Wraith",
+   "intl": "蛇发女妖亡魂",
+   "cn": "红莲蛇发女妖",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Grakata",
+   "intl": "葛拉卡达",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Gram",
+   "intl": "格拉姆",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Gram Prime",
+   "intl": "格拉姆Prime",
+   "cn": "圣装格拉姆",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Grattler",
+   "intl": "葛拉特勒",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Grinlok",
+   "intl": "葛恩火枪",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Guandao",
+   "intl": "关刀",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Gunsen",
+   "intl": "军扇",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Halikar",
+   "intl": "哈利卡",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Harpak",
+   "intl": "哈帕克",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Heat Dagger",
+   "intl": "烈焰短剑",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Heat Sword",
+   "intl": "烈焰长剑",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Hek",
+   "intl": "海克",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Heliocor",
+   "intl": "赫利俄光锤",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Helios",
+   "intl": "赫利俄斯",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Helios Prime",
+   "intl": "赫利俄斯Prime",
+   "cn": "圣装赫利俄斯",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Hema",
+   "intl": "血肢",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Hikou",
+   "intl": "飞扬",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Hikou Prime",
+   "intl": "飞扬Prime",
+   "cn": "圣装飞扬",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Hind",
+   "intl": "雌鹿",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Hirudo",
+   "intl": "蚂蟥",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Hystrix",
+   "intl": "豪猪",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Ignis",
+   "intl": "伊格尼斯",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Ignis Wraith",
+   "intl": "伊格尼斯亡魂",
+   "cn": "红莲伊格尼斯",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Imperator",
+   "intl": "凯旋将军",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Imperator Vandal",
+   "intl": "凯旋将军破坏者",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Jat Kittag",
+   "intl": "喷射战锤",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Jat Kusar",
+   "intl": "喷射锁镰",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Javlok",
+   "intl": "燃焰标枪",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Jaw Sword",
+   "intl": "蛇颚刀",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Kama",
+   "intl": "短柄战镰",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Karak",
+   "intl": "卡拉克",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Karak Wraith",
+   "intl": "卡拉克亡魂",
+   "cn": "红莲卡拉克",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Karyst",
+   "intl": "凯洛斯特",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Kaszas",
+   "intl": "死亡使徒",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Kesheg",
+   "intl": "怯薛",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Kestrel",
+   "intl": "红隼",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Knell",
+   "intl": "丧钟",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Knux",
+   "intl": "克那克斯",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Kogake",
+   "intl": "科加基",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Kogake Prime",
+   "intl": "科加基Prime",
+   "cn": "圣装科加基",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Kohm",
+   "intl": "寇恩热能枪",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Kohmak",
+   "intl": "寇恩霰机枪",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Komorex",
+   "intl": "猛毒",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Korrudo",
+   "intl": "库鲁多",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Kraken",
+   "intl": "北海巨妖",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Kreska",
+   "intl": "直镐",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Kronen",
+   "intl": "皇家拐刃",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Kronen Prime",
+   "intl": "皇家拐刃Prime",
+   "cn": "圣装皇家拐刃",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Kulstar",
+   "intl": "杀星",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Kunai",
+   "intl": "苦无",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Lacera",
+   "intl": "悲痛之刃",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Lanka",
+   "intl": "兰卡",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Larkspur",
+   "intl": "翠雀",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Laser Rifle",
+   "intl": "激光步枪",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Lato",
+   "intl": "拉托",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Lato Prime",
+   "intl": "拉托Prime",
+   "cn": "暂无",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Lato Vandal",
+   "intl": "拉托破坏者",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Latron",
+   "intl": "拉特昂",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Latron Prime",
+   "intl": "拉特昂Prime",
+   "cn": "圣装拉特昂",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Latron Wraith",
+   "intl": "拉特昂亡魂",
+   "cn": "红莲拉特昂",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Lecta",
+   "intl": "勒克塔",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Lenz",
+   "intl": "楞次弓",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Lesion",
+   "intl": "病变",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Lex",
+   "intl": "雷克斯",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Lex Prime",
+   "intl": "雷克斯Prime",
+   "cn": "圣装雷克斯",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Cadus",
+   "intl": "卡德斯",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Machete",
+   "intl": "马谢特砍刀",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Prisma Machete",
+   "intl": "棱晶精英阔刀",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Machete Wraith",
+   "intl": "马谢特砍刀亡魂",
+   "cn": "红莲马谢特砍刀",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Magistar",
+   "intl": "执法者",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Magnus",
+   "intl": "麦格努斯",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Marelok",
+   "intl": "玛瑞火枪",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Mios",
+   "intl": "牝狮神",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Mire",
+   "intl": "米尔",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Miter",
+   "intl": "米特尔",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "MK1-Bo",
+   "intl": "MK1-玻之武杖",
+   "cn": "试用型-玻之武杖",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "MK1-Braton",
+   "intl": "MK1-布莱顿",
+   "cn": "试用型-布莱顿",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "MK1-Furax",
+   "intl": "MK1-弗拉克斯",
+   "cn": "试用型-弗拉克斯",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "MK1-Furis",
+   "intl": "MK1-盗贼",
+   "cn": "试用型-盗贼",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "MK1-Kunai",
+   "intl": "MK1-苦无",
+   "cn": "试用型-苦无",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "MK1-Paris",
+   "intl": "MK1-帕里斯",
+   "cn": "试用型-帕里斯",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "MK1-Strun",
+   "intl": "MK1-斯特朗",
+   "cn": "试用型-斯特朗",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Mutalist Cernos",
+   "intl": "异融西诺斯",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Mutalist Quanta",
+   "intl": "异融量子枪",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Nagantaka",
+   "intl": "噬蛇弩",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Nami Skyla",
+   "intl": "海波斯库拉对剑",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Nami Skyla Prime",
+   "intl": "海波斯库拉对剑Prime",
+   "cn": "圣装海波斯库拉对剑",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Nami Solo",
+   "intl": "海波单剑",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Nikana",
+   "intl": "侍刃",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Nikana Prime",
+   "intl": "侍刃Prime",
+   "cn": "圣装侍刃",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Ninkondi",
+   "intl": "降灵追猎者",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Ninkondi Prime",
+   "intl": "降灵追猎者Prime",
+   "cn": "圣装降灵追猎者",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Nukor",
+   "intl": "努寇微波枪",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Obex",
+   "intl": "奥比克斯",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Ocucor",
+   "intl": "视使之触",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Ogris",
+   "intl": "食人女魔",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Ohma",
+   "intl": "欧玛",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Onorix",
+   "intl": "奥努里克斯",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Opticor",
+   "intl": "奥堤克光子枪",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Opticor Vandal",
+   "intl": "奥堤克光子枪破坏者",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Orthos",
+   "intl": "欧特鲁斯",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Orthos Prime",
+   "intl": "欧特鲁斯Prime",
+   "cn": "圣装欧特鲁斯",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Orvius",
+   "intl": "灵枢",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Pandero",
+   "intl": "手鼓",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Pangolin Sword",
+   "intl": "鲮鲤剑",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Panthera",
+   "intl": "猎豹",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Paracesis",
+   "intl": "心智之殁",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Paracyst",
+   "intl": "附肢寄生者",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Paris",
+   "intl": "帕里斯",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Paris Prime",
+   "intl": "帕里斯Prime",
+   "cn": "圣装帕里斯",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Penta",
+   "intl": "潘塔",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Phaedra",
+   "intl": "菲德菈",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Phage",
+   "intl": "噬菌者",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Phantasma",
+   "intl": "幻离子",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Plasma Sword",
+   "intl": "等离子长剑",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Plinx",
+   "intl": "漫射者",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Pox",
+   "intl": "脓痘",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Prime Laser Rifle",
+   "intl": "激光步枪Prime",
+   "cn": "圣装激光步枪",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Prisma Angstrum",
+   "intl": "棱晶安格斯壮",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Prisma Burst Laser",
+   "intl": "棱晶激光点发",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Prisma Dual Cleavers",
+   "intl": "棱晶斩肉双刀",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Prisma Gorgon",
+   "intl": "棱晶蛇发女妖",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Prisma Grakata",
+   "intl": "棱晶葛拉卡达",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Prisma Grinlok",
+   "intl": "棱晶葛恩火枪",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Prisma Obex",
+   "intl": "棱晶奥比克斯",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Prisma Shade",
+   "intl": "棱晶阴影",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Prisma Skana",
+   "intl": "棱晶空刃",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Prisma Tetra",
+   "intl": "棱晶特拉",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Prisma Twin Gremlins",
+   "intl": "棱晶双子小精灵",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Prisma Veritux",
+   "intl": "棱晶真理巨剑",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Prova",
+   "intl": "普罗沃",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Prova Vandal",
+   "intl": "普罗沃破坏者",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Pupacyst",
+   "intl": "毒囊骨茧",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Pyrana",
+   "intl": "食人鱼",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Pyrana Prime",
+   "intl": "食人鱼Prime",
+   "cn": "圣装食人鱼",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Quanta",
+   "intl": "量子切割器",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Quanta Vandal",
+   "intl": "量子切割器破坏者",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Quartakk",
+   "intl": "夸塔克",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Rakta Ballistica",
+   "intl": "绯红布里斯提卡",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Rakta Cernos",
+   "intl": "绯红西诺斯",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Rakta Dark Dagger",
+   "intl": "绯红暗黑匕首",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Rathbone",
+   "intl": "拉斯波恩",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Reaper Prime",
+   "intl": "收割者Prime",
+   "cn": "圣装收割者",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Redeemer",
+   "intl": "救赎者",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Redeemer Prime",
+   "intl": "救赎者Prime",
+   "cn": "圣装救赎者",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Ripkas",
+   "intl": "锐卡斯",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Rubico",
+   "intl": "绝路",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Rubico Prime",
+   "intl": "绝路Prime",
+   "cn": "圣装绝路",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Sancti Castanas",
+   "intl": "圣洁雷爆信镖",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Sancti Magistar",
+   "intl": "圣洁执法者",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Sancti Tigris",
+   "intl": "圣洁猛虎",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Sarpa",
+   "intl": "蛇刃",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Scindo",
+   "intl": "分裂斩斧",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Scindo Prime",
+   "intl": "分裂斩斧Prime",
+   "cn": "圣装分裂斩斧",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Scoliac",
+   "intl": "嵴椎节鞭",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Scourge",
+   "intl": "祸根",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Secura Dual Cestra",
+   "intl": "保障锡斯特双枪",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Secura Lecta",
+   "intl": "保障勒克塔",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Secura Penta",
+   "intl": "保障潘塔",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Seer",
+   "intl": "预言者",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Serro",
+   "intl": "电能斩锯",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Shaku",
+   "intl": "双节尺棍",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Sheev",
+   "intl": "希芙",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Sibear",
+   "intl": "西伯利亚冰锤",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Sicarus",
+   "intl": "暗杀者",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Sicarus Prime",
+   "intl": "暗杀者Prime",
+   "cn": "圣装暗杀者",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Sigma & Octantis",
+   "intl": "西格玛&南极座",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Silva& Aegis Prime",
+   "intl": "席瓦&神盾Prime",
+   "cn": "圣装席瓦&神盾",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Silva&Aegis",
+   "intl": "席瓦&神盾",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Simulor",
+   "intl": "重力奇点拟成枪",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Skana",
+   "intl": "空刃",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Skana Prime",
+   "intl": "空刃Prime",
+   "cn": "暂无",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Skiajati",
+   "intl": "影生",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Snipetron",
+   "intl": "狙击特昂",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Snipetron Vandal",
+   "intl": "狙击特昂破坏者",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Sobek",
+   "intl": "鳄神",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Soma",
+   "intl": "月神",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Soma Prime",
+   "intl": "月神Prime",
+   "cn": "圣装月神",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Sonicor",
+   "intl": "超音波冲击枪",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Spectra",
+   "intl": "光谱切割器",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Spectra Vandal",
+   "intl": "光谱切割器破坏者",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Spira",
+   "intl": "旋刃飞刀",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Spira Prime",
+   "intl": "旋刃飞刀Prime",
+   "cn": "圣装旋刃飞刀",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Staticor",
+   "intl": "静电能量导引枪",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Stinger",
+   "intl": "毒刺",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Stradavar",
+   "intl": "斯特拉迪瓦",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Stradavar Prime",
+   "intl": "斯特拉迪瓦Prime",
+   "cn": "圣装斯特拉迪瓦",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Strun",
+   "intl": "斯特朗",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Strun Wraith",
+   "intl": "斯特朗亡魂",
+   "cn": "红莲斯特朗",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Stubba",
+   "intl": "史度巴",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Stug",
+   "intl": "史特克",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Supra",
+   "intl": "苏普拉",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Supra Vandal",
+   "intl": "苏普拉破坏者",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Sweeper",
+   "intl": "扫除者",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Sweeper Prime",
+   "intl": "扫除者Prime",
+   "cn": "圣装扫除者",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Sybaris",
+   "intl": "席芭莉丝",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Sybaris Prime",
+   "intl": "席芭莉丝Prime",
+   "cn": "圣装席芭莉丝",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Sydon",
+   "intl": "恶龙",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Synapse",
+   "intl": "突触生化枪",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Synoid Gammacor",
+   "intl": "枢议咖玛腕甲枪",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Synoid Heliocor",
+   "intl": "枢议赫利俄光锤",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Synoid Simulor",
+   "intl": "枢议重力奇点拟成枪",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Talons",
+   "intl": "鹰爪",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Tatsu",
+   "intl": "龙辰",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Taxon",
+   "intl": "塔克桑",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Tekko",
+   "intl": "铁钩手甲",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Telos Akbolto",
+   "intl": "终极螺钉双枪",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Telos Boltace",
+   "intl": "终极螺钉拐刃",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Telos Boltor",
+   "intl": "终极螺钉步枪",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Tenora",
+   "intl": "双簧管",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Tetra",
+   "intl": "特拉",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Tiberon",
+   "intl": "狂鲨",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Tiberon Prime",
+   "intl": "狂鲨Prime",
+   "cn": "圣装狂鲨",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Tigris",
+   "intl": "猛虎",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Tigris Prime",
+   "intl": "猛虎Prime",
+   "cn": "圣装猛虎",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Tipedo",
+   "intl": "提佩多",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Tipedo Prime",
+   "intl": "提佩多Prime",
+   "cn": "圣装提佩多",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Tonbo",
+   "intl": "蜻蜓薙",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Tonkor",
+   "intl": "征服榴炮",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Torid",
+   "intl": "托里德",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Twin Basolk",
+   "intl": "双子巴萨克",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Twin Grakata",
+   "intl": "双子葛拉卡达",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Twin Gremlins",
+   "intl": "双子小精灵",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Twin Kohmak",
+   "intl": "双子宼恩霰机枪",
+   "cn": "双子寇玛热能炮",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Twin Rogga",
+   "intl": "双子罗格",
+   "cn": "双子罗迦霰弹枪",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Twin Vipers",
+   "intl": "双子蝰蛇",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Twin Wraith Vipers",
+   "intl": "双子蝰蛇亡魂",
+   "cn": "红莲双子蝰蛇",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Tysis",
+   "intl": "啐沫者",
+   "cn": "泰希斯异形",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Vasto",
+   "intl": "瓦斯托",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Vasto Prime",
+   "intl": "瓦斯托Prime",
+   "cn": "圣装瓦斯托",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Vaykor Hek",
+   "intl": "勇气海克",
+   "cn": "维寇狂神",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Vaykor Marelok",
+   "intl": "勇气玛瑞火枪",
+   "cn": "维寇马洛克",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Vaykor Sydon",
+   "intl": "勇气恶龙",
+   "cn": "维寇三叉戟",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Vectis",
+   "intl": "守望者",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Vectis Prime",
+   "intl": "守望者Prime",
+   "cn": "圣装守望者",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Veldt",
+   "intl": "草原猎手",
+   "cn": "荒野步枪",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Velocitus",
+   "intl": "极速电磁步枪",
+   "cn": "威洛斯图",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Venka",
+   "intl": "凯旋之爪",
+   "cn": "钨钢合金爪",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Venka Prime",
+   "intl": "凯旋之爪Prime",
+   "cn": "圣装钨钢合金爪",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Veritux",
+   "intl": "真理巨剑",
+   "cn": "宇宙真理",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Viper",
+   "intl": "蝰蛇",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Viper Wraith",
+   "intl": "蝰蛇亡魂",
+   "cn": "红莲蝰蛇",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Volnus",
+   "intl": "创伤",
+   "cn": "裂伤战锤",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Vulkar",
+   "intl": "金工火神",
+   "cn": "伏尔卡狙击枪",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Vulkar Wraith",
+   "intl": "金工火神亡魂",
+   "cn": "红莲伏尔卡狙击枪",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Vulklok",
+   "intl": "金工火枪",
+   "cn": "电弧步枪",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "War",
+   "intl": "战争之剑",
+   "cn": "纷争",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Wolf Sledge",
+   "intl": "恶狼战锤",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Zakti",
+   "intl": "毒芽",
+   "cn": "猛毒镖枪",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Zarr",
+   "intl": "沙皇",
+   "cn": "煞皇",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Zenistar",
+   "intl": "天顶之星",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Zenith",
+   "intl": "天穹之顶",
+   "cn": "天涯",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Zhuge",
+   "intl": "诸葛连弩",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Zhuge Prime",
+   "intl": "诸葛连弩Prime",
+   "cn": "圣装诸葛连弩",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Zylok",
+   "intl": "席尔火枪",
+   "cn": "宰洛克",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Ash",
+   "intl": "Ash",
+   "cn": "灰烬之刃",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Ash Prime",
+   "intl": "Ash Prime",
+   "cn": "圣装灰烬之刃",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Atlas",
+   "intl": "Atlas",
+   "cn": "撼天刑者",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Atlas Prime",
+   "intl": "Atlas Prime",
+   "cn": "圣装撼天刑者",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Banshee",
+   "intl": "Banshee",
+   "cn": "恸哭女妖",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Banshee Prime",
+   "intl": "Banshee Prime",
+   "cn": "圣装恸哭女妖",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Baruuk",
+   "intl": "Baruuk",
+   "cn": "圣拳武僧",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Chroma",
+   "intl": "Chroma",
+   "cn": "怒炎龙骑",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Chroma Prime",
+   "intl": "Chroma Prime",
+   "cn": "圣装怒炎龙骑",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Ember",
+   "intl": "Ember",
+   "cn": "永恒烈焰",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Ember Prime",
+   "intl": "Ember Prime",
+   "cn": "圣装永恒烈焰",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Equinox",
+   "intl": "Equinox",
+   "cn": "阴阳双子",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Equinox Prime",
+   "intl": "Equinox Prime",
+   "cn": "圣装阴阳双子",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Excalibur",
+   "intl": "Excalibur",
+   "cn": "圣剑",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Frost",
+   "intl": "Frost",
+   "cn": "冰雪寒霜",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Frost Prime",
+   "intl": "Frost Prime",
+   "cn": "圣装冰雪寒霜",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Gara",
+   "intl": "Gara",
+   "cn": "琉璃仕女",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Garuda",
+   "intl": "Garuda",
+   "cn": "迦楼罗",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Harrow",
+   "intl": "Harrow",
+   "cn": "驱魔使者",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Hildryn",
+   "intl": "Hildryn",
+   "cn": "重装武神",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Hydroid",
+   "intl": "Hydroid",
+   "cn": "惊涛骇浪",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Hydroid Prime",
+   "intl": "Hydroid Prime",
+   "cn": "圣装惊涛骇浪",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Inaros",
+   "intl": "Inaros",
+   "cn": "沙海怒涛",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Ivara",
+   "intl": "Ivara",
+   "cn": "神弓游侠",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Ivara Prime",
+   "intl": "Ivara Prime",
+   "cn": "圣装神弓游侠",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Khora",
+   "intl": "Khora",
+   "cn": "荒野猎手",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Limbo",
+   "intl": "Limbo",
+   "cn": "灵薄狱",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Limbo Prime",
+   "intl": "Limbo Prime",
+   "cn": "圣装灵薄狱",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Loki",
+   "intl": "Loki",
+   "cn": "邪神洛基",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Loki Prime",
+   "intl": "Loki Prime",
+   "cn": "圣装邪神洛基",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Mag",
+   "intl": "Mag",
+   "cn": "磁力",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Mag Prime",
+   "intl": "Mag Prime",
+   "cn": "圣装磁力",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Mesa",
+   "intl": "Mesa",
+   "cn": "圣枪弥撒",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Mirage",
+   "intl": "Mirage",
+   "cn": "魅影精灵",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Mirage Prime",
+   "intl": "Mirage Prime",
+   "cn": "圣装魅影精灵",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Nekros",
+   "intl": "Nekros",
+   "cn": "御魂主宰",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Nekros Prime",
+   "intl": "Nekros Prime",
+   "cn": "圣装御魂主宰",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Gauss",
+   "intl": "Gauss",
+   "cn": "迅电驰影",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Grendel",
+   "intl": "Grendel",
+   "cn": "暴食者",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Nezha",
+   "intl": "Nezha",
+   "cn": "哪咤三太子",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Nidus",
+   "intl": "Nidus",
+   "cn": "异变之巢",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Nova",
+   "intl": "Nova",
+   "cn": "超能新星",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Nova Prime",
+   "intl": "Nova Prime",
+   "cn": "圣装超能新星",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Nyx",
+   "intl": "Nyx",
+   "cn": "冥河夜神",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Nyx Prime",
+   "intl": "Nyx Prime",
+   "cn": "圣装冥河夜神",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Oberon",
+   "intl": "Oberon",
+   "cn": "龙王奥伯",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Octavia",
+   "intl": "Octavia",
+   "cn": "吟游歌者",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Revenant",
+   "intl": "Revenant",
+   "cn": "徘徊夜灵",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Rhino",
+   "intl": "Rhino",
+   "cn": "狂野犀牛",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Saryn",
+   "intl": "Saryn",
+   "cn": "剧毒之触",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Titania",
+   "intl": "Titania",
+   "cn": "幻蝶仙灵",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Trinity",
+   "intl": "Trinity",
+   "cn": "三位一体",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Valkyr",
+   "intl": "Valkyr",
+   "cn": "瓦尔基里",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Vauban",
+   "intl": "Vauban",
+   "cn": "工程统帅",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Volt",
+   "intl": "Volt",
+   "cn": "伏特",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Voruna",
+   "intl": "Voruna",
+   "cn": "赤影狼母",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Wukong",
+   "intl": "Wukong",
+   "cn": "齐天大圣",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Zephyr",
+   "intl": "Zephyr",
+   "cn": "狂啸西风",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Lavos",
+   "intl": "Lavos",
+   "cn": "无限术士",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Sevagoth",
+   "intl": "Sevagoth",
+   "cn": "虚冥鬼影",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Xaku",
+   "intl": "Xaku",
+   "cn": "虚空残响",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Aero Agility",
+   "intl": "空飞灵巧",
+   "cn": "空之迅捷",
+   "type": "MOD",
+   "type1": "组合MOD",
+   "type2": ""
+  },
+  {
+   "en": "Aero Periphery",
+   "intl": "空飞边际",
+   "cn": "空之边际",
+   "type": "MOD",
+   "type1": "组合MOD",
+   "type2": ""
+  },
+  {
+   "en": "Aero Vantage",
+   "intl": "空飞俯瞰",
+   "cn": "空之俯瞰",
+   "type": "MOD",
+   "type1": "组合MOD",
+   "type2": ""
+  },
+  {
+   "en": "Augur Accord",
+   "intl": "预言协约",
+   "cn": "预言者的调和",
+   "type": "MOD",
+   "type1": "组合MOD",
+   "type2": ""
+  },
+  {
+   "en": "Augur Message",
+   "intl": "预言启示",
+   "cn": "预言者的启示",
+   "type": "MOD",
+   "type1": "组合MOD",
+   "type2": ""
+  },
+  {
+   "en": "Augur Pact",
+   "intl": "预言契约",
+   "cn": "预言者的誓约",
+   "type": "MOD",
+   "type1": "组合MOD",
+   "type2": ""
+  },
+  {
+   "en": "Augur Reach",
+   "intl": "预言通灵",
+   "cn": "预言者的远见",
+   "type": "MOD",
+   "type1": "组合MOD",
+   "type2": ""
+  },
+  {
+   "en": "Augur Secrets",
+   "intl": "预言神密",
+   "cn": "预言者的秘密",
+   "type": "MOD",
+   "type1": "组合MOD",
+   "type2": ""
+  },
+  {
+   "en": "Augur Seeker",
+   "intl": "预言探求",
+   "cn": "预言者的探求",
+   "type": "MOD",
+   "type1": "组合MOD",
+   "type2": ""
+  },
+  {
+   "en": "Gladiator Aegis",
+   "intl": "角斗士圣盾",
+   "cn": "角斗士的壁垒",
+   "type": "MOD",
+   "type1": "组合MOD",
+   "type2": ""
+  },
+  {
+   "en": "Gladiator Finesse",
+   "intl": "角斗士灵巧",
+   "cn": "角斗士的灵敏",
+   "type": "MOD",
+   "type1": "组合MOD",
+   "type2": ""
+  },
+  {
+   "en": "Gladiator Might",
+   "intl": "角斗士威猛",
+   "cn": "角斗士的力量",
+   "type": "MOD",
+   "type1": "组合MOD",
+   "type2": ""
+  },
+  {
+   "en": "Gladiator Resolve",
+   "intl": "角斗士决心",
+   "cn": "角斗士的决心",
+   "type": "MOD",
+   "type1": "组合MOD",
+   "type2": ""
+  },
+  {
+   "en": "Gladiator Rush",
+   "intl": "角斗士猛突",
+   "cn": "角斗士的迅疾",
+   "type": "MOD",
+   "type1": "组合MOD",
+   "type2": ""
+  },
+  {
+   "en": "Gladiator Vice",
+   "intl": "角斗士钳制",
+   "cn": "角斗士的恶毒",
+   "type": "MOD",
+   "type1": "组合MOD",
+   "type2": ""
+  },
+  {
+   "en": "Hunter Adrenaline",
+   "intl": "猎人肾上腺素",
+   "cn": "猎手的奋勇",
+   "type": "MOD",
+   "type1": "组合MOD",
+   "type2": ""
+  },
+  {
+   "en": "Hunter Command",
+   "intl": "猎人命令",
+   "cn": "猎手的命令",
+   "type": "MOD",
+   "type1": "组合MOD",
+   "type2": ""
+  },
+  {
+   "en": "Wisp",
+   "intl": "Wisp",
+   "cn": "离火幻灵",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Hunter Munitions",
+   "intl": "猎人战备",
+   "cn": "猎手的军火",
+   "type": "MOD",
+   "type1": "组合MOD",
+   "type2": ""
+  },
+  {
+   "en": "Hunter Recovery",
+   "intl": "猎人复元",
+   "cn": "猎手的恢复",
+   "type": "MOD",
+   "type1": "组合MOD",
+   "type2": ""
+  },
+  {
+   "en": "Hunter Synergy",
+   "intl": "猎人协力",
+   "cn": "猎手的协同",
+   "type": "MOD",
+   "type1": "组合MOD",
+   "type2": ""
+  },
+  {
+   "en": "Hunter Track",
+   "intl": "猎人追踪",
+   "cn": "猎手的追踪",
+   "type": "MOD",
+   "type1": "组合MOD",
+   "type2": ""
+  },
+  {
+   "en": "Mecha Empowered",
+   "intl": "机甲强化",
+   "cn": "机械赋能",
+   "type": "MOD",
+   "type1": "组合MOD",
+   "type2": ""
+  },
+  {
+   "en": "Mecha Overdrive",
+   "intl": "机甲超载",
+   "cn": "机械过载",
+   "type": "MOD",
+   "type1": "组合MOD",
+   "type2": ""
+  },
+  {
+   "en": "Mecha Pulse",
+   "intl": "机甲脉冲",
+   "cn": "机械脉冲",
+   "type": "MOD",
+   "type1": "组合MOD",
+   "type2": ""
+  },
+  {
+   "en": "Mecha Recharge",
+   "intl": "机甲充能",
+   "cn": "机械充能",
+   "type": "MOD",
+   "type1": "组合MOD",
+   "type2": ""
+  },
+  {
+   "en": "Motus Impact",
+   "intl": "跃动冲击",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "组合MOD",
+   "type2": ""
+  },
+  {
+   "en": "Motus Setup",
+   "intl": "跃动设局",
+   "cn": "跃动设置",
+   "type": "MOD",
+   "type1": "组合MOD",
+   "type2": ""
+  },
+  {
+   "en": "Motus Signal",
+   "intl": "跃动信号",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "组合MOD",
+   "type2": ""
+  },
+  {
+   "en": "Proton Jet",
+   "intl": "质子喷射",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "组合MOD",
+   "type2": ""
+  },
+  {
+   "en": "Proton Pulse",
+   "intl": "质子脉动",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "组合MOD",
+   "type2": ""
+  },
+  {
+   "en": "Proton Snap",
+   "intl": "质子猛扑",
+   "cn": "质子迸裂",
+   "type": "MOD",
+   "type1": "组合MOD",
+   "type2": ""
+  },
+  {
+   "en": "Strain Consume",
+   "intl": "菌株吸收",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "组合MOD",
+   "type2": ""
+  },
+  {
+   "en": "Strain Eruption",
+   "intl": "菌株爆裂",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "组合MOD",
+   "type2": ""
+  },
+  {
+   "en": "Strain Fever",
+   "intl": "菌株热毒",
+   "cn": "菌株狂热",
+   "type": "MOD",
+   "type1": "组合MOD",
+   "type2": ""
+  },
+  {
+   "en": "Strain Infection",
+   "intl": "菌株感染",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "组合MOD",
+   "type2": ""
+  },
+  {
+   "en": "Synth Charge",
+   "intl": "合成充能",
+   "cn": "合成蓄能",
+   "type": "MOD",
+   "type1": "组合MOD",
+   "type2": ""
+  },
+  {
+   "en": "Synth Deconstruct",
+   "intl": "合成解构",
+   "cn": "合成拆解",
+   "type": "MOD",
+   "type1": "组合MOD",
+   "type2": ""
+  },
+  {
+   "en": "Synth Fiber",
+   "intl": "合成纤维",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "组合MOD",
+   "type2": ""
+  },
+  {
+   "en": "Synth Reflex",
+   "intl": "合成反射",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "组合MOD",
+   "type2": ""
+  },
+  {
+   "en": "Tek Assault",
+   "intl": "技法猛袭",
+   "cn": "技术侵袭",
+   "type": "MOD",
+   "type1": "组合MOD",
+   "type2": ""
+  },
+  {
+   "en": "Tek Collateral",
+   "intl": "技法连带",
+   "cn": "技术衍生",
+   "type": "MOD",
+   "type1": "组合MOD",
+   "type2": ""
+  },
+  {
+   "en": "Tek Enhance",
+   "intl": "技法强化",
+   "cn": "技术强化",
+   "type": "MOD",
+   "type1": "组合MOD",
+   "type2": ""
+  },
+  {
+   "en": "Tek Gravity",
+   "intl": "技法引力",
+   "cn": "技术牵引",
+   "type": "MOD",
+   "type1": "组合MOD",
+   "type2": ""
+  },
+  {
+   "en": "Vigilante Armaments",
+   "intl": "私法军备",
+   "cn": "警备官的武装",
+   "type": "MOD",
+   "type1": "组合MOD",
+   "type2": ""
+  },
+  {
+   "en": "Vigilante Fervor",
+   "intl": "私法热诚",
+   "cn": "警备官的热切",
+   "type": "MOD",
+   "type1": "组合MOD",
+   "type2": ""
+  },
+  {
+   "en": "Vigilante Offense",
+   "intl": "私法侵犯",
+   "cn": "警备官的攻势",
+   "type": "MOD",
+   "type1": "组合MOD",
+   "type2": ""
+  },
+  {
+   "en": "Vigilante Pursuit",
+   "intl": "私法追踪",
+   "cn": "警备官的追击",
+   "type": "MOD",
+   "type1": "组合MOD",
+   "type2": ""
+  },
+  {
+   "en": "Vigilante Supplies",
+   "intl": "私法补给",
+   "cn": "警备官的储备",
+   "type": "MOD",
+   "type1": "组合MOD",
+   "type2": ""
+  },
+  {
+   "en": "Vigilante Vigor",
+   "intl": "私法活力",
+   "cn": "警备营的活力",
+   "type": "MOD",
+   "type1": "组合MOD",
+   "type2": ""
+  },
+  {
+   "en": "Ammo Stock",
+   "intl": "霰弹扩充",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "主武器MOD",
+   "type2": "霰弹枪MOD"
+  },
+  {
+   "en": "Argon Scope",
+   "intl": "氩晶瞄具",
+   "cn": "氩素准镜",
+   "type": "MOD",
+   "type1": "主武器MOD",
+   "type2": "步枪MOD"
+  },
+  {
+   "en": "Bane of Corpus",
+   "intl": "灭亡Corpus",
+   "cn": "科普斯克星",
+   "type": "MOD",
+   "type1": "主武器MOD",
+   "type2": "步枪MOD"
+  },
+  {
+   "en": "Bane of Grineer",
+   "intl": "灭亡Grineer",
+   "cn": "克隆尼克星",
+   "type": "MOD",
+   "type1": "主武器MOD",
+   "type2": "步枪MOD"
+  },
+  {
+   "en": "Bane of Infested",
+   "intl": "灭亡Infested",
+   "cn": "异变体克星",
+   "type": "MOD",
+   "type1": "主武器MOD",
+   "type2": "步枪MOD"
+  },
+  {
+   "en": "Charged Chamber",
+   "intl": "蓄力装填",
+   "cn": "充能弹膛",
+   "type": "MOD",
+   "type1": "主武器MOD",
+   "type2": "狙击枪MOD"
+  },
+  {
+   "en": "Chilling Reload",
+   "intl": "激冷装填",
+   "cn": "冰冷装填",
+   "type": "MOD",
+   "type1": "主武器MOD",
+   "type2": "噩梦MOD"
+  },
+  {
+   "en": "Cleanse Corpus",
+   "intl": "净化Corpus",
+   "cn": "净化科普斯",
+   "type": "MOD",
+   "type1": "主武器MOD",
+   "type2": "霰弹枪MOD"
+  },
+  {
+   "en": "Cleanse Grineer",
+   "intl": "净化Grineer",
+   "cn": "净化克隆尼",
+   "type": "MOD",
+   "type1": "主武器MOD",
+   "type2": "霰弹枪MOD"
+  },
+  {
+   "en": "Cleanse Infested",
+   "intl": "净化Infested",
+   "cn": "净化异变体",
+   "type": "MOD",
+   "type1": "主武器MOD",
+   "type2": "霰弹枪MOD"
+  },
+  {
+   "en": "Fanged Fusillade",
+   "intl": "尖牙连射",
+   "cn": "锯齿弹链",
+   "type": "MOD",
+   "type1": "主武器MOD",
+   "type2": "步枪MOD"
+  },
+  {
+   "en": "Fast Hands",
+   "intl": "爆发装填",
+   "cn": "灵巧快手",
+   "type": "MOD",
+   "type1": "主武器MOD",
+   "type2": "步枪MOD"
+  },
+  {
+   "en": "Flux Overdrive",
+   "intl": "通量射线步枪超载",
+   "cn": "热能过载",
+   "type": "MOD",
+   "type1": "主武器MOD",
+   "type2": "武器专属MOD"
+  },
+  {
+   "en": "Guided Ordinance",
+   "intl": "制导弹药",
+   "cn": "制导武器",
+   "type": "MOD",
+   "type1": "主武器MOD",
+   "type2": "步枪MOD"
+  },
+  {
+   "en": "Hawk Eye",
+   "intl": "隼目",
+   "cn": "鹰眼",
+   "type": "MOD",
+   "type1": "主武器MOD",
+   "type2": "步枪MOD"
+  },
+  {
+   "en": "Infected Clip",
+   "intl": "污染弹匣",
+   "cn": "污染弹夹",
+   "type": "MOD",
+   "type1": "主武器MOD",
+   "type2": "步枪MOD"
+  },
+  {
+   "en": "Kinetic Ricochet",
+   "intl": "动力回弹",
+   "cn": "动能弹射",
+   "type": "MOD",
+   "type1": "主武器MOD",
+   "type2": "武器专属MOD"
+  },
+  {
+   "en": "Laser Sight",
+   "intl": "雷射瞄具",
+   "cn": "激光校准",
+   "type": "MOD",
+   "type1": "主武器MOD",
+   "type2": "霰弹枪MOD"
+  },
+  {
+   "en": "Magazine Warp",
+   "intl": "弹匣增幅",
+   "cn": "弹夹增幅",
+   "type": "MOD",
+   "type1": "主武器MOD",
+   "type2": "步枪MOD"
+  },
+  {
+   "en": "Nano-Applicator",
+   "intl": "纳米涂覆",
+   "cn": "纳米涂料",
+   "type": "MOD",
+   "type1": "主武器MOD",
+   "type2": "霰弹枪MOD"
+  },
+  {
+   "en": "Piercing Hit",
+   "intl": "穿甲伤害",
+   "cn": "穿甲攻击",
+   "type": "MOD",
+   "type1": "主武器MOD",
+   "type2": "步枪MOD"
+  },
+  {
+   "en": "Repeater Clip",
+   "intl": "转轮弹匣",
+   "cn": "高速弹夹",
+   "type": "MOD",
+   "type1": "主武器MOD",
+   "type2": "霰弹枪MOD"
+  },
+  {
+   "en": "Seeking Force",
+   "intl": "穿透力",
+   "cn": "强力穿透",
+   "type": "MOD",
+   "type1": "主武器MOD",
+   "type2": "霰弹枪MOD"
+  },
+  {
+   "en": "Shotgun Savvy",
+   "intl": "通晓霰弹枪",
+   "cn": "霰弹精通",
+   "type": "MOD",
+   "type1": "主武器MOD",
+   "type2": "霰弹枪MOD"
+  },
+  {
+   "en": "Shotgun Spazz",
+   "intl": "表演时间",
+   "cn": "急速射击",
+   "type": "MOD",
+   "type1": "主武器MOD",
+   "type2": "霰弹枪MOD"
+  },
+  {
+   "en": "Spring-Loaded Chamber",
+   "intl": "簧压膛室",
+   "cn": "弹簧承载式箭头",
+   "type": "MOD",
+   "type1": "主武器MOD",
+   "type2": "步枪MOD"
+  },
+  {
+   "en": "Target Acquired",
+   "intl": "锁定目标",
+   "cn": "目标锁定",
+   "type": "MOD",
+   "type1": "主武器MOD",
+   "type2": "狙击枪MOD"
+  },
+  {
+   "en": "Tether Grenades",
+   "intl": "系绳榴弹",
+   "cn": "束缚榴弹",
+   "type": "MOD",
+   "type1": "主武器MOD",
+   "type2": "武器专属MOD"
+  },
+  {
+   "en": "Abating Link",
+   "intl": "耗弱链接",
+   "cn": "耗弱联结",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Accumulating Whipclaw",
+   "intl": "蓄积长鞭",
+   "cn": "蓄势鞭袭",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Adaptation",
+   "intl": "适应",
+   "cn": "适应抗性",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": ""
+  },
+  {
+   "en": "Assimilate",
+   "intl": "同化",
+   "cn": "伤害同化",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Beguiling Lantern",
+   "intl": "欺幻魔灯",
+   "cn": "迷醉幻梦",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Blinding Reave",
+   "intl": "致盲掠夺",
+   "cn": "致盲生气收割",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Calm & Frenzy",
+   "intl": "冷静与疯狂",
+   "cn": "平和-狂躁",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Celestial Stomp",
+   "intl": "天圣践踏",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Chilling Globe",
+   "intl": "冰封护罩",
+   "cn": "极寒护罩",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Chromatic Blade",
+   "intl": "华彩刀剑",
+   "cn": "幻彩剑刃",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Concentrated Arrow",
+   "intl": "集中箭矢",
+   "cn": "千钧一箭",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Conductor",
+   "intl": "指挥家",
+   "cn": "共振指挥",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Counter Pulse",
+   "intl": "反转脉冲",
+   "cn": "反制脉冲",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Creeping Terrify",
+   "intl": "缓动惊骇",
+   "cn": "破胆恐惧",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Duality",
+   "intl": "二元性状",
+   "cn": "二元一体",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Empowered Quiver",
+   "intl": "强化箭袋",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Enveloping Cloud",
+   "intl": "包覆游云",
+   "cn": "云雾缭绕",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Eternal War",
+   "intl": "永恒战意",
+   "cn": "永恒之战",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Explosive Legerdemain",
+   "intl": "爆炸戏法",
+   "cn": "多重变奏",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Fatal Teleport",
+   "intl": "致命传送",
+   "cn": "瞬移冷酷",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Firequake",
+   "intl": "烈焰爆震",
+   "cn": "火海地震",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Flash Accelerant",
+   "intl": "闪耀助燃",
+   "cn": "闪电加速",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Fleeting Expertise",
+   "intl": "弹指瞬技",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "堕落MOD"
+  },
+  {
+   "en": "Funnel Clouds",
+   "intl": "漏斗状云",
+   "cn": "漏斗云",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Greedy Pull",
+   "intl": "贪婪吸引",
+   "cn": "贪婪天引",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Hall of Malevolence",
+   "intl": "恶怨厅",
+   "cn": "恶怨殿堂",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Hysterical Assault",
+   "intl": "狂化突击",
+   "cn": "狂化猛袭",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Ice Wave Impedance",
+   "intl": "滞痕冰浪",
+   "cn": "酷冷阻抗",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Icy Avalanche",
+   "intl": "冰冷雪崩",
+   "cn": "冰结雪崩",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Infiltrate",
+   "intl": "渗透",
+   "cn": "无孔不入",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Insatiable",
+   "intl": "不竭贪婪",
+   "cn": "饕餮异变",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Larva Burst",
+   "intl": "幼体爆发",
+   "cn": "卷须爆裂",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Lasting Covenant",
+   "intl": "持久誓约",
+   "cn": "永结契约",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Magnetized Discharge",
+   "intl": "磁吸释放",
+   "cn": "磁场释放",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Mending Splinters",
+   "intl": "治愈玻片",
+   "cn": "碎刃补天",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Mesa's Waltz",
+   "intl": "Mesa的华尔兹",
+   "cn": "圣枪圆舞",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Mind Freak",
+   "intl": "精神狂怒",
+   "cn": "心智掌控",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Narrow Minded",
+   "intl": "心志偏狭",
+   "cn": "心智偏狭",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "堕落MOD"
+  },
+  {
+   "en": "Negation Swarm",
+   "intl": "抵消虫群",
+   "cn": "无懈虫群",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Ore Gaze",
+   "intl": "矿石凝视",
+   "cn": "矿化凝视",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Partitioned Mallet",
+   "intl": "分裂槌音",
+   "cn": "分裂鼓点",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Path of Statues",
+   "intl": "化像之道",
+   "cn": "石像之路",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Peaceful Provocation",
+   "intl": "和平挑衅",
+   "cn": "轻声挑拨",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Peculiar Bloom",
+   "intl": "花开怪奇",
+   "cn": "奇异绽放",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "怪奇MOD"
+  },
+  {
+   "en": "Peculiar Growth",
+   "intl": "生长怪奇",
+   "cn": "奇异增长",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "怪奇MOD"
+  },
+  {
+   "en": "Phoenix Renewal",
+   "intl": "凤凰新生",
+   "cn": "凤凰重生",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Piercing Navigator",
+   "intl": "穿刺抛体",
+   "cn": "穿刺弹道",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Piercing Roar",
+   "intl": "刺骨战吼",
+   "cn": "刺耳号角",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Pilfering Strangledome",
+   "intl": "贪夺穹顶",
+   "cn": "神偷天罗地网",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Pilfering Swarm",
+   "intl": "贪夺触角",
+   "cn": "触角神偷",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Power Donation",
+   "intl": "献出力量",
+   "cn": "能量奉献",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "光环MOD"
+  },
+  {
+   "en": "Primal Rage",
+   "intl": "原始暴怒",
+   "cn": "怒发冲冠",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Prolonged Paralysis",
+   "intl": "长时瘫痪",
+   "cn": "持久瘫痪",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Pyroclastic Flow",
+   "intl": "火成碎流",
+   "cn": "焰涌川流",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Radiant Finish",
+   "intl": "终结闪光",
+   "cn": "折光终结",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Razorwing Blitz",
+   "intl": "刀翼闪击",
+   "cn": "锋翅闪击",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Redirection",
+   "intl": "蓄能重划",
+   "cn": "弹道偏转",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "通常MOD"
+  },
+  {
+   "en": "Reinforcing Stomp",
+   "intl": "践踏加固",
+   "cn": "强固践踏",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Repelling Bastille",
+   "intl": "驱逐力场",
+   "cn": "永恒牢狱",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Resonating Quake",
+   "intl": "震地共鸣",
+   "cn": "共鸣冲击",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Rising Storm",
+   "intl": "风起云涌",
+   "cn": "风暴降临",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Rolling Guard",
+   "intl": "翻滚防护",
+   "cn": "翻滚庇护",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": ""
+  },
+  {
+   "en": "Safeguard",
+   "intl": "火绫守护",
+   "cn": "金霞护身",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Savage Silence",
+   "intl": "残酷无息",
+   "cn": "残酷光环",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Seeking Shuriken",
+   "intl": "削甲手里剑",
+   "cn": "重拾袖箭",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Shield of Shadows",
+   "intl": "幽影之护",
+   "cn": "幻影之盾",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Shock Trooper",
+   "intl": "电击奇兵",
+   "cn": "电击震荡",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Shocking Speed",
+   "intl": "电击加速",
+   "cn": "雷霆烈风",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Smite Infusion",
+   "intl": "惩击洗礼",
+   "cn": "重射洗礼",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Sonic Fracture",
+   "intl": "破碎声波",
+   "cn": "超声碎裂",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Spectrosiphon",
+   "intl": "光谱虹吸",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Swing Line",
+   "intl": "摆荡钩索",
+   "cn": "飞悬钩索",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Target Fixation",
+   "intl": "目标入定",
+   "cn": "目标定位",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Tectonic Fracture",
+   "intl": "构造裂缝",
+   "cn": "石壁碎裂",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Teeming Virulence",
+   "intl": "猛爆致病",
+   "cn": "破甲突变",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Titanic Rumbler",
+   "intl": "巨大石者",
+   "cn": "泰坦岩灵",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Transistor Shield",
+   "intl": "晶管屏障",
+   "cn": "导体之盾",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Vampire Leech",
+   "intl": "汲能榨取",
+   "cn": "能量剥夺",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Venari Bodyguard",
+   "intl": "薇娜丽的护卫",
+   "cn": "维纳利的护卫",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Vigorous Swap",
+   "intl": "强力切换",
+   "cn": "活跃切换",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": ""
+  },
+  {
+   "en": "Warding Thurible",
+   "intl": "庇护焚炉",
+   "cn": "守护香炉",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  },
+  {
+   "en": "Agility Drift",
+   "intl": "矫捷窜升",
+   "cn": "敏捷奔流",
+   "type": "MOD",
+   "type1": "延展MOD",
+   "type2": "月球MOD"
+  },
+  {
+   "en": "Coaction Drift",
+   "intl": "协力窜升",
+   "cn": "协作奔流",
+   "type": "MOD",
+   "type1": "延展MOD",
+   "type2": "月球MOD"
+  },
+  {
+   "en": "Cunning Drift",
+   "intl": "狡诈窜升",
+   "cn": "灵巧奔流",
+   "type": "MOD",
+   "type1": "延展MOD",
+   "type2": "月球MOD"
+  },
+  {
+   "en": "Endurance Drift",
+   "intl": "坚忍窜升",
+   "cn": "坚毅奔流",
+   "type": "MOD",
+   "type1": "延展MOD",
+   "type2": "月球MOD"
+  },
+  {
+   "en": "Power Drift",
+   "intl": "力量窜升",
+   "cn": "能量奔流",
+   "type": "MOD",
+   "type1": "延展MOD",
+   "type2": "月球MOD"
+  },
+  {
+   "en": "Speed Drift",
+   "intl": "速度窜升",
+   "cn": "速度奔流",
+   "type": "MOD",
+   "type1": "延展MOD",
+   "type2": "月球MOD"
+  },
+  {
+   "en": "Stealth Drift",
+   "intl": "匿踪窜升",
+   "cn": "隐蔽奔流",
+   "type": "MOD",
+   "type1": "延展MOD",
+   "type2": "月球MOD"
+  },
+  {
+   "en": "Ammo Case",
+   "intl": "弹药储转箱",
+   "cn": "弹药箱",
+   "type": "MOD",
+   "type1": "同伴MOD",
+   "type2": "专属MOD"
+  },
+  {
+   "en": "Arc Coil",
+   "intl": "电弧线圈",
+   "cn": "弧光陷阱",
+   "type": "MOD",
+   "type1": "同伴MOD",
+   "type2": "专属MOD"
+  },
+  {
+   "en": "Coolant Leak",
+   "intl": "冷却液外泄",
+   "cn": "冷气外泄",
+   "type": "MOD",
+   "type1": "同伴MOD",
+   "type2": "守护通用MOD"
+  },
+  {
+   "en": "Crowd Dispersion",
+   "intl": "人群驱散",
+   "cn": "驱散敌群",
+   "type": "MOD",
+   "type1": "同伴MOD",
+   "type2": "专属MOD"
+  },
+  {
+   "en": "Electro Pulse",
+   "intl": "电光脉冲",
+   "cn": "电子脉冲",
+   "type": "MOD",
+   "type1": "同伴MOD",
+   "type2": "专属MOD"
+  },
+  {
+   "en": "Enhanced Vitality",
+   "intl": "构造强化",
+   "cn": "强化生命力",
+   "type": "MOD",
+   "type1": "同伴MOD",
+   "type2": "守护通用MOD"
+  },
+  {
+   "en": "Ghost",
+   "intl": "幽灵",
+   "cn": "魅影",
+   "type": "MOD",
+   "type1": "同伴MOD",
+   "type2": "专属MOD"
+  },
+  {
+   "en": "Hastened Deflection",
+   "intl": "急速偏斜",
+   "cn": "急速充能",
+   "type": "MOD",
+   "type1": "同伴MOD",
+   "type2": "宠物通用MOD"
+  },
+  {
+   "en": "Howl",
+   "intl": "嚎声",
+   "cn": "怒吼",
+   "type": "MOD",
+   "type1": "同伴MOD",
+   "type2": "宠物通用MOD"
+  },
+  {
+   "en": "Metal Fiber",
+   "intl": "金属纤维",
+   "cn": "合金纤维",
+   "type": "MOD",
+   "type1": "同伴MOD",
+   "type2": "守护通用MOD"
+  },
+  {
+   "en": "Molecular Conversion",
+   "intl": "分子转化",
+   "cn": "分子转换",
+   "type": "MOD",
+   "type1": "同伴MOD",
+   "type2": "专属MOD"
+  },
+  {
+   "en": "Redirection",
+   "intl": "精算蓄能",
+   "cn": "精确偏转",
+   "type": "MOD",
+   "type1": "同伴MOD",
+   "type2": "守护通用MOD"
+  },
+  {
+   "en": "Retarget",
+   "intl": "重定向",
+   "cn": "复位定向",
+   "type": "MOD",
+   "type1": "同伴MOD",
+   "type2": "专属MOD"
+  },
+  {
+   "en": "Sanctuary",
+   "intl": "守护光罩",
+   "cn": "圣域",
+   "type": "MOD",
+   "type1": "同伴MOD",
+   "type2": "守护通用MOD"
+  },
+  {
+   "en": "Shield Charger",
+   "intl": "护盾充能",
+   "cn": "加速充能",
+   "type": "MOD",
+   "type1": "同伴MOD",
+   "type2": "守护通用MOD"
+  },
+  {
+   "en": "Spare Parts",
+   "intl": "残余",
+   "cn": "多余部件",
+   "type": "MOD",
+   "type1": "同伴MOD",
+   "type2": "守护通用MOD"
+  },
+  {
+   "en": "Vacuum",
+   "intl": "吸取",
+   "cn": "真空吸物",
+   "type": "MOD",
+   "type1": "同伴MOD",
+   "type2": "守护通用MOD"
+  },
+  {
+   "en": "Warrior",
+   "intl": "战士",
+   "cn": "勇士",
+   "type": "MOD",
+   "type1": "同伴MOD",
+   "type2": "专属MOD"
+  },
+  {
+   "en": "Afterburner",
+   "intl": "加力燃烧",
+   "cn": "后燃装置",
+   "type": "MOD",
+   "type1": "空战MOD",
+   "type2": "反曲翼MOD"
+  },
+  {
+   "en": "Cold Snap",
+   "intl": "寒流来袭",
+   "cn": "骤冷寒潮",
+   "type": "MOD",
+   "type1": "空战MOD",
+   "type2": "反曲翼MOD"
+  },
+  {
+   "en": "System Reroute",
+   "intl": "系统重划",
+   "cn": "系统重置",
+   "type": "MOD",
+   "type1": "空战MOD",
+   "type2": "反曲翼MOD"
+  },
+  {
+   "en": "Morphic Transformer",
+   "intl": "非晶变压器",
+   "cn": "无态晶变压器",
+   "type": "MOD",
+   "type1": "空战MOD",
+   "type2": "反曲翼MOD"
+  },
+  {
+   "en": "Archgun Ace",
+   "intl": "Archwing枪械行家",
+   "cn": "反重力枪械专家",
+   "type": "MOD",
+   "type1": "空战MOD",
+   "type2": "主武器MOD"
+  },
+  {
+   "en": "Hollowed Bullets",
+   "intl": "中空子弹",
+   "cn": "空尖弹",
+   "type": "MOD",
+   "type1": "空战MOD",
+   "type2": "主武器MOD"
+  },
+  {
+   "en": "Hypothermic Shell",
+   "intl": "低温外壳",
+   "cn": "低温子弹",
+   "type": "MOD",
+   "type1": "空战MOD",
+   "type2": "主武器MOD"
+  },
+  {
+   "en": "Critical Focus",
+   "intl": "关键焦点",
+   "cn": "暴击专精",
+   "type": "MOD",
+   "type1": "空战MOD",
+   "type2": "主武器MOD"
+  },
+  {
+   "en": "Resolute Focus",
+   "intl": "坚决专注",
+   "cn": "决心专精",
+   "type": "MOD",
+   "type1": "空战MOD",
+   "type2": "主武器MOD"
+  },
+  {
+   "en": "Comet Blast",
+   "intl": "彗星爆发",
+   "cn": "彗星冲击",
+   "type": "MOD",
+   "type1": "空战MOD",
+   "type2": "主武器MOD"
+  },
+  {
+   "en": "Magazine Extension",
+   "intl": "扩充弹匣",
+   "cn": "扩充弹匣",
+   "type": "MOD",
+   "type1": "空战MOD",
+   "type2": "主武器MOD"
+  },
+  {
+   "en": "Quasar Drill",
+   "intl": "类星钻体",
+   "cn": "星体钻刺",
+   "type": "MOD",
+   "type1": "空战MOD",
+   "type2": "主武器MOD"
+  },
+  {
+   "en": "Rubedo-Lined Barrel",
+   "intl": "红晶枪管",
+   "cn": "赤晶枪管",
+   "type": "MOD",
+   "type1": "空战MOD",
+   "type2": "主武器MOD"
+  },
+  {
+   "en": "Deadly Efficiency",
+   "intl": "致命效率",
+   "cn": "惊人高效",
+   "type": "MOD",
+   "type1": "空战MOD",
+   "type2": "主武器MOD"
+  },
+  {
+   "en": "Zodiac Shred",
+   "intl": "黄道碎裂",
+   "cn": "星座撕裂",
+   "type": "MOD",
+   "type1": "空战MOD",
+   "type2": "主武器MOD"
+  },
+  {
+   "en": "Sabot Rounds",
+   "intl": "覆壳弹药",
+   "cn": "穿壳弹药",
+   "type": "MOD",
+   "type1": "空战MOD",
+   "type2": "主武器MOD"
+  },
+  {
+   "en": "Cutting Edge",
+   "intl": "切割刃缘",
+   "cn": "切割利刃",
+   "type": "MOD",
+   "type1": "空战MOD",
+   "type2": "近战MOD"
+  },
+  {
+   "en": "Tempered Blade",
+   "intl": "强化刀片",
+   "cn": "强化刀锋",
+   "type": "MOD",
+   "type1": "空战MOD",
+   "type2": "近战MOD"
+  },
+  {
+   "en": "Nebula Bore",
+   "intl": "星云钻孔",
+   "cn": "星云镗孔",
+   "type": "MOD",
+   "type1": "空战MOD",
+   "type2": "近战MOD"
+  },
+  {
+   "en": "Astral Slash",
+   "intl": "星体切砍",
+   "cn": "星穹切割",
+   "type": "MOD",
+   "type1": "空战MOD",
+   "type2": "近战MOD"
+  },
+  {
+   "en": "Astral Autopsy",
+   "intl": "星界剖解",
+   "cn": "星际解剖",
+   "type": "MOD",
+   "type1": "空战MOD",
+   "type2": "近战MOD"
+  },
+  {
+   "en": "Atlantis Vulcan",
+   "intl": "深渊之火",
+   "cn": "亚特兰蒂斯火神",
+   "type": "MOD",
+   "type1": "近战MOD",
+   "type2": "姿态MOD"
+  },
+  {
+   "en": "Auger Strike",
+   "intl": "螺钻打击",
+   "cn": "螺旋打击",
+   "type": "MOD",
+   "type1": "近战MOD",
+   "type2": "通常MOD"
+  },
+  {
+   "en": "Blind Justice",
+   "intl": "无明制裁",
+   "cn": "盲目正义",
+   "type": "MOD",
+   "type1": "近战MOD",
+   "type2": "姿态MOD"
+  },
+  {
+   "en": "Blood Rush",
+   "intl": "急进猛突",
+   "cn": "暴击冲动",
+   "type": "MOD",
+   "type1": "近战MOD",
+   "type2": "通常MOD"
+  },
+  {
+   "en": "Body Count",
+   "intl": "杀伤计数",
+   "cn": "清点战场",
+   "type": "MOD",
+   "type1": "近战MOD",
+   "type2": "通常MOD"
+  },
+  {
+   "en": "Bullet Dance",
+   "intl": "刀锋弹舞",
+   "cn": "枪林刃舞",
+   "type": "MOD",
+   "type1": "近战MOD",
+   "type2": "姿态MOD"
+  },
+  {
+   "en": "Collision Force",
+   "intl": "冲击巨力",
+   "cn": "冲突武力",
+   "type": "MOD",
+   "type1": "近战MOD",
+   "type2": "通常MOD"
+  },
+  {
+   "en": "Condition Overload",
+   "intl": "异况超量",
+   "cn": "状态超载",
+   "type": "MOD",
+   "type1": "近战MOD",
+   "type2": "通常MOD"
+  },
+  {
+   "en": "Crushing Ruin",
+   "intl": "月落乌啼",
+   "cn": "排山倒海",
+   "type": "MOD",
+   "type1": "近战MOD",
+   "type2": "姿态MOD"
+  },
+  {
+   "en": "Defiled Snapdragon",
+   "intl": "积秽骁龙",
+   "cn": "污损骁龙",
+   "type": "MOD",
+   "type1": "近战MOD",
+   "type2": "姿态MOD"
+  },
+  {
+   "en": "Drifting Contact",
+   "intl": "漂移接触",
+   "cn": "游离触点",
+   "type": "MOD",
+   "type1": "近战MOD",
+   "type2": "噩梦MOD"
+  },
+  {
+   "en": "Eleventh Storm",
+   "intl": "终焉风暴",
+   "cn": "风起云涌",
+   "type": "MOD",
+   "type1": "近战MOD",
+   "type2": "姿态MOD"
+  },
+  {
+   "en": "Enduring Affliction",
+   "intl": "长时苦难",
+   "cn": "持久痛苦",
+   "type": "MOD",
+   "type1": "近战MOD",
+   "type2": "通常MOD"
+  },
+  {
+   "en": "Enduring Strike",
+   "intl": "不朽打击",
+   "cn": "耐久打击",
+   "type": "MOD",
+   "type1": "近战MOD",
+   "type2": "通常MOD"
+  },
+  {
+   "en": "Fever Strike",
+   "intl": "热病打击",
+   "cn": "狂热打击",
+   "type": "MOD",
+   "type1": "近战MOD",
+   "type2": "通常MOD"
+  },
+  {
+   "en": "Focused Defense",
+   "intl": "重点防御",
+   "cn": "专注防御",
+   "type": "MOD",
+   "type1": "近战MOD",
+   "type2": "通常MOD"
+  },
+  {
+   "en": "Gaia's Tragedy",
+   "intl": "母神悲歌",
+   "cn": "盖亚之黄昏",
+   "type": "MOD",
+   "type1": "近战MOD",
+   "type2": "姿态MOD"
+  },
+  {
+   "en": "Gnashing Payara",
+   "intl": "狼鱼咬咬",
+   "cn": "狼鱼噬咬",
+   "type": "MOD",
+   "type1": "近战MOD",
+   "type2": "姿态MOD"
+  },
+  {
+   "en": "Guardian Derision",
+   "intl": "奚落守护",
+   "cn": "高傲卫士",
+   "type": "MOD",
+   "type1": "近战MOD",
+   "type2": "通常MOD"
+  },
+  {
+   "en": "Healing Return",
+   "intl": "治愈归复",
+   "cn": "治疗回馈",
+   "type": "MOD",
+   "type1": "近战MOD",
+   "type2": "通常MOD"
+  },
+  {
+   "en": "High Noon",
+   "intl": "正午",
+   "cn": "如日中天",
+   "type": "MOD",
+   "type1": "近战MOD",
+   "type2": "姿态MOD"
+  },
+  {
+   "en": "Homing Fang",
+   "intl": "连牙追袭",
+   "cn": "利牙追袭",
+   "type": "MOD",
+   "type1": "近战MOD",
+   "type2": "姿态MOD"
+  },
+  {
+   "en": "Hunter's Bonesaw",
+   "intl": "猎人骨锯",
+   "cn": "猎手的骨锯",
+   "type": "MOD",
+   "type1": "近战MOD",
+   "type2": "专属MOD"
+  },
+  {
+   "en": "Lasting Sting",
+   "intl": "未完之刺",
+   "cn": "持续苦痛",
+   "type": "MOD",
+   "type1": "近战MOD",
+   "type2": "通常MOD"
+  },
+  {
+   "en": "Maiming Strike",
+   "intl": "致残突击",
+   "cn": "重伤打击",
+   "type": "MOD",
+   "type1": "近战MOD",
+   "type2": "追猎者MOD"
+  },
+  {
+   "en": "Melee Prowess",
+   "intl": "非凡技巧",
+   "cn": "近战技巧",
+   "type": "MOD",
+   "type1": "近战MOD",
+   "type2": "通常MOD"
+  },
+  {
+   "en": "Relentless Combination",
+   "intl": "残酷组合",
+   "cn": "残酷连击",
+   "type": "MOD",
+   "type1": "近战MOD",
+   "type2": "通常MOD"
+  },
+  {
+   "en": "Smite Corpus",
+   "intl": "毁灭Corpus",
+   "cn": "惩击科普斯",
+   "type": "MOD",
+   "type1": "近战MOD",
+   "type2": "通常MOD"
+  },
+  {
+   "en": "Smite Grineer",
+   "intl": "毁灭Grineer",
+   "cn": "惩击克隆尼",
+   "type": "MOD",
+   "type1": "近战MOD",
+   "type2": "通常MOD"
+  },
+  {
+   "en": "Smite Infested",
+   "intl": "毁灭Infested",
+   "cn": "惩击异变体",
+   "type": "MOD",
+   "type1": "近战MOD",
+   "type2": "通常MOD"
+  },
+  {
+   "en": "Sovereign Outcast",
+   "intl": "至尊浪人",
+   "cn": "王权放逐",
+   "type": "MOD",
+   "type1": "近战MOD",
+   "type2": "姿态MOD"
+  },
+  {
+   "en": "Spinning Needle",
+   "intl": "旋压刺针",
+   "cn": "旋针绞刺",
+   "type": "MOD",
+   "type1": "近战MOD",
+   "type2": "姿态MOD"
+  },
+  {
+   "en": "Vengeful Revenant",
+   "intl": "复仇亡灵",
+   "cn": "惩戒赤晶",
+   "type": "MOD",
+   "type1": "近战MOD",
+   "type2": "姿态MOD"
+  },
+  {
+   "en": "Vermillion Storm",
+   "intl": "朱红暴风",
+   "cn": "赭红风暴",
+   "type": "MOD",
+   "type1": "近战MOD",
+   "type2": "姿态MOD"
+  },
+  {
+   "en": "Vulcan Blitz",
+   "intl": "火神闪击",
+   "cn": "火神猛袭",
+   "type": "MOD",
+   "type1": "近战MOD",
+   "type2": "专属MOD"
+  },
+  {
+   "en": "Weeping Wounds",
+   "intl": "创口溃烂",
+   "cn": "持久伤口",
+   "type": "MOD",
+   "type1": "近战MOD",
+   "type2": "通常MOD"
+  },
+  {
+   "en": "Brief Respite",
+   "intl": "快速休整",
+   "cn": "短暂喘息",
+   "type": "MOD",
+   "type1": "光环MOD",
+   "type2": ""
+  },
+  {
+   "en": "Empowered Blades",
+   "intl": "强化刀锋",
+   "cn": "剑刃注能",
+   "type": "MOD",
+   "type1": "光环MOD",
+   "type2": ""
+  },
+  {
+   "en": "Growing Power",
+   "intl": "成长之力",
+   "cn": "能量增长",
+   "type": "MOD",
+   "type1": "光环MOD",
+   "type2": ""
+  },
+  {
+   "en": "Pistol Scavenger",
+   "intl": "手枪弹药搜集者",
+   "cn": "手枪清道夫",
+   "type": "MOD",
+   "type1": "光环MOD",
+   "type2": ""
+  },
+  {
+   "en": "Rifle Scavenger",
+   "intl": "步枪弹药搜集者",
+   "cn": "步枪清道夫",
+   "type": "MOD",
+   "type1": "光环MOD",
+   "type2": ""
+  },
+  {
+   "en": "Shotgun Scavenger",
+   "intl": "霰弹枪弹药搜集者",
+   "cn": "霰弹枪清道夫",
+   "type": "MOD",
+   "type1": "光环MOD",
+   "type2": ""
+  },
+  {
+   "en": "Sniper Scavenger",
+   "intl": "狙击枪弹药搜集者",
+   "cn": "狙击枪清道夫",
+   "type": "MOD",
+   "type1": "光环MOD",
+   "type2": ""
+  },
+  {
+   "en": "Sprint Boost",
+   "intl": "冲刺提升",
+   "cn": "急速冲刺",
+   "type": "MOD",
+   "type1": "光环MOD",
+   "type2": ""
+  },
+  {
+   "en": "Anemic Agility",
+   "intl": "乏能迅敏",
+   "cn": "残血敏捷",
+   "type": "MOD",
+   "type1": "副武器MOD",
+   "type2": "堕落MOD"
+  },
+  {
+   "en": "Concussion Rounds",
+   "intl": "震荡弹头",
+   "cn": "震荡弹",
+   "type": "MOD",
+   "type1": "副武器MOD",
+   "type2": "通常MOD"
+  },
+  {
+   "en": "Expel Corpus",
+   "intl": "驱逐Corpus",
+   "cn": "驱逐科普斯",
+   "type": "MOD",
+   "type1": "副武器MOD",
+   "type2": "通常MOD"
+  },
+  {
+   "en": "Expel Grineer",
+   "intl": "驱逐Grineer",
+   "cn": "驱逐克隆尼",
+   "type": "MOD",
+   "type1": "副武器MOD",
+   "type2": "通常MOD"
+  },
+  {
+   "en": "Expel Infested",
+   "intl": "驱逐Infested",
+   "cn": "驱逐异变体",
+   "type": "MOD",
+   "type1": "副武器MOD",
+   "type2": "通常MOD"
+  },
+  {
+   "en": "Ice Storm",
+   "intl": "冰风暴",
+   "cn": "寒冰风暴",
+   "type": "MOD",
+   "type1": "副武器MOD",
+   "type2": "噩梦MOD"
+  },
+  {
+   "en": "Lethal Momentum",
+   "intl": "致命动量",
+   "cn": "致死冲力",
+   "type": "MOD",
+   "type1": "副武器MOD",
+   "type2": "通常MOD"
+  },
+  {
+   "en": "Pathogen Rounds",
+   "intl": "病原弹头",
+   "cn": "病毒子弹",
+   "type": "MOD",
+   "type1": "副武器MOD",
+   "type2": "通常MOD"
+  },
+  {
+   "en": "Pressurized Magazine",
+   "intl": "增压弹匣",
+   "cn": "弹夹增压",
+   "type": "MOD",
+   "type1": "副武器MOD",
+   "type2": "通常MOD"
+  },
+  {
+   "en": "Quickdraw",
+   "intl": "持续火力",
+   "cn": "快速装弹",
+   "type": "MOD",
+   "type1": "副武器MOD",
+   "type2": "通常MOD"
+  },
+  {
+   "en": "Ruinous Extension",
+   "intl": "毁灭扩展",
+   "cn": "毁灭延伸",
+   "type": "MOD",
+   "type1": "副武器MOD",
+   "type2": "通常MOD"
+  },
+  {
+   "en": "Scorch",
+   "intl": "灼痕焦点",
+   "cn": "怒焚",
+   "type": "MOD",
+   "type1": "副武器MOD",
+   "type2": "通常MOD"
+  },
+  {
+   "en": "Seeker",
+   "intl": "弹头导引",
+   "cn": "斥候",
+   "type": "MOD",
+   "type1": "副武器MOD",
+   "type2": "通常MOD"
+  },
+  {
+   "en": "Slip Magazine",
+   "intl": "串联弹匣",
+   "cn": "串联弹夹",
+   "type": "MOD",
+   "type1": "副武器MOD",
+   "type2": "通常MOD"
+  },
+  {
+   "en": "Steady Hands",
+   "intl": "稳定枪手",
+   "cn": "稳定之手",
+   "type": "MOD",
+   "type1": "副武器MOD",
+   "type2": "通常MOD"
+  },
+  {
+   "en": "Stunning Speed",
+   "intl": "慑人神速",
+   "cn": "惊人神速",
+   "type": "MOD",
+   "type1": "副武器MOD",
+   "type2": "噩梦MOD"
+  },
+  {
+   "en": "Sure Shot",
+   "intl": "准确射手",
+   "cn": "精准射手",
+   "type": "MOD",
+   "type1": "副武器MOD",
+   "type2": "通常MOD"
+  },
+  {
+   "en": "Targeting Subsystem",
+   "intl": "定位辅助",
+   "cn": "瞄准辅助",
+   "type": "MOD",
+   "type1": "副武器MOD",
+   "type2": "通常MOD"
+  },
+  {
+   "en": "Trick Mag",
+   "intl": "戏法增幅",
+   "cn": "弹夹扩容",
+   "type": "MOD",
+   "type1": "副武器MOD",
+   "type2": "通常MOD"
+  },
+  {
+   "en": "Amalgam Barrel Diffusion",
+   "intl": "并合弹头扩散",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "步枪MOD",
+   "type2": "并合MOD"
+  },
+  {
+   "en": "Amalgam Organ Shatter",
+   "intl": "并合肢解",
+   "cn": "并合分割",
+   "type": "MOD",
+   "type1": "步枪MOD",
+   "type2": "并合MOD"
+  },
+  {
+   "en": "Amalgam Serration",
+   "intl": "并合膛线",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "步枪MOD",
+   "type2": "并合MOD"
+  },
+  {
+   "en": "Amalgam Shotgun Spazz",
+   "intl": "并合霰弹速射",
+   "cn": "并合急速射击",
+   "type": "MOD",
+   "type1": "步枪MOD",
+   "type2": "并合MOD"
+  },
+  {
+   "en": "Bursting Mass",
+   "intl": "爆发质量",
+   "cn": "质量爆发",
+   "type": "MOD",
+   "type1": "步枪MOD",
+   "type2": "武器专属MOD"
+  },
+  {
+   "en": "Napalm Grenades",
+   "intl": "凝固汽油榴弹",
+   "cn": "猛烈发狂",
+   "type": "MOD",
+   "type1": "步枪MOD",
+   "type2": "武器专属MOD"
+  },
+  {
+   "en": "Wild Frenzy",
+   "intl": "猛烈发狂",
+   "cn": "狂野暴怒",
+   "type": "MOD",
+   "type1": "步枪MOD",
+   "type2": "武器专属MOD"
+  },
+  {
+   "en": "Primed Ammo Stock",
+   "intl": "霰弹扩充Prime",
+   "cn": "高阶霰弹扩充",
+   "type": "MOD",
+   "type1": "Prime MOD",
+   "type2": "霰弹枪MOD"
+  },
+  {
+   "en": "Primed Bane of Corpus",
+   "intl": "灭亡Corpus Prime",
+   "cn": "高阶科普斯克星",
+   "type": "MOD",
+   "type1": "Prime MOD",
+   "type2": "主武器MOD"
+  },
+  {
+   "en": "Primed Bane of Corrupted",
+   "intl": "灭亡堕落者Prime",
+   "cn": "高阶堕落者克星",
+   "type": "MOD",
+   "type1": "Prime MOD",
+   "type2": "主武器MOD"
+  },
+  {
+   "en": "Primed Bane of Grineer",
+   "intl": "灭亡Grineer Prime",
+   "cn": "高阶克隆尼克星",
+   "type": "MOD",
+   "type1": "Prime MOD",
+   "type2": "主武器MOD"
+  },
+  {
+   "en": "Primed Bane of Infested",
+   "intl": "灭亡Infested Prime",
+   "cn": "高阶异变体克星",
+   "type": "MOD",
+   "type1": "Prime MOD",
+   "type2": "主武器MOD"
+  },
+  {
+   "en": "Primed Chamber",
+   "intl": "膛室Prime",
+   "cn": "强效充能弹膛",
+   "type": "MOD",
+   "type1": "独特MOD",
+   "type2": "狙击枪MOD"
+  },
+  {
+   "en": "Primed Charged Chamber",
+   "intl": "暂无",
+   "cn": "高阶充能弹膛",
+   "type": "MOD",
+   "type1": "Prime MOD",
+   "type2": "狙击枪MOD"
+  },
+  {
+   "en": "Primed Charged Shell",
+   "intl": "充电弹头Prime",
+   "cn": "高阶充电弹头",
+   "type": "MOD",
+   "type1": "Prime MOD",
+   "type2": "霰弹枪MOD"
+  },
+  {
+   "en": "Primed Continuity",
+   "intl": "持久力Prime",
+   "cn": "高阶持久力",
+   "type": "MOD",
+   "type1": "Prime MOD",
+   "type2": "战甲MOD"
+  },
+  {
+   "en": "Primed Cryo Rounds",
+   "intl": "低温弹头Prime",
+   "cn": "高阶低温弹头",
+   "type": "MOD",
+   "type1": "Prime MOD",
+   "type2": "主武器MOD"
+  },
+  {
+   "en": "Primed Fast Hands",
+   "intl": "爆发装填Prime",
+   "cn": "高阶灵巧快手",
+   "type": "MOD",
+   "type1": "Prime MOD",
+   "type2": "主武器MOD"
+  },
+  {
+   "en": "Primed Fever Strike",
+   "intl": "热病打击Prime",
+   "cn": "高阶狂热打击",
+   "type": "MOD",
+   "type1": "Prime MOD",
+   "type2": "近战MOD"
+  },
+  {
+   "en": "Primed Flow",
+   "intl": "川流不息Prime",
+   "cn": "高阶川流不息",
+   "type": "MOD",
+   "type1": "Prime MOD",
+   "type2": "战甲MOD"
+  },
+  {
+   "en": "Primed Fury",
+   "intl": "狂暴Prime",
+   "cn": "高阶狂暴",
+   "type": "MOD",
+   "type1": "Prime MOD",
+   "type2": "近战MOD"
+  },
+  {
+   "en": "Primed Heated Charge",
+   "intl": "火焰装填Prime",
+   "cn": "高阶火焰装填",
+   "type": "MOD",
+   "type1": "Prime MOD",
+   "type2": "副武器MOD"
+  },
+  {
+   "en": "Primed Heavy Trauma",
+   "intl": "重创Prime",
+   "cn": "高阶重创",
+   "type": "MOD",
+   "type1": "Prime MOD",
+   "type2": "近战MOD"
+  },
+  {
+   "en": "Primed Morphic Transformer",
+   "intl": "非晶变压器Prime",
+   "cn": "高阶无态晶变压器",
+   "type": "MOD",
+   "type1": "Prime MOD",
+   "type2": "反曲翼MOD"
+  },
+  {
+   "en": "Primed Pistol Ammo Mutation",
+   "intl": "手枪弹药转换Prime",
+   "cn": "高阶手枪弹药转换",
+   "type": "MOD",
+   "type1": "Prime MOD",
+   "type2": "副武器MOD"
+  },
+  {
+   "en": "Primed Pistol Gambit",
+   "intl": "手枪精通Prime",
+   "cn": "高阶手枪精通",
+   "type": "MOD",
+   "type1": "Prime MOD",
+   "type2": "副武器MOD"
+  },
+  {
+   "en": "Primed Point Blank",
+   "intl": "抵近射击Prime",
+   "cn": "高阶抵近射击",
+   "type": "MOD",
+   "type1": "Prime MOD",
+   "type2": "霰弹枪MOD"
+  },
+  {
+   "en": "Primed Pressure Point",
+   "intl": "压迫点Prime",
+   "cn": "高阶血压点",
+   "type": "MOD",
+   "type1": "Prime MOD",
+   "type2": "近战MOD"
+  },
+  {
+   "en": "Primed Quickdraw",
+   "intl": "持续火力Prime",
+   "cn": "高阶快速装弹",
+   "type": "MOD",
+   "type1": "Prime MOD",
+   "type2": "副武器MOD"
+  },
+  {
+   "en": "Primed Ravage",
+   "intl": "破灭Prime",
+   "cn": "高阶摧枯拉朽",
+   "type": "MOD",
+   "type1": "Prime MOD",
+   "type2": "霰弹枪MOD"
+  },
+  {
+   "en": "Primed Reach",
+   "intl": "剑风Prime",
+   "cn": "高阶剑风",
+   "type": "MOD",
+   "type1": "Prime MOD",
+   "type2": "近战MOD"
+  },
+  {
+   "en": "Primed Rifle Ammo Mutation",
+   "intl": "步枪弹药转换Prime",
+   "cn": "高阶步枪弹药转换",
+   "type": "MOD",
+   "type1": "Prime MOD",
+   "type2": "主武器MOD"
+  },
+  {
+   "en": "Primed Shotgun Ammo Mutation",
+   "intl": "霰弹枪弹药转换Prime",
+   "cn": "高阶霰弹枪弹药转换",
+   "type": "MOD",
+   "type1": "Prime MOD",
+   "type2": "霰弹枪MOD"
+  },
+  {
+   "en": "Primed Shred",
+   "intl": "撕裂Prime",
+   "cn": "高阶撕裂",
+   "type": "MOD",
+   "type1": "Prime MOD",
+   "type2": "主武器MOD"
+  },
+  {
+   "en": "Primed Slip Magazine",
+   "intl": "串联弹匣Prime",
+   "cn": "高阶串联弹夹",
+   "type": "MOD",
+   "type1": "Prime MOD",
+   "type2": "副武器MOD"
+  },
+  {
+   "en": "Primed Sure Footed",
+   "intl": "顶天立地Prime",
+   "cn": "高阶顶天立地",
+   "type": "MOD",
+   "type1": "Prime MOD",
+   "type2": "战甲MOD"
+  },
+  {
+   "en": "Primed Target Cracker",
+   "intl": "弱点专精Prime",
+   "cn": "高阶弱点专精",
+   "type": "MOD",
+   "type1": "Prime MOD",
+   "type2": "副武器MOD"
+  },
+  {
+   "en": "Primed Vigor",
+   "intl": "活力Prime",
+   "cn": "高阶活力",
+   "type": "MOD",
+   "type1": "Prime MOD",
+   "type2": "战甲MOD"
+  },
+  {
+   "en": "Bashrack",
+   "intl": "狂虐",
+   "cn": "痛殴",
+   "type": "平野",
+   "type1": "蜘蛛山谷",
+   "type2": "填弹器"
+  },
+  {
+   "en": "Bellows",
+   "intl": "风箱",
+   "cn": "咆哮",
+   "type": "平野",
+   "type1": "蜘蛛山谷",
+   "type2": "填弹器"
+  },
+  {
+   "en": "Catchmoon",
+   "intl": "捕月",
+   "cn": "射月",
+   "type": "平野",
+   "type1": "蜘蛛山谷",
+   "type2": "枪膛"
+  },
+  {
+   "en": "Deepbreath",
+   "intl": "深息",
+   "cn": "深呼吸",
+   "type": "平野",
+   "type1": "蜘蛛山谷",
+   "type2": "填弹器"
+  },
+  {
+   "en": "Flutterfire",
+   "intl": "激火",
+   "cn": "曳火",
+   "type": "平野",
+   "type1": "蜘蛛山谷",
+   "type2": "填弹器"
+  },
+  {
+   "en": "Gaze",
+   "intl": "凝目",
+   "cn": "凝视",
+   "type": "平野",
+   "type1": "蜘蛛山谷",
+   "type2": "枪膛"
+  },
+  {
+   "en": "Gibber",
+   "intl": "碎语",
+   "cn": "急语",
+   "type": "平野",
+   "type1": "蜘蛛山谷",
+   "type2": "握把"
+  },
+  {
+   "en": "Haymaker",
+   "intl": "重拳",
+   "cn": "重击",
+   "type": "平野",
+   "type1": "蜘蛛山谷",
+   "type2": "握把"
+  },
+  {
+   "en": "Killstream",
+   "intl": "连杀",
+   "cn": "连袭",
+   "type": "平野",
+   "type1": "蜘蛛山谷",
+   "type2": "填弹器"
+  },
+  {
+   "en": "Lovetap",
+   "intl": "爱击",
+   "cn": "爱抚",
+   "type": "平野",
+   "type1": "蜘蛛山谷",
+   "type2": "握把"
+  },
+  {
+   "en": "Ramble",
+   "intl": "漫游",
+   "cn": "漫谈",
+   "type": "平野",
+   "type1": "蜘蛛山谷",
+   "type2": "握把"
+  },
+  {
+   "en": "Ramflare",
+   "intl": "猛光",
+   "cn": "耀光",
+   "type": "平野",
+   "type1": "蜘蛛山谷",
+   "type2": "填弹器"
+  },
+  {
+   "en": "Rattleguts",
+   "intl": "响胆",
+   "cn": "响腹",
+   "type": "平野",
+   "type1": "蜘蛛山谷",
+   "type2": "枪膛"
+  },
+  {
+   "en": "Slap",
+   "intl": "掌击",
+   "cn": "冲撞",
+   "type": "平野",
+   "type1": "蜘蛛山谷",
+   "type2": "填弹器"
+  },
+  {
+   "en": "Slapneedle",
+   "intl": "拍针",
+   "cn": "撞针",
+   "type": "平野",
+   "type1": "蜘蛛山谷",
+   "type2": "填弹器"
+  },
+  {
+   "en": "Spark",
+   "intl": "火花",
+   "cn": "花火",
+   "type": "平野",
+   "type1": "蜘蛛山谷",
+   "type2": "填弹器"
+  },
+  {
+   "en": "Splat",
+   "intl": "溅击",
+   "cn": "猛砸",
+   "type": "平野",
+   "type1": "蜘蛛山谷",
+   "type2": "填弹器"
+  },
+  {
+   "en": "Stitch",
+   "intl": "穿纫",
+   "cn": "缝针",
+   "type": "平野",
+   "type1": "蜘蛛山谷",
+   "type2": "填弹器"
+  },
+  {
+   "en": "Swiftfire",
+   "intl": "颤火",
+   "cn": "迅火",
+   "type": "平野",
+   "type1": "蜘蛛山谷",
+   "type2": "填弹器"
+  },
+  {
+   "en": "Thunderdrum",
+   "intl": "雷鼓",
+   "cn": "保留",
+   "type": "平野",
+   "type1": "蜘蛛山谷",
+   "type2": "填弹器"
+  },
+  {
+   "en": "Tombfinger",
+   "intl": "墓指",
+   "cn": "保留",
+   "type": "平野",
+   "type1": "蜘蛛山谷",
+   "type2": "枪膛"
+  },
+  {
+   "en": "Zip",
+   "intl": "速力",
+   "cn": "呼啸",
+   "type": "平野",
+   "type1": "蜘蛛山谷",
+   "type2": "填弹器"
+  },
+  {
+   "en": "Zipfire",
+   "intl": "速火",
+   "cn": "啸火",
+   "type": "平野",
+   "type1": "蜘蛛山谷",
+   "type2": "填弹器"
+  },
+  {
+   "en": "Zipneedle",
+   "intl": "速针",
+   "cn": "飞针",
+   "type": "平野",
+   "type1": "蜘蛛山谷",
+   "type2": "填弹器"
+  },
+  {
+   "en": "Balla",
+   "intl": "宝拉",
+   "cn": "轻短刃",
+   "type": "平野",
+   "type1": "夜灵平原",
+   "type2": ""
+  },
+  {
+   "en": "Cyath",
+   "intl": "西亚什",
+   "cn": "弯刃",
+   "type": "平野",
+   "type1": "夜灵平原",
+   "type2": ""
+  },
+  {
+   "en": "Dehtat",
+   "intl": "德塔特",
+   "cn": "轻刺刃",
+   "type": "平野",
+   "type1": "夜灵平原",
+   "type2": ""
+  },
+  {
+   "en": "Dokrahm",
+   "intl": "多克拉姆",
+   "cn": "轻镰刃",
+   "type": "平野",
+   "type1": "夜灵平原",
+   "type2": ""
+  },
+  {
+   "en": "Ekwana II Jai",
+   "intl": "伊克瓦纳 II 翟",
+   "cn": "双环扣坠",
+   "type": "平野",
+   "type1": "夜灵平原",
+   "type2": ""
+  },
+  {
+   "en": "Ekwana II Ruhang",
+   "intl": "伊克瓦纳 II 如杭",
+   "cn": "双环钩坠",
+   "type": "平野",
+   "type1": "夜灵平原",
+   "type2": ""
+  },
+  {
+   "en": "Ekwana Jai",
+   "intl": "伊克瓦纳 翟",
+   "cn": "环扣坠",
+   "type": "平野",
+   "type1": "夜灵平原",
+   "type2": ""
+  },
+  {
+   "en": "Ekwana Jai II",
+   "intl": "伊克瓦纳 翟 II",
+   "cn": "双扣环坠",
+   "type": "平野",
+   "type1": "夜灵平原",
+   "type2": ""
+  },
+  {
+   "en": "Ekwana Ruhang",
+   "intl": "伊克瓦纳 如杭 II",
+   "cn": "双钩环坠",
+   "type": "平野",
+   "type1": "夜灵平原",
+   "type2": ""
+  },
+  {
+   "en": "Ekwana Ruhang II",
+   "intl": "伊克瓦纳 如杭",
+   "cn": "环钩坠",
+   "type": "平野",
+   "type1": "夜灵平原",
+   "type2": ""
+  },
+  {
+   "en": "Jai",
+   "intl": "翟",
+   "cn": "扣坠",
+   "type": "平野",
+   "type1": "夜灵平原",
+   "type2": ""
+  },
+  {
+   "en": "Jai II",
+   "intl": "翟 II",
+   "cn": "双扣坠",
+   "type": "平野",
+   "type1": "夜灵平原",
+   "type2": ""
+  },
+  {
+   "en": "Jayap",
+   "intl": "查亚普",
+   "cn": "长握柄",
+   "type": "平野",
+   "type1": "夜灵平原",
+   "type2": ""
+  },
+  {
+   "en": "Korb",
+   "intl": "科布",
+   "cn": "特重短握柄",
+   "type": "平野",
+   "type1": "夜灵平原",
+   "type2": ""
+  },
+  {
+   "en": "Kronsh",
+   "intl": "客隆什",
+   "cn": "重弯刃",
+   "type": "平野",
+   "type1": "夜灵平原",
+   "type2": ""
+  },
+  {
+   "en": "Kroostra",
+   "intl": "克鲁斯查",
+   "cn": "重长握柄",
+   "type": "平野",
+   "type1": "夜灵平原",
+   "type2": ""
+  },
+  {
+   "en": "Kwath",
+   "intl": "库阿斯",
+   "cn": "重短握柄",
+   "type": "平野",
+   "type1": "夜灵平原",
+   "type2": ""
+  },
+  {
+   "en": "Laka",
+   "intl": "拉卡",
+   "cn": "短握柄",
+   "type": "平野",
+   "type1": "夜灵平原",
+   "type2": ""
+  },
+  {
+   "en": "Mewan",
+   "intl": "密丸",
+   "cn": "重长刃",
+   "type": "平野",
+   "type1": "夜灵平原",
+   "type2": ""
+  },
+  {
+   "en": "Ooltha",
+   "intl": "乌尔萨",
+   "cn": "长刃",
+   "type": "平野",
+   "type1": "夜灵平原",
+   "type2": ""
+  },
+  {
+   "en": "Peye",
+   "intl": "佩耶",
+   "cn": "轻短握柄",
+   "type": "平野",
+   "type1": "夜灵平原",
+   "type2": ""
+  },
+  {
+   "en": "Plague Akwin",
+   "intl": "瘟疫艾克文",
+   "cn": "异变轻短握柄",
+   "type": "平野",
+   "type1": "夜灵平原",
+   "type2": ""
+  },
+  {
+   "en": "Plague Bokwin",
+   "intl": "瘟疫柏克文 ",
+   "cn": "异变重长握柄",
+   "type": "平野",
+   "type1": "夜灵平原",
+   "type2": ""
+  },
+  {
+   "en": "Plague Keewar",
+   "intl": "瘟疫奇沃",
+   "cn": "异变重镰刃",
+   "type": "平野",
+   "type1": "夜灵平原",
+   "type2": ""
+  },
+  {
+   "en": "Plague Kripath",
+   "intl": "瘟疫克里帕丝 ",
+   "cn": "异变轻刺刃",
+   "type": "平野",
+   "type1": "夜灵平原",
+   "type2": ""
+  },
+  {
+   "en": "Rabvee",
+   "intl": "拉比威 ",
+   "cn": "重锤刃",
+   "type": "平野",
+   "type1": "夜灵平原",
+   "type2": ""
+  },
+  {
+   "en": "Ruhang",
+   "intl": "如杭",
+   "cn": "钩坠",
+   "type": "平野",
+   "type1": "夜灵平原",
+   "type2": ""
+  },
+  {
+   "en": "Ruhang II",
+   "intl": "如杭 II",
+   "cn": "双钩坠",
+   "type": "平野",
+   "type1": "夜灵平原",
+   "type2": ""
+  },
+  {
+   "en": "Seekalla",
+   "intl": "斯卡拉",
+   "cn": "轻长握柄",
+   "type": "平野",
+   "type1": "夜灵平原",
+   "type2": ""
+  },
+  {
+   "en": "Sepfahn",
+   "intl": "瑟普梵",
+   "cn": "直刃",
+   "type": "平野",
+   "type1": "夜灵平原",
+   "type2": ""
+  },
+  {
+   "en": "Shtung",
+   "intl": "石当",
+   "cn": "特重长握柄",
+   "type": "平野",
+   "type1": "夜灵平原",
+   "type2": ""
+  },
+  {
+   "en": "Vargeet II Jai",
+   "intl": "瓦吉特 II 翟",
+   "cn": "双拐扣坠",
+   "type": "平野",
+   "type1": "夜灵平原",
+   "type2": ""
+  },
+  {
+   "en": "Vargeet II Ruhang",
+   "intl": "瓦吉特 II 如杭",
+   "cn": "双拐钩坠",
+   "type": "平野",
+   "type1": "夜灵平原",
+   "type2": ""
+  },
+  {
+   "en": "Vargeet Jai",
+   "intl": "瓦吉特 翟",
+   "cn": "拐扣坠",
+   "type": "平野",
+   "type1": "夜灵平原",
+   "type2": ""
+  },
+  {
+   "en": "Vargeet Jai II",
+   "intl": "瓦吉特 翟 II",
+   "cn": "双扣拐坠",
+   "type": "平野",
+   "type1": "夜灵平原",
+   "type2": ""
+  },
+  {
+   "en": "Vargeet Ruhang",
+   "intl": "瓦吉特 如杭",
+   "cn": "拐钩坠",
+   "type": "平野",
+   "type1": "夜灵平原",
+   "type2": ""
+  },
+  {
+   "en": "Vargeet Ruhang II",
+   "intl": "瓦吉特 如杭 II",
+   "cn": "双钩拐坠",
+   "type": "平野",
+   "type1": "夜灵平原",
+   "type2": ""
+  },
+  {
+   "en": "Mesa Prime",
+   "intl": "Mesa Prime",
+   "cn": "圣装圣枪弥撒",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Oberon Prime",
+   "intl": "Oberon Prime",
+   "cn": "圣装龙王奥伯",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Rhino Prime",
+   "intl": "Rhino Prime",
+   "cn": "圣装狂野犀牛",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Saryn Prime",
+   "intl": "Saryn Prime",
+   "cn": "圣装剧毒之触",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Trinity Prime",
+   "intl": "Trinity Prime",
+   "cn": "圣装三位一体",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Valkyr Prime",
+   "intl": "Valkyr Prime",
+   "cn": "圣装瓦尔基里",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Vauban Prime",
+   "intl": "Vauban Prime",
+   "cn": "圣装工程统帅",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Volt Prime",
+   "intl": "Volt Prime",
+   "cn": "圣装伏特",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Zephyr Prime",
+   "intl": "Zephyr Prime",
+   "cn": "圣装狂啸西风",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Wukong Prime",
+   "intl": "Wukong Prime",
+   "cn": "圣装齐天大圣",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Xiphos",
+   "intl": "Xiphos",
+   "cn": "剑齿虎",
+   "type": "登陆艇",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Liset",
+   "intl": "Liset",
+   "cn": "里塞特",
+   "type": "登陆艇",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Mantis",
+   "intl": "Mantis",
+   "cn": "螳螂",
+   "type": "登陆艇",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Scimitar",
+   "intl": "Scimitar",
+   "cn": "弯刀",
+   "type": "登陆艇",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Neutralize",
+   "intl": "啃咬压制",
+   "cn": "中和",
+   "type": "MOD",
+   "type1": "同伴MOD",
+   "type2": "寻宝库狛MOD"
+  },
+  {
+   "en": "Retrieve",
+   "intl": "嗅索取物",
+   "cn": "寻回",
+   "type": "MOD",
+   "type1": "同伴MOD",
+   "type2": "寻宝库狛MOD"
+  },
+  {
+   "en": "Hunt",
+   "intl": "狩猎",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "同伴MOD",
+   "type2": "狩猎库狛MOD"
+  },
+  {
+   "en": "Stalk",
+   "intl": "隐密追踪",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "同伴MOD",
+   "type2": "狩猎库狛MOD"
+  },
+  {
+   "en": "Howl",
+   "intl": "嚎声",
+   "cn": "怒吼",
+   "type": "MOD",
+   "type1": "同伴MOD",
+   "type2": "守护库狛MOD"
+  },
+  {
+   "en": "Protect",
+   "intl": "保护",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "同伴MOD",
+   "type2": "守护库狛MOD"
+  },
+  {
+   "en": "Dig",
+   "intl": "挖掘",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "同伴MOD",
+   "type2": "斥候库狛MOD"
+  },
+  {
+   "en": "Ferocity",
+   "intl": "凶恶终结",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "同伴MOD",
+   "type2": "斥候库狛MOD"
+  },
+  {
+   "en": "Savagery",
+   "intl": "野蛮压制",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "同伴MOD",
+   "type2": "勇猛库狛MOD"
+  },
+  {
+   "en": "Unleashed",
+   "intl": "释放",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "同伴MOD",
+   "type2": "勇猛库狛MOD"
+  },
+  {
+   "en": "Draining Bite",
+   "intl": "吸血噬咬",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "同伴MOD",
+   "type2": ""
+  },
+  {
+   "en": "Transfusion",
+   "intl": "血注",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "同伴MOD",
+   "type2": ""
+  },
+  {
+   "en": "Mischief",
+   "intl": "顽皮",
+   "cn": "恶作剧",
+   "type": "MOD",
+   "type1": "同伴MOD",
+   "type2": "柴郡狯犽MOD"
+  },
+  {
+   "en": "Charm",
+   "intl": "招福",
+   "cn": "好运",
+   "type": "MOD",
+   "type1": "同伴MOD",
+   "type2": "柴郡狯犽MOD"
+  },
+  {
+   "en": "Cat's Eye",
+   "intl": "猫眼",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "同伴MOD",
+   "type2": "灵镜狯犽MOD"
+  },
+  {
+   "en": "Reflect",
+   "intl": "反射",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "同伴MOD",
+   "type2": "灵镜狯犽MOD"
+  },
+  {
+   "en": "Proboscis",
+   "intl": "长吻",
+   "cn": "触钩",
+   "type": "MOD",
+   "type1": "同伴MOD",
+   "type2": "海明斯寄生疾冲者MOD"
+  },
+  {
+   "en": "Trample",
+   "intl": "践踏",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "同伴MOD",
+   "type2": "海明斯寄生疾冲者MOD"
+  },
+  {
+   "en": "Helminth Ferocity",
+   "intl": "Helminth凶恶终结",
+   "cn": "寄生凶恶终结",
+   "type": "MOD",
+   "type1": "同伴MOD",
+   "type2": "海明斯寄生疾冲者MOD"
+  },
+  {
+   "en": "Fetch",
+   "intl": "取回",
+   "cn": "衔回猎物",
+   "type": "MOD",
+   "type1": "同伴MOD",
+   "type2": ""
+  },
+  {
+   "en": "Scavenge",
+   "intl": "搜集",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "同伴MOD",
+   "type2": ""
+  },
+  {
+   "en": "Sense Danger",
+   "intl": "危机感知",
+   "cn": "危险感知",
+   "type": "MOD",
+   "type1": "同伴MOD",
+   "type2": "狯犽通用MOD"
+  },
+  {
+   "en": "Territorial Aggression",
+   "intl": "侵略领土",
+   "cn": "领地侵略",
+   "type": "MOD",
+   "type1": "同伴MOD",
+   "type2": "狯犽通用MOD"
+  },
+  {
+   "en": "Bite",
+   "intl": "咬碎",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "同伴MOD",
+   "type2": ""
+  },
+  {
+   "en": "Flame Gland",
+   "intl": "火焰腺体",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "同伴MOD",
+   "type2": ""
+  },
+  {
+   "en": "Frost Jaw",
+   "intl": "冰冻双颚",
+   "cn": "冰霜下颚",
+   "type": "MOD",
+   "type1": "同伴MOD",
+   "type2": ""
+  },
+  {
+   "en": "Maul",
+   "intl": "捶击",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "同伴MOD",
+   "type2": ""
+  },
+  {
+   "en": "Pack Leader",
+   "intl": "领袖",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "同伴MOD",
+   "type2": ""
+  },
+  {
+   "en": "Shock Collar",
+   "intl": "电击项圈",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "同伴MOD",
+   "type2": ""
+  },
+  {
+   "en": "Venom Teeth",
+   "intl": "牙齿毒液",
+   "cn": "毒液牙齿",
+   "type": "MOD",
+   "type1": "同伴MOD",
+   "type2": ""
+  },
+  {
+   "en": "Pounce",
+   "intl": "猛扑",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "同伴MOD",
+   "type2": "狯犽通用MOD"
+  },
+  {
+   "en": "Sharpened Claws",
+   "intl": "磨锋之爪",
+   "cn": "利爪",
+   "type": "MOD",
+   "type1": "同伴MOD",
+   "type2": "狯犽通用MOD"
+  },
+  {
+   "en": "Swipe",
+   "intl": "挥击",
+   "cn": "横扫",
+   "type": "MOD",
+   "type1": "同伴MOD",
+   "type2": "狯犽通用MOD"
+  },
+  {
+   "en": "Hastened Deflection",
+   "intl": "急速偏斜",
+   "cn": "急速充能",
+   "type": "MOD",
+   "type1": "同伴MOD",
+   "type2": ""
+  },
+  {
+   "en": "Link Armor",
+   "intl": "护甲连接",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "同伴MOD",
+   "type2": ""
+  },
+  {
+   "en": "Link Health",
+   "intl": "生命值连接",
+   "cn": "生命连接",
+   "type": "MOD",
+   "type1": "同伴MOD",
+   "type2": ""
+  },
+  {
+   "en": "Link Shield",
+   "intl": "护盾连接",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "同伴MOD",
+   "type2": ""
+  },
+  {
+   "en": "Loyal Companion",
+   "intl": "忠实搭档",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "同伴MOD",
+   "type2": ""
+  },
+  {
+   "en": "Medi-Pet Kit",
+   "intl": "宠物治疗套件",
+   "cn": "宠物急救包",
+   "type": "MOD",
+   "type1": "同伴MOD",
+   "type2": ""
+  },
+  {
+   "en": "Shelter",
+   "intl": "庇护",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "同伴MOD",
+   "type2": ""
+  },
+  {
+   "en": "Animal Instinct",
+   "intl": "动物本能",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "同伴MOD",
+   "type2": ""
+  },
+  {
+   "en": "Primed Animal Instinct",
+   "intl": "动物本能Prime",
+   "cn": "高阶动物本能",
+   "type": "MOD",
+   "type1": "Prime MOD",
+   "type2": "同伴MOD"
+  },
+  {
+   "en": "Primed Rubedo-Lined Barrel",
+   "intl": "红晶枪管Prime",
+   "cn": "高阶赤晶枪管",
+   "type": "MOD",
+   "type1": "Prime MOD",
+   "type2": "主武器MOD"
+  },
+  {
+   "en": "Primed Smite Corpus",
+   "intl": "毁灭 Corpus Prime",
+   "cn": "高阶惩击科普斯",
+   "type": "MOD",
+   "type1": "Prime MOD",
+   "type2": "近战MOD"
+  },
+  {
+   "en": "Primed Smite Corrupted",
+   "intl": "毁灭堕落者 Prime",
+   "cn": "高阶惩击堕落者",
+   "type": "MOD",
+   "type1": "Prime MOD",
+   "type2": "近战MOD"
+  },
+  {
+   "en": "Primed Smite Grineer",
+   "intl": "毁灭 Grineer Prime",
+   "cn": "高阶惩击克隆尼",
+   "type": "MOD",
+   "type1": "Prime MOD",
+   "type2": "近战MOD"
+  },
+  {
+   "en": "Primed Smite Infested",
+   "intl": "毁灭 Infested Prime",
+   "cn": "高阶惩击异变体",
+   "type": "MOD",
+   "type1": "Prime MOD",
+   "type2": "近战MOD"
+  },
+  {
+   "en": "Primed Cleanse Corpus",
+   "intl": "净化 Corpus Prime",
+   "cn": "高阶科普斯克星",
+   "type": "MOD",
+   "type1": "Prime MOD",
+   "type2": "霰弹枪MOD"
+  },
+  {
+   "en": "Primed Cleanse Corrupted",
+   "intl": "净化堕落者Prime",
+   "cn": "高阶净化堕落者",
+   "type": "MOD",
+   "type1": "Prime MOD",
+   "type2": "霰弹枪MOD"
+  },
+  {
+   "en": "Primed Cleanse Grineer",
+   "intl": "净化 Grineer Prime",
+   "cn": "高阶净化克隆尼",
+   "type": "MOD",
+   "type1": "Prime MOD",
+   "type2": "霰弹枪MOD"
+  },
+  {
+   "en": "Primed Cleanse Infested",
+   "intl": "净化 Infested Prime",
+   "cn": "高阶净化异变体",
+   "type": "MOD",
+   "type1": "Prime MOD",
+   "type2": "霰弹枪MOD"
+  },
+  {
+   "en": "Primed Firestorm",
+   "intl": "烈焰风暴Prime",
+   "cn": "高阶烈焰风暴",
+   "type": "MOD",
+   "type1": "Prime MOD",
+   "type2": "主武器MOD"
+  },
+  {
+   "en": "Primed Pack Leader",
+   "intl": "领袖Prime",
+   "cn": "高阶领袖",
+   "type": "MOD",
+   "type1": "Prime MOD",
+   "type2": "同伴MOD"
+  },
+  {
+   "en": "Primed Expel Corpus",
+   "intl": "驱逐 Corpus Prime",
+   "cn": "高阶驱逐科普斯",
+   "type": "MOD",
+   "type1": "Prime MOD",
+   "type2": "副武器MOD"
+  },
+  {
+   "en": "Primed Expel Corrupted",
+   "intl": "驱逐堕落者Prime",
+   "cn": "高阶驱逐堕落者",
+   "type": "MOD",
+   "type1": "Prime MOD",
+   "type2": "副武器MOD"
+  },
+  {
+   "en": "Primed Expel Grineer",
+   "intl": "驱逐 Grineer Prime",
+   "cn": "高阶驱逐克隆尼",
+   "type": "MOD",
+   "type1": "Prime MOD",
+   "type2": "副武器MOD"
+  },
+  {
+   "en": "Primed Expel Infested",
+   "intl": "驱逐 Infested Prime",
+   "cn": "高阶驱逐异变体",
+   "type": "MOD",
+   "type1": "Prime MOD",
+   "type2": "副武器MOD"
+  },
+  {
+   "en": "Primed Regen",
+   "intl": "重生Prime",
+   "cn": "高阶重生",
+   "type": "MOD",
+   "type1": "Prime MOD",
+   "type2": "同伴MOD"
+  },
+  {
+   "en": "Protea",
+   "intl": "Protea",
+   "cn": "泊时灵械",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Lavos",
+   "intl": "Lavos",
+   "cn": "无限术士",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Excalibur Umbra",
+   "intl": "Excalibur Umbra",
+   "cn": "暗影圣剑",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Dark Excalibur Prime",
+   "intl": "暂无",
+   "cn": "暗影圣装圣剑",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Pistol Pestilence",
+   "intl": "瘟疫手枪",
+   "cn": "异变手枪",
+   "type": "MOD",
+   "type1": "副武器MOD",
+   "type2": "通常MOD"
+  },
+  {
+   "en": "Caliban",
+   "intl": "Caliban",
+   "cn": "卡利班",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Yareli",
+   "intl": "Yareli",
+   "cn": "咏浪之灵",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Titania Prime",
+   "intl": "Titania Prime",
+   "cn": "圣装幻蝶仙灵",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Inaros Prime",
+   "intl": "Inaros Prime",
+   "cn": "圣装沙海怒涛",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Nezha Prime",
+   "intl": "Nezha Prime",
+   "cn": "圣装哪吒三太子",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Octavia Prime",
+   "intl": "Octavia Prime",
+   "cn": "圣装吟游歌者",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Gara Prime",
+   "intl": "Gara Prime",
+   "cn": "圣装琉璃仕女",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Nidus Prime",
+   "intl": "Nidus Prime",
+   "cn": "圣装异变之巢",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Harrow Prime",
+   "intl": "Harrow Prime",
+   "cn": "圣装驱魔使者",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Corinth Prime",
+   "intl": "科林斯Prime",
+   "cn": "圣装科林斯泵动式霰弹枪",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Pangolin Prime",
+   "intl": "鲮鲤剑Prime",
+   "cn": "圣装鲮鲤",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Panthera Prime",
+   "intl": "猎豹Prime",
+   "cn": "圣装猎豹",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Karyst Prime",
+   "intl": "凯洛斯特Prime",
+   "cn": "圣装困惑之刃",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Guandao Prime",
+   "intl": "关刀Prime",
+   "cn": "圣装偃月刀",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Zakti Prime",
+   "intl": "毒芽Prime",
+   "cn": "圣装猛毒镖枪",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Tenora Prime",
+   "intl": "双簧管Prime",
+   "cn": "圣装泰诺拉",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Pandero Prime",
+   "intl": "手鼓Prime",
+   "cn": "圣装潘德罗",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Astilla Prime",
+   "intl": "碎裂者Prime",
+   "cn": "圣装碎晶霰弹枪",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Volnus Prime",
+   "intl": "创伤Prime",
+   "cn": "圣装裂伤战锤",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Strun Prime",
+   "intl": "斯特朗Prime",
+   "cn": "圣装斯特朗炮",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Magnus Prime",
+   "intl": "麦格努斯Prime",
+   "cn": "圣装猛犸手枪",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Scourge Prime",
+   "intl": "祸根Prime",
+   "cn": "圣装天罚",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Knell Prime",
+   "intl": "丧钟Prime",
+   "cn": "圣装噩兆",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Venato",
+   "intl": "脉纹",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Korumm",
+   "intl": "雷霆暴君",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Nepheri",
+   "intl": "赤炎流星",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Verdilac",
+   "intl": "蝰首骨妖",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Sirocco",
+   "intl": "赤风",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Rumblejack",
+   "intl": "电匕怪杰",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Boreal's Anguish",
+   "intl": "诡文枭主之苦",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "组合MOD",
+   "type2": ""
+  },
+  {
+   "en": "Boreal's Hatred",
+   "intl": "诡文枭主之恨",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "组合MOD",
+   "type2": ""
+  },
+  {
+   "en": "Boreal's Contempt",
+   "intl": "诡文枭主之鄙",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "组合MOD",
+   "type2": "长柄武器类专属MOD"
+  },
+  {
+   "en": "Amar's Anguish",
+   "intl": "欺谋狼主之苦",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "组合MOD",
+   "type2": ""
+  },
+  {
+   "en": "Amar's Hatred",
+   "intl": "欺谋狼主之恨",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "组合MOD",
+   "type2": ""
+  },
+  {
+   "en": "Amar's Contempt",
+   "intl": "欺谋狼主之鄙",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "组合MOD",
+   "type2": "双匕首类专属MOD"
+  },
+  {
+   "en": "Nira's Anguish",
+   "intl": "混沌蛇主之苦",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "组合MOD",
+   "type2": ""
+  },
+  {
+   "en": "Nira's Hatred",
+   "intl": "混沌蛇主之恨",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "组合MOD",
+   "type2": ""
+  },
+  {
+   "en": "Nira's Contempt",
+   "intl": "混沌蛇主之鄙",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "组合MOD",
+   "type2": "鞭类专属MOD"
+  },
+  {
+   "en": "Tenet Arca Plasmor",
+   "intl": "信条弧电离子枪",
+   "cn": "信条弧光等离子冲击枪",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Tenet Tetra",
+   "intl": "信条特拉",
+   "cn": "信条泰特拉",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Tenet Flux Rifle",
+   "intl": "信条通量步枪",
+   "cn": "信条热能步枪",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Tenet Detron",
+   "intl": "信条德特昂",
+   "cn": "信条迪特隆",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Tenet Cycron",
+   "intl": "信条循环离子枪",
+   "cn": "信条循环式电浆手枪",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Tenet Envoy",
+   "intl": "信条典客",
+   "cn": "信条特使",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Tenet Spirex",
+   "intl": "信条斯派克斯",
+   "cn": "信条螺旋",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Tenet Diplos",
+   "intl": "信条纵横双枪",
+   "cn": "信条迪普洛斯",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Tenet Livia",
+   "intl": "信条莉薇娅",
+   "cn": "信条利维亚",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Tenet Agendus",
+   "intl": "信条集议",
+   "cn": "信条议程",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Tenet Exec",
+   "intl": "信条枢密",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Tenet Grigori",
+   "intl": "信条格里高利",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Kuva Karak",
+   "intl": "赤毒卡拉克",
+   "cn": "赤毒超体步枪",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Kuva Quartakk",
+   "intl": "赤毒夸塔克",
+   "cn": "赤毒夸塔克四管突击步枪",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Kuva Hind",
+   "intl": "赤毒雌鹿",
+   "cn": "赤毒雌鹿半自动步枪",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Kuva Chakkhurr",
+   "intl": "赤毒邪眼",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Kuva Kohm",
+   "intl": "赤毒寇恩热能枪",
+   "cn": "赤毒聚能瓦斯炮",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Kuva Drakgoon",
+   "intl": "赤毒龙骑兵",
+   "cn": "赤毒龙息匣炮",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Kuva Bramma",
+   "intl": "赤毒布拉玛",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Kuva Ogris",
+   "intl": "赤毒食人女魔",
+   "cn": "赤毒奥基手持火箭炮",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Kuva Tonkor",
+   "intl": "赤毒征服榴炮",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Kuva Nukor",
+   "intl": "赤毒努寇微波枪",
+   "cn": "赤毒努克微波",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Kuva Seer",
+   "intl": "赤毒预言者",
+   "cn": "赤毒希尔先知",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Kuva Kraken",
+   "intl": "赤毒北海巨妖",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Kuva Twin Stubbas",
+   "intl": "赤毒双子史度巴",
+   "cn": "赤毒双子斯图巴冲锋手枪",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Kuva Brakk",
+   "intl": "赤毒布拉克",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Kuva Shildeg",
+   "intl": "赤毒希尔德",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Kuva Ayanga",
+   "intl": "赤毒怒雷",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Kuva Hek",
+   "intl": "赤毒海克",
+   "cn": "赤毒狂神",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Kuva Zarr",
+   "intl": "赤毒沙皇",
+   "cn": "赤毒煞皇",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Kuva Grattler",
+   "intl": "赤毒葛拉特勒",
+   "cn": "赤毒反重力空气枪",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Ghoulsaw",
+   "intl": "尸鬼电锯",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Kompressa",
+   "intl": "卡帕压力枪",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Epitaph",
+   "intl": "葬铭",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Arum Spinosa",
+   "intl": "疆南星刺",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Quassus",
+   "intl": "威震武扇",
+   "cn": "威震战扇",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Sporothrix",
+   "intl": "孢丝感染枪",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Keratinos",
+   "intl": "卡提努之爪",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Pulmonars",
+   "intl": "感染连枷",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Zymos",
+   "intl": "邪莫斯",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Catabolyst",
+   "intl": "异化者",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Bubonico",
+   "intl": "横痃重炮",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Cedo",
+   "intl": "塞多",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Cortege",
+   "intl": "送葬者",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Morgha",
+   "intl": "置灵者",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Mausolon",
+   "intl": "惩戒者",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Stahlta",
+   "intl": "钢刃步枪",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Stropha",
+   "intl": "诡计之刃",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Velox",
+   "intl": "逐电",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Quellor",
+   "intl": "压制者",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Pennant",
+   "intl": "尖幡",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Athodai",
+   "intl": "阿索代",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Nautilus",
+   "intl": "鹦鹉螺",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Verglas",
+   "intl": "冰凇",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Ambassador",
+   "intl": "使节",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Proboscis Cernos",
+   "intl": "刺吸西诺斯",
+   "cn": "刺吸瑟诺斯长弓",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Hate",
+   "intl": "憎恨",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Basmu",
+   "intl": "巴什穆",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Ceti Lacera",
+   "intl": "天仓悲痛之刃",
+   "cn": "天仓绝情双剪",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Quatz",
+   "intl": "夸兹",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Nataruk",
+   "intl": "太始弓",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Halikar Wraith",
+   "intl": "哈利卡亡魂",
+   "cn": "红莲喷射飞锤",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Acceltra",
+   "intl": "迅发电浆炮",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Akarius",
+   "intl": "阿利乌双枪",
+   "cn": "阿利乌",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Masseter",
+   "intl": "咀嚼金棒",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Pathocyst",
+   "intl": "病囊飞刃",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Vitrica",
+   "intl": "金璃剑",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Sporelacer",
+   "intl": "孢射",
+   "cn": "保留",
+   "type": "平野",
+   "type1": "魔胎之境",
+   "type2": "枪膛"
+  },
+  {
+   "en": "Vermisplicer",
+   "intl": "虫置",
+   "cn": "保留",
+   "type": "平野",
+   "type1": "魔胎之境",
+   "type2": "枪膛"
+  },
+  {
+   "en": "Brash",
+   "intl": "急躁",
+   "cn": "骤雨",
+   "type": "平野",
+   "type1": "蜘蛛山谷",
+   "type2": "握把"
+  },
+  {
+   "en": "Shrewd",
+   "intl": "精明",
+   "cn": "机灵",
+   "type": "平野",
+   "type1": "蜘蛛山谷",
+   "type2": "握把"
+  },
+  {
+   "en": "Steadyslam",
+   "intl": "稳击",
+   "cn": "保留",
+   "type": "平野",
+   "type1": "蜘蛛山谷",
+   "type2": "握把"
+  },
+  {
+   "en": "Tremor",
+   "intl": "震颤",
+   "cn": "发抖",
+   "type": "平野",
+   "type1": "蜘蛛山谷",
+   "type2": "握把"
+  },
+  {
+   "en": "Palmaris",
+   "intl": "掌筋",
+   "cn": "保留",
+   "type": "平野",
+   "type1": "魔胎之境",
+   "type2": "握把"
+  },
+  {
+   "en": "Ulnaris",
+   "intl": "尺骨",
+   "cn": "保留",
+   "type": "平野",
+   "type1": "魔胎之境",
+   "type2": "握把"
+  },
+  {
+   "en": "Arcroid",
+   "intl": "弃脓",
+   "cn": "保留",
+   "type": "平野",
+   "type1": "魔胎之境",
+   "type2": "填弹器"
+  },
+  {
+   "en": "Thymoid",
+   "intl": "抑脓",
+   "cn": "保留",
+   "type": "平野",
+   "type1": "魔胎之境",
+   "type2": "填弹器"
+  },
+  {
+   "en": "Macro Arcroid",
+   "intl": "巨匣弃脓",
+   "cn": "保留",
+   "type": "平野",
+   "type1": "魔胎之境",
+   "type2": "填弹器"
+  },
+  {
+   "en": "Macro Thymoid",
+   "intl": "巨匣抑脓",
+   "cn": "保留",
+   "type": "平野",
+   "type1": "魔胎之境",
+   "type2": "填弹器"
+  },
+  {
+   "en": "Trumna",
+   "intl": "灭杀者",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Sepulcrum",
+   "intl": "追击者",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "LOHK",
+   "intl": "LOHK",
+   "cn": "噩梦",
+   "type": "MOD",
+   "type1": "灭骸之刃MOD",
+   "type2": "安魂MOD"
+  },
+  {
+   "en": "XATA",
+   "intl": "XATA",
+   "cn": "神谕",
+   "type": "MOD",
+   "type1": "灭骸之刃MOD",
+   "type2": "安魂MOD"
+  },
+  {
+   "en": "JAHU",
+   "intl": "JAHU",
+   "cn": "命运",
+   "type": "MOD",
+   "type1": "灭骸之刃MOD",
+   "type2": "安魂MOD"
+  },
+  {
+   "en": "VOME",
+   "intl": "VOME",
+   "cn": "秩序",
+   "type": "MOD",
+   "type1": "灭骸之刃MOD",
+   "type2": "安魂MOD"
+  },
+  {
+   "en": "RIS",
+   "intl": "RIS",
+   "cn": "天启",
+   "type": "MOD",
+   "type1": "灭骸之刃MOD",
+   "type2": "安魂MOD"
+  },
+  {
+   "en": "FASS",
+   "intl": "FASS",
+   "cn": "毁灭",
+   "type": "MOD",
+   "type1": "灭骸之刃MOD",
+   "type2": "安魂MOD"
+  },
+  {
+   "en": "NETRA",
+   "intl": "NETRA",
+   "cn": "灾难",
+   "type": "MOD",
+   "type1": "灭骸之刃MOD",
+   "type2": "安魂MOD"
+  },
+  {
+   "en": "KHRA",
+   "intl": "KHRA",
+   "cn": "主宰",
+   "type": "MOD",
+   "type1": "灭骸之刃MOD",
+   "type2": "安魂MOD"
+  },
+  {
+   "en": "OULL",
+   "intl": "OULL",
+   "cn": "奥义",
+   "type": "MOD",
+   "type1": "灭骸之刃MOD",
+   "type2": "安魂MOD"
+  },
+  {
+   "en": "Intruder",
+   "intl": "入侵者",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "灭骸之刃MOD",
+   "type2": ""
+  },
+  {
+   "en": "Auto Breach",
+   "intl": "自动破解",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "灭骸之刃MOD",
+   "type2": ""
+  },
+  {
+   "en": "Failsafe",
+   "intl": "失效保险",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "灭骸之刃MOD",
+   "type2": ""
+  },
+  {
+   "en": "Live Wire",
+   "intl": "火线电击",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "灭骸之刃MOD",
+   "type2": ""
+  },
+  {
+   "en": "Master Key",
+   "intl": "万能钥匙",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "灭骸之刃MOD",
+   "type2": ""
+  },
+  {
+   "en": "Runtime",
+   "intl": "溜之大吉",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "灭骸之刃MOD",
+   "type2": ""
+  },
+  {
+   "en": "Untraceable",
+   "intl": "无迹可寻",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "灭骸之刃MOD",
+   "type2": ""
+  },
+  {
+   "en": "Firewall",
+   "intl": "防火墙",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "灭骸之刃MOD",
+   "type2": ""
+  },
+  {
+   "en": "Blood For Ammo",
+   "intl": "血易弹药",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "灭骸之刃MOD",
+   "type2": ""
+  },
+  {
+   "en": "Blood For Energy",
+   "intl": "血易能量",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "灭骸之刃MOD",
+   "type2": ""
+  },
+  {
+   "en": "Blood For Life",
+   "intl": "血易生命",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "灭骸之刃MOD",
+   "type2": ""
+  },
+  {
+   "en": "Hit And Run",
+   "intl": "脚底抹油",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "灭骸之刃MOD",
+   "type2": ""
+  },
+  {
+   "en": "Out Of Sight",
+   "intl": "视野之外",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "灭骸之刃MOD",
+   "type2": ""
+  },
+  {
+   "en": "Power Drain",
+   "intl": "力量汲取",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "灭骸之刃MOD",
+   "type2": ""
+  },
+  {
+   "en": "Hard Reset",
+   "intl": "硬重启",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "灭骸之刃MOD",
+   "type2": ""
+  },
+  {
+   "en": "Swift Mercy",
+   "intl": "迅捷怜悯",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "灭骸之刃MOD",
+   "type2": ""
+  },
+  {
+   "en": "Malicious Code",
+   "intl": "恶毒指令",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "灭骸之刃MOD",
+   "type2": ""
+  },
+  {
+   "en": "Necramech Deflection",
+   "intl": "殁世机甲充能",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "殁世机甲MOD",
+   "type2": ""
+  },
+  {
+   "en": "Necramech Augur",
+   "intl": "殁世机甲预言",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "殁世机甲MOD",
+   "type2": ""
+  },
+  {
+   "en": "Necramech Rage",
+   "intl": "殁世机甲狂暴化",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "殁世机甲MOD",
+   "type2": ""
+  },
+  {
+   "en": "Necramech Repair",
+   "intl": "殁世机甲修复",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "殁世机甲MOD",
+   "type2": ""
+  },
+  {
+   "en": "Necramech Rebuke",
+   "intl": "殁世机甲训戒",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "殁世机甲MOD",
+   "type2": ""
+  },
+  {
+   "en": "Necramech Enemy Sense",
+   "intl": "殁世机甲敌人感应",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "殁世机甲MOD",
+   "type2": ""
+  },
+  {
+   "en": "Necramech Aviator",
+   "intl": "殁世机甲飞行员",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "殁世机甲MOD",
+   "type2": ""
+  },
+  {
+   "en": "Necramech Intensify",
+   "intl": "殁世机甲聚精会神",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "殁世机甲MOD",
+   "type2": ""
+  },
+  {
+   "en": "Necramech Redirection",
+   "intl": "殁世机甲蓄能重划",
+   "cn": "殁世机甲弹道偏转",
+   "type": "MOD",
+   "type1": "殁世机甲MOD",
+   "type2": ""
+  },
+  {
+   "en": "Necramech Streamline",
+   "intl": "殁世机甲简化",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "殁世机甲MOD",
+   "type2": ""
+  },
+  {
+   "en": "Necramech Reach",
+   "intl": "殁世机甲剑风",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "殁世机甲MOD",
+   "type2": ""
+  },
+  {
+   "en": "Necramech Pressure Point",
+   "intl": "殁世机甲压迫点",
+   "cn": "殁世机甲血压点",
+   "type": "MOD",
+   "type1": "殁世机甲MOD",
+   "type2": ""
+  },
+  {
+   "en": "Necramech Fury",
+   "intl": "殁世机甲狂暴",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "殁世机甲MOD",
+   "type2": ""
+  },
+  {
+   "en": "Necramech Drift",
+   "intl": "殁世机甲窜升",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "殁世机甲MOD",
+   "type2": ""
+  },
+  {
+   "en": "Necramech Friction",
+   "intl": "殁世机甲摩擦",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "殁世机甲MOD",
+   "type2": ""
+  },
+  {
+   "en": "Necramech Efficiency",
+   "intl": "殁世机甲增效",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "殁世机甲MOD",
+   "type2": ""
+  },
+  {
+   "en": "Necramech Thrusters",
+   "intl": "殁世机甲推进器",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "殁世机甲MOD",
+   "type2": ""
+  },
+  {
+   "en": "Necramech Continuity",
+   "intl": "殁世机甲持久力",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "殁世机甲MOD",
+   "type2": ""
+  },
+  {
+   "en": "Necramech Hydraulics",
+   "intl": "殁世机甲液压",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "殁世机甲MOD",
+   "type2": ""
+  },
+  {
+   "en": "Necramech Slipstream",
+   "intl": "殁世机甲滑流",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "殁世机甲MOD",
+   "type2": ""
+  },
+  {
+   "en": "Necramech Steel Fiber",
+   "intl": "殁世机甲钢铁纤维",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "殁世机甲MOD",
+   "type2": ""
+  },
+  {
+   "en": "Necramech Flow",
+   "intl": "殁世机甲川流不息",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "殁世机甲MOD",
+   "type2": ""
+  },
+  {
+   "en": "Necramech Vitality",
+   "intl": "殁世机甲生命力",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "殁世机甲MOD",
+   "type2": ""
+  },
+  {
+   "en": "Necramech Stretch",
+   "intl": "殁世机甲延伸",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "殁世机甲MOD",
+   "type2": ""
+  },
+  {
+   "en": "Necramech Seismic Wave",
+   "intl": "殁世机甲震波",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "殁世机甲MOD",
+   "type2": ""
+  },
+  {
+   "en": "Necramech Blitz",
+   "intl": "殁世机甲闪击",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "殁世机甲MOD",
+   "type2": ""
+  },
+  {
+   "en": "Necramech Refuel",
+   "intl": "殁世机甲燃料补给",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "殁世机甲MOD",
+   "type2": ""
+  },
+  {
+   "en": "Volatile Quick Return",
+   "intl": "易爆速返",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "近战MOD",
+   "type2": "战刃类专属MOD"
+  },
+  {
+   "en": "Volatile Rebound",
+   "intl": "易爆反弹",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "近战MOD",
+   "type2": "战刃类专属MOD"
+  },
+  {
+   "en": "Dizzying Rounds",
+   "intl": "晕眩弹药",
+   "cn": "晕眩弹头",
+   "type": "MOD",
+   "type1": "副武器MOD",
+   "type2": "武器专属MOD"
+  },
+  {
+   "en": "Infectious Bite",
+   "intl": "感染噬咬",
+   "cn": "感染咬噬",
+   "type": "MOD",
+   "type1": "同伴MOD",
+   "type2": "守卫扑猎达赛MOD"
+  },
+  {
+   "en": "Crescent Charge",
+   "intl": "月刃刺冲",
+   "cn": "月刃冲锋",
+   "type": "MOD",
+   "type1": "同伴MOD",
+   "type2": "月刃狐帕菲拉MOD"
+  },
+  {
+   "en": "Lunar Pitcher",
+   "intl": "月之猪笼草",
+   "cn": "月光瓶子草",
+   "type": "物件",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Nagantaka Prime",
+   "intl": "噬蛇弩Prime",
+   "cn": "圣装噬蛇弩",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Corvas Prime",
+   "intl": "黑鸦Prime",
+   "cn": "圣装黑鸦",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Garuda Prime",
+   "intl": "Garuda Prime",
+   "cn": "圣装迦楼罗",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Gyre",
+   "intl": "Gyre",
+   "cn": "电光舞者",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Aeolak",
+   "intl": "风鸣",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Hespar",
+   "intl": "暮斩",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Phenmor",
+   "intl": "凤殁",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Laetum",
+   "intl": "奏凯",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Praedos",
+   "intl": "双雄",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Alternox",
+   "intl": "电幻步枪",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Excalibur Prime",
+   "intl": "Excalibur Prime",
+   "cn": "圣装圣剑",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Cold Touch",
+   "intl": "蚀骨寒霜",
+   "cn": "冰冷之触",
+   "type": "MOD",
+   "type1": "近战MOD",
+   "type2": ""
+  },
+  {
+   "en": "Magus Accelerant",
+   "intl": "魔导触媒",
+   "cn": "魔术师催化剂",
+   "type": "赋能",
+   "type1": "指挥官",
+   "type2": "索拉里斯之声"
+  },
+  {
+   "en": "Magus Anomaly",
+   "intl": "魔导近点",
+   "cn": "魔术师异常",
+   "type": "赋能",
+   "type1": "指挥官",
+   "type2": "索拉里斯之声"
+  },
+  {
+   "en": "Magus Destruct",
+   "intl": "魔导穿破",
+   "cn": "魔术师穿刺",
+   "type": "赋能",
+   "type1": "指挥官",
+   "type2": "索拉里斯之声"
+  },
+  {
+   "en": "Magus Drive",
+   "intl": "魔导驱动",
+   "cn": "魔术师驾驭",
+   "type": "赋能",
+   "type1": "指挥官",
+   "type2": "索拉里斯之声"
+  },
+  {
+   "en": "Magus Firewall",
+   "intl": "魔导防火墙",
+   "cn": "魔术师防火墙",
+   "type": "赋能",
+   "type1": "指挥官",
+   "type2": "索拉里斯之声"
+  },
+  {
+   "en": "Magus Glitch",
+   "intl": "魔导干扰",
+   "cn": "魔术师干扰",
+   "type": "赋能",
+   "type1": "指挥官",
+   "type2": "索拉里斯之声"
+  },
+  {
+   "en": "Magus Lockdown",
+   "intl": "魔导封锁",
+   "cn": "魔术师封锁",
+   "type": "赋能",
+   "type1": "指挥官",
+   "type2": "索拉里斯之声"
+  },
+  {
+   "en": "Magus Melt",
+   "intl": "魔导热熔",
+   "cn": "魔术师熔断",
+   "type": "赋能",
+   "type1": "指挥官",
+   "type2": "索拉里斯之声"
+  },
+  {
+   "en": "Magus Overload",
+   "intl": "魔导超载",
+   "cn": "魔术师超载",
+   "type": "赋能",
+   "type1": "指挥官",
+   "type2": "索拉里斯之声"
+  },
+  {
+   "en": "Magus Repair",
+   "intl": "魔导修复",
+   "cn": "魔术师修复",
+   "type": "赋能",
+   "type1": "指挥官",
+   "type2": "索拉里斯之声"
+  },
+  {
+   "en": "Magus Revert",
+   "intl": "魔导复位",
+   "cn": "魔术师还原",
+   "type": "赋能",
+   "type1": "指挥官",
+   "type2": "索拉里斯之声"
+  },
+  {
+   "en": "Pyrol",
+   "intl": "炎晶",
+   "cn": "黄铁矿石",
+   "type": "矿物",
+   "type1": "矿石",
+   "type2": "夜灵平原"
+  },
+  {
+   "en": "Coprun",
+   "intl": "亚铜",
+   "cn": "铜矿石",
+   "type": "矿物",
+   "type1": "矿石",
+   "type2": "夜灵平原"
+  },
+  {
+   "en": "Ferros",
+   "intl": "铁岩",
+   "cn": "铁矿石",
+   "type": "矿物",
+   "type1": "矿石",
+   "type2": "夜灵平原"
+  },
+  {
+   "en": "Auron",
+   "intl": "金辉",
+   "cn": "金矿石",
+   "type": "矿物",
+   "type1": "矿石",
+   "type2": "夜灵平原"
+  },
+  {
+   "en": "Axidite",
+   "intl": "酸化矿物",
+   "cn": "绿硫石",
+   "type": "矿物",
+   "type1": "矿石",
+   "type2": "蜘蛛山谷"
+  },
+  {
+   "en": "Travoride",
+   "intl": "铁镍矿",
+   "cn": "青洞石",
+   "type": "矿物",
+   "type1": "矿石",
+   "type2": "蜘蛛山谷"
+  },
+  {
+   "en": "Venerol",
+   "intl": "启明矿石",
+   "cn": "贵蓝石",
+   "type": "矿物",
+   "type1": "矿石",
+   "type2": "蜘蛛山谷"
+  },
+  {
+   "en": "Hesperon",
+   "intl": "长庚矿石",
+   "cn": "长庚土",
+   "type": "矿物",
+   "type1": "矿石",
+   "type2": "蜘蛛山谷"
+  },
+  {
+   "en": "Azurite",
+   "intl": "石青",
+   "cn": "碧蓝石",
+   "type": "矿物",
+   "type1": "宝石",
+   "type2": "夜灵平原"
+  },
+  {
+   "en": "Devar",
+   "intl": "兄弟之石",
+   "cn": "雾晶石",
+   "type": "矿物",
+   "type1": "宝石",
+   "type2": "夜灵平原"
+  },
+  {
+   "en": "Veridos",
+   "intl": "翠萤石",
+   "cn": "琉璃石",
+   "type": "矿物",
+   "type1": "宝石",
+   "type2": "夜灵平原"
+  },
+  {
+   "en": "Crimzian",
+   "intl": "绯红石",
+   "cn": "绯晶石",
+   "type": "矿物",
+   "type1": "宝石",
+   "type2": "夜灵平原"
+  },
+  {
+   "en": "Sentirum",
+   "intl": "心智晶核",
+   "cn": "灵煞石",
+   "type": "矿物",
+   "type1": "宝石",
+   "type2": "夜灵平原"
+  },
+  {
+   "en": "Nyth",
+   "intl": "灵息石",
+   "cn": "夜息石",
+   "type": "矿物",
+   "type1": "宝石",
+   "type2": "夜灵平原"
+  },
+  {
+   "en": "Longwinder",
+   "intl": "长型环绕者",
+   "cn": "长卷鱼",
+   "type": "捕鱼",
+   "type1": "蜘蛛山谷",
+   "type2": ""
+  },
+  {
+   "en": "Tromyzon",
+   "intl": "多目鳗",
+   "cn": "触媒鱼",
+   "type": "捕鱼",
+   "type1": "蜘蛛山谷",
+   "type2": ""
+  },
+  {
+   "en": "Charamote",
+   "intl": "重筑虾",
+   "cn": "创生鱼",
+   "type": "捕鱼",
+   "type1": "蜘蛛山谷",
+   "type2": ""
+  },
+  {
+   "en": "Synathid",
+   "intl": "海龙",
+   "cn": "传感鱼",
+   "type": "捕鱼",
+   "type1": "蜘蛛山谷",
+   "type2": ""
+  },
+  {
+   "en": "Styanax",
+   "intl": "Styanax",
+   "cn": "无畏斗士",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Galvanized Scope",
+   "intl": "镀层氩晶瞄具",
+   "cn": "镀层瞄具",
+   "type": "MOD",
+   "type1": "镀层MOD",
+   "type2": "仲裁获取"
+  },
+  {
+   "en": "Galvanized Aptitude",
+   "intl": "镀层步枪才能",
+   "cn": "镀层才能",
+   "type": "MOD",
+   "type1": "镀层MOD",
+   "type2": "仲裁获取"
+  },
+  {
+   "en": "Galvanized Chamber",
+   "intl": "镀层分裂膛室",
+   "cn": "镀层枪膛",
+   "type": "MOD",
+   "type1": "镀层MOD",
+   "type2": "仲裁获取"
+  },
+  {
+   "en": "Khora Prime",
+   "intl": "Khora Prime",
+   "cn": "圣装荒野猎手",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Hystrix Prime",
+   "intl": "豪猪Prime",
+   "cn": "圣装豪猪镖枪",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Dual Keres Prime",
+   "intl": "凯瑞斯双刀Prime",
+   "cn": "圣装灾厄双刃",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Revenant Prime",
+   "intl": "Revenant Prime",
+   "cn": "圣装徘徊夜灵",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Phantasma Prime",
+   "intl": "幻离子Prime",
+   "cn": "圣装幻影离子冲击枪",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Tatsu Prime",
+   "intl": "龙辰Prime",
+   "cn": "圣装龙辰",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Baruuk Prime",
+   "intl": "Baruuk Prime",
+   "cn": "圣装圣拳武僧",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Afuris Prime",
+   "intl": "盗贼双枪Prime",
+   "cn": "圣装双持弗里斯手枪",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Cobra & Crane Prime",
+   "intl": "眼镜蛇&鹤Prime",
+   "cn": "圣装眼镜蛇与鹤",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Hildryn Prime",
+   "intl": "Hildryn Prime",
+   "cn": "圣装重装武神",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Larkspur Prime",
+   "intl": "翠雀Prime",
+   "cn": "圣装翠雀",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Shade Prime",
+   "intl": "阴影Prime",
+   "cn": "圣装幽冥暗影",
+   "type": "同伴",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Citrine",
+   "intl": "Citrine",
+   "cn": "辉光晶灵",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Tenet Ferrox",
+   "intl": "信条铁晶磁轨炮",
+   "cn": "信条铁磁式激光矛枪",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Kullervo",
+   "intl": "Kullervo",
+   "cn": "刀锋囚徒",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Wisp Prime",
+   "intl": "Wisp Prime",
+   "cn": "圣装离火幻灵",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Fulmin Prime",
+   "intl": "雷霆Prime",
+   "cn": "圣装雷霆",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Gunsen Prime",
+   "intl": "军扇Prime",
+   "cn": "圣装军扇",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Berserker Fury",
+   "intl": "嗜血狂暴",
+   "cn": "狂战士",
+   "type": "MOD",
+   "type1": "近战MOD",
+   "type2": "稀有MOD"
+  },
+  {
+   "en": "Prisma Ohma",
+   "intl": "棱晶欧玛",
+   "cn": "棱晶欧玛电击棍",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Gotva Prime",
+   "intl": "骨葬Prime",
+   "cn": "圣装骨葬",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Dagath",
+   "intl": "Dagath",
+   "cn": "无面骑影",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Grendel Prime",
+   "intl": "Grendel Prime",
+   "cn": "圣装暴食者",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Zylok Prime",
+   "intl": "席尔火枪Prime",
+   "cn": "圣装宰洛克",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Masseter Prime",
+   "intl": "咀嚼金棒Prime",
+   "cn": "圣装咀嚼金棒",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Qorvex",
+   "intl": "Qorvex",
+   "cn": "辐能堡垒",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Gauss Prime",
+   "intl": "Gauss Prime",
+   "cn": "圣装迅电驰影",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Acceltra Prime",
+   "intl": "迅发电浆炮Prime",
+   "cn": "圣装迅发电浆炮",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Akarius Prime",
+   "intl": "阿利乌双枪Prime",
+   "cn": "圣装阿利乌双枪",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Dex Nikana",
+   "intl": "Dex侍刃",
+   "cn": "灵敏侍刃",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Dante",
+   "intl": "Dante",
+   "cn": "缮写士",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Protea Prime",
+   "intl": "Protea Prime",
+   "cn": "圣装泊时灵械",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Velox Prime",
+   "intl": "逐电Prime",
+   "cn": "圣装逐电",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Okina Prime",
+   "intl": "翁Prime",
+   "cn": "圣装翁",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Lethal Torrent",
+   "intl": "致命洪流",
+   "cn": "冷酷洪流",
+   "type": "MOD",
+   "type1": "副武器MOD",
+   "type2": "噩梦MOD"
+  },
+  {
+   "en": "Hammer Shot",
+   "intl": "重锤射击",
+   "cn": "保留",
+   "type": "MOD",
+   "type1": "主武器MOD",
+   "type2": "噩梦MOD"
+  },
+  {
+   "en": "Rime Rounds",
+   "intl": "白霜弹头",
+   "cn": "白霜弹",
+   "type": "MOD",
+   "type1": "主武器MOD",
+   "type2": "步枪MOD"
+  },
+  {
+   "en": "Malignant Force",
+   "intl": "致命火力",
+   "cn": "强力火力",
+   "type": "MOD",
+   "type1": "主武器MOD",
+   "type2": "步枪MOD"
+  },
+  {
+   "en": "Shell Shock",
+   "intl": "电冲弹药",
+   "cn": "精神冲击",
+   "type": "MOD",
+   "type1": "主武器MOD",
+   "type2": "霰弹枪MOD"
+  },
+  {
+   "en": "Buzz Kill",
+   "intl": "败兴虐杀",
+   "cn": "超灭",
+   "type": "MOD",
+   "type1": "近战MOD",
+   "type2": ""
+  },
+  {
+   "en": "Chilling Reload",
+   "intl": "激冷装填",
+   "cn": "冰冷装填",
+   "type": "MOD",
+   "type1": "主武器MOD",
+   "type2": "噩梦MOD"
+  },
+  {
+   "en": "Heavy Caliber",
+   "intl": "重口径",
+   "cn": "重型口径",
+   "type": "MOD",
+   "type1": "主武器MOD",
+   "type2": "步枪MOD"
+  },
+  {
+   "en": "Split Chamber",
+   "intl": "分裂膛室",
+   "cn": "分裂弹头",
+   "type": "MOD",
+   "type1": "主武器MOD",
+   "type2": "步枪MOD"
+  },
+  {
+   "en": "Jade",
+   "intl": "Jade",
+   "cn": "圣天使",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Primed Deadly Efficiency",
+   "intl": "致命效率Prime",
+   "cn": "高阶惊人高效",
+   "type": "MOD",
+   "type1": "空战MOD",
+   "type2": ""
+  },
+  {
+   "en": "Primed Dual Rounds",
+   "intl": "双重弹头Prime",
+   "cn": "高阶双重弹头",
+   "type": "MOD",
+   "type1": "空战MOD",
+   "type2": ""
+  },
+  {
+   "en": "Primed Convulsion",
+   "intl": "痉挛Prime",
+   "cn": "高阶痉挛",
+   "type": "MOD",
+   "type1": "副武器MOD",
+   "type2": ""
+  },
+  {
+   "en": "Akmagnus Prime",
+   "intl": "麦格努斯双枪Prime",
+   "cn": "圣装麦格努斯双枪",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Sevagoth Prime",
+   "intl": "Sevagoth Prime",
+   "cn": "圣装虚冥鬼影",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Epitaph Prime",
+   "intl": "葬铭Prime",
+   "cn": "圣装葬铭",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Nautilus Prime",
+   "intl": "鹦鹉螺Prime",
+   "cn": "圣装鹦鹉螺",
+   "type": "同伴",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Verglas Prime",
+   "intl": "冰凇Prime",
+   "cn": "圣装冰凇",
+   "type": "守护武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Kuva Sobek",
+   "intl": "赤毒鳄神",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Tenet Glaxion",
+   "intl": "信条冷冻光束步枪",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Koumei",
+   "intl": "Koumei",
+   "cn": "御命织姬",
+   "type": "战甲",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Higasa",
+   "intl": "晴日伞",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Amanata",
+   "intl": "天薙刀",
+   "cn": "保留",
+   "type": "武器",
+   "type1": "",
+   "type2": ""
+  },
+  {
+   "en": "Hushed Invisibility",
+   "intl": "静谧无踪",
+   "cn": "寂静隐匿",
+   "type": "MOD",
+   "type1": "战甲MOD",
+   "type2": "集团MOD"
+  }
+ ]
+}

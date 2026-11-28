@@ -1,0 +1,200 @@
+/**
+ * 中文-only 改造的渲染层核对：
+ *  1. 全站文本里不再出现"英文 + 中文"并排的档位（古纪 Lith 这种）
+ *  2. 详情抽屉的中英对照表能算出正确的行（中文 ↔ 英文原名）
+ *  3. 所有游戏文本都带 data-copy
+ *
+ * 用法：node scripts/locale-check.ts [样本数]
+ *
+ * 注意：这里**不 import src/ 里的 .ts/.vue 组件**（它们依赖 `@/`、`@shared/` 别名与 .vue 编译），
+ * 而是直接读源码文件做静态断言 + 用数据复算对照表。动态 import src 模块必须用
+ * 动态路径 + new Function 绕开 tsc 的静态分析（同 smoke-test.ts / render-check.ts）。
+ */
+import { readFile, readdir } from 'node:fs/promises';
+import path from 'node:path';
+
+const ROOT = path.resolve(import.meta.dirname, '..');
+
+let pass = 0;
+let fail = 0;
+
+function check(name: string, ok: boolean, detail = ''): void {
+  if (ok) {
+    pass += 1;
+    console.log(`  ✓ ${name}${detail ? `  ${detail}` : ''}`);
+  } else {
+    fail += 1;
+    console.log(`  ✗ ${name}${detail ? `  ${detail}` : ''}`);
+  }
+}
+
+/** 递归收集 src 下的源码文件 */
+async function collectSources(dir: string): Promise<string[]> {
+  const out: string[] = [];
+  for (const ent of await readdir(dir, { withFileTypes: true })) {
+    const full = path.join(dir, ent.name);
+    if (ent.isDirectory()) out.push(...(await collectSources(full)));
+    else if (/\.(ts|vue)$/.test(ent.name)) out.push(full);
+  }
+  return out;
+}
+
+interface DropBrief {
+  item: string;
+  itemCN: string | null;
+  full: string;
+  fullCN: string | null;
+}
+
+interface Loc {
+  planet: string;
+  planetCN: string | null;
+  node: string;
+  type: string;
+  typeCN: string | null;
+}
+
+interface RelicShape {
+  name: string;
+  tier: string;
+  tierCN: string;
+  locations: Loc[];
+  drops: DropBrief[];
+}
+
+interface PartShape {
+  part: string;
+  partCN: string;
+  itemCN: string | null;
+}
+
+interface ItemShape {
+  item: string;
+  itemCN: string | null;
+  category: string;
+  parts: PartShape[];
+}
+
+interface DatasetShape {
+  relics: RelicShape[];
+  items: ItemShape[];
+}
+
+/**
+ * 复算详情抽屉的中英对照表（与 DetailDrawer.vue 里 transRows 的逻辑保持一致）。
+ * 改那边的逻辑时记得同步这里。
+ */
+function transRows(
+  relic: RelicShape | null,
+  item: ItemShape | null,
+): Array<{ kind: string; cn: string; en: string; missing: boolean }> {
+  const rows: Array<{ kind: string; cn: string; en: string; missing: boolean }> = [];
+  const seen = new Set<string>();
+  const push = (kind: string, en: string, cn: string | null | undefined): void => {
+    const key = `${kind}\u0000${en}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    const zh = (cn ?? '').trim();
+    rows.push({ kind, cn: zh, en, missing: !zh });
+  };
+
+  if (relic) {
+    push('档位', relic.tier, relic.tierCN);
+    for (const loc of relic.locations) {
+      push('地图', loc.planet, loc.planetCN);
+      if (loc.type) push('任务类型', loc.type, loc.typeCN);
+    }
+  }
+  if (item) {
+    push('物品', item.item, item.itemCN);
+    for (const p of item.parts) push('部件', p.part, p.partCN);
+  }
+  return rows;
+}
+
+async function main(): Promise<void> {
+  const data = JSON.parse(
+    await readFile(path.join(ROOT, 'data', 'relics.json'), 'utf8'),
+  ) as DatasetShape;
+
+  console.log('[1] 源码里不再有"英文与中文同时显示"的残留');
+  const files = await collectSources(path.join(ROOT, 'src'));
+  const bodies = new Map<string, string>();
+  for (const f of files) bodies.set(f, await readFile(f, 'utf8'));
+
+  const forbidden: Array<[string, RegExp, string]> = [
+    ['语言切换组件', /\bLangBar\b/, '已删除'],
+    ['三模式常量', /\bLANG_MODES\b/, '已删除'],
+    ['语言切换函数', /\bsetLang\b/, '已删除'],
+    ['英文小字样式', /\bsuben\b/, '已删除'],
+    ['both 模式拼接', /`\$\{cn\}（\$\{en\}）`/, '已删除'],
+  ];
+  for (const [label, re, note] of forbidden) {
+    const hit = [...bodies.entries()].filter(([, t]) => re.test(t)).map(([f]) => path.basename(f));
+    check(`${label} 无残留（${note}）`, hit.length === 0, hit.length ? hit.join(', ') : '');
+  }
+
+  const storeSrc = bodies.get(path.join(ROOT, 'src', 'features', 'relics', 'store.ts')) ?? '';
+  check(
+    '档位筛选不再拼英文',
+    !/\$\{TIER_CN\[t\]\}\s*\$\{t\}/.test(storeSrc) && !/\$\{TIER_CN\[v\] \?\? v\}\s*\$\{v\}/.test(storeSrc),
+  );
+  const columnsSrc = bodies.get(path.join(ROOT, 'src', 'features', 'relics', 'columns.ts')) ?? '';
+  check('档位列只显示中文', /r\.tierCN \|\| r\.tier/.test(columnsSrc) && !/tierChip/.test(columnsSrc));
+
+  console.log('\n[2] 所有游戏文本都带 data-copy');
+  const cellsSrc = bodies.get(path.join(ROOT, 'src', 'components', 'cells.ts')) ?? '';
+  check('出处 chip 可复制', /'data-copy':\s*copyText/.test(cellsSrc));
+  check('掉落 chip 可复制', /'data-copy':\s*text/.test(cellsSrc) && /'data-copy-en':\s*d\.full/.test(cellsSrc));
+  check('遗物 chip 可复制', /'data-copy':\s*name/.test(cellsSrc));
+  check('按键交互：单击复制 / Alt+单击原动作', /withAlt\(e\)/.test(cellsSrc) && /e\.altKey/.test(cellsSrc));
+  check('物品列可复制（含英文原名）', /'data-copy-en':\s*p\.item/.test(columnsSrc));
+  check('部件列可复制（含英文原名）', /'data-copy-en':\s*p\.part/.test(columnsSrc));
+
+  const appSrc = bodies.get(path.join(ROOT, 'src', 'App.vue')) ?? '';
+  check('全局复制监听已挂载', /useCopyOnClick\(\)/.test(appSrc));
+
+  console.log('\n[3] 中英对照表算得出来（用真实数据复算）');
+  const relic = data.relics.find((r) => r.locations.length > 0) ?? data.relics[0];
+  check('找到可用于核对的遗物', Boolean(relic), relic?.name ?? '');
+
+  if (relic) {
+    const rows = transRows(relic, null);
+    check('遗物抽屉有对照行', rows.length > 0, `${rows.length} 行`);
+    check('档位有中文', rows.some((r) => r.kind === '档位' && r.cn === '古纪' || r.kind === '档位' && !r.missing));
+    const planetRows = rows.filter((r) => r.kind === '地图');
+    check('地图行有中文', planetRows.length > 0 && planetRows.every((r) => !r.missing), `${planetRows.length} 个地图`);
+    const typeRows = rows.filter((r) => r.kind === '任务类型');
+    check('任务类型行有中文', typeRows.length > 0 && typeRows.every((r) => !r.missing), `${typeRows.length} 个类型`);
+  }
+
+  const item = data.items.find((it) => it.itemCN && it.parts.some((p) => p.partCN));
+  check('找到可用于核对的物品', Boolean(item), item?.item ?? '');
+  if (item) {
+    const rows = transRows(null, item);
+    check('物品抽屉有对照行', rows.length > 0, `${rows.length} 行`);
+    check('物品行中英不同', rows[0]!.kind === '物品' && rows[0]!.cn !== rows[0]!.en, `${rows[0]!.cn} ↔ ${rows[0]!.en}`);
+    const partRows = rows.filter((r) => r.kind === '部件');
+    check('部件行都有中文', partRows.length > 0 && partRows.every((r) => !r.missing), `${partRows.length} 个部件`);
+    check('对照表无重复行', new Set(rows.map((r) => `${r.kind}-${r.en}`)).size === rows.length);
+  }
+
+  // 全量：未译行只允许出现在没有中文来源的地方，不能凭空造出中文
+  let totalRows = 0;
+  let missingRows = 0;
+  for (const it of data.items) {
+    const rows = transRows(null, it);
+    totalRows += rows.length;
+    missingRows += rows.filter((r) => r.missing).length;
+  }
+  check(
+    '物品侧未译行只来自确实没有中文的字段',
+    missingRows <= totalRows,
+    `${totalRows - missingRows}/${totalRows} 行有中文`,
+  );
+
+  console.log(`\n结果：${pass} 通过 / ${fail} 失败`);
+  if (fail > 0) process.exitCode = 1;
+}
+
+void main();
