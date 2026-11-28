@@ -98,6 +98,38 @@ desktop\dist\WarframeRelicDesktop-v1.0.0.exe --webview-selftest       # 真起�
 > 桌面版是**唯一的分发形态**：网页版服务（`node server/index.ts`，4173 端口）已停用，不再对外起服务。
 > 本地开发仍可用 `pnpm dev` 临时拉起 Vite + API 调试。
 
+### 发版流程（CHANGELOG + tag 是硬要求）
+
+每次发版都必须写 CHANGELOG 并打 tag，缺一步 `scripts/release.ts` 会拒绝：
+
+```powershell
+# 1) 改发版号（唯一来源）
+notepad desktop\version.json          # "version": "1.0.1"
+
+# 2) 在 CHANGELOG.md 顶部写一节
+#    ## [1.0.1] - 2026-12-01
+#    ### 修复
+#    - ...
+
+# 3) 重新构建
+node scripts/build-local.ts
+powershell -ExecutionPolicy Bypass -File desktop\build-desktop.ps1
+
+# 4) 提交改动后发版
+git add -A; git commit -m "fix: ..."
+node scripts/release.ts --check               # 只校验：版本号 / CHANGELOG / tag 冲突 / 工作区
+node scripts/release.ts -m "修复 xxx"          # 校验 → 提交 CHANGELOG → 打 v1.0.1 tag
+```
+
+规则细节：
+
+- **版本号只有一个来源**：`desktop/version.json`。exe 名、PE 文件属性、窗口标题、`--selftest`、`/api/health` 都从它来。
+- **CHANGELOG 必须有对应章节**：`## [x.y.z]` 要能在 `CHANGELOG.md` 里找到，且正文必须有 `### 新增/变更/修复/移除` 之类的小节、不少于 40 字符。
+- **tag 名就是 `v<版本>`**，annotated tag；已存在会拒绝，防止悄悄覆盖。
+- **工作区必须干净**（只允许未跟踪文件），避免把半成品打进 tag。
+- 沙箱等禁止 Node spawn 的环境里，`release.ts` 会做完文件级校验并提示你手动执行 `git tag -a v<版本> -m "..."`。
+- 完整历史见 [CHANGELOG.md](CHANGELOG.md)。
+
 ---
 
 ## 目录结构
@@ -151,6 +183,10 @@ warframe-wiki/
 │  ├─ build-versions.ts     # wiki 各数据模块 Introduced 字段 → versions.json
 │  ├─ dev.ts                # 并行启动 Vite 与 API
 │  ├─ smoke-test.ts         # 冒烟测试
+│  ├─ locale-check.ts       # 中文-only / 点击复制 / 中英对照 静态校验（25 项）
+│  ├─ render-check.ts       # 按版本视图的分类顺序核对（59 个 tab）
+│  ├─ desktop-check.ts      # 自动挑 dist 里带版本号的 exe 跑 --selftest
+│  ├─ release.ts            # ★ 发版：校验 version + CHANGELOG → 提交 → 打 tag
 │  └─ lib/{lua-parse,paths}.ts
 ├─ data/
 │  ├─ relics.json           # 生成物：前端与 API 的唯一数据源（约 3.1MB / gzip 后 ~500KB）
@@ -160,10 +196,12 @@ warframe-wiki/
 │  └─ fixtures/*.json       # 灰机抓取结果的快照（userdict / dictcy / redirects）
 ├─ desktop/                 # WebView2 桌面壳（WinForms + 进程内只读服务）
 │  ├─ src/                  # Program / MainForm / LocalServer / EmbeddedAssets / WebView2Bootstrap / KeysPreview / NativeMethods
-│  ├─ tools/DesktopTools.cs # 构建期：生成图标、建快捷方式
+│  ├─ tools/DesktopTools.cs # 构建期：生成图标、建快捷方式、读回版本信息
 │  ├─ build-desktop.ps1     # 一键构建（打资源包 + csc 内嵌 + rcedit）
-│  ├─ vendors/              # 构建依赖缓存（WebView2 SDK / rcedit）
-│  └─ dist/                 # 产物：只有 WarframeRelicDesktop-v<版本>.exe（单文件）；发版号在 desktop/version.json
+│  ├─ version.json          # ★ 发版号唯一来源
+│  ├─ vendors/              # 构建依赖缓存（WebView2 SDK / rcedit，已 gitignore）
+│  └─ dist/                 # 产物：只有 WarframeRelicDesktop-v<版本>.exe（单文件，已 gitignore）
+├─ CHANGELOG.md             # ★ 每次发版都必须新增一节
 └─ docs/                    # 调研笔记、历史脚本与数据
 ```
 
