@@ -12,7 +12,7 @@
  *   node scripts/release.ts -m "发版说明"     # 校验 → 提交 CHANGELOG → 打 v<版本> tag
  *   node scripts/release.ts -m "..." --dry   # 走完校验，打印将要执行的命令但不执行
  */
-import { execFileSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -52,7 +52,17 @@ function git(args: string[], dry = false): string {
     notes.push(`（dry）${command}`);
     return '';
   }
-  return execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' }).trim();
+  const result = spawnSync('git', args, { cwd: ROOT, encoding: 'utf8' });
+  // 沙箱里可能禁止 spawn（EPERM）：这时给用户一条可直接粘贴的 PowerShell 命令
+  if (result.error) {
+    throw new Error(
+      `${result.error.message}\n    请手动执行：${command}\n    （或在终端里运行 git 命令本身，本脚本只做校验与提示）`,
+    );
+  }
+  if (result.status !== 0) {
+    throw new Error(`${command} 失败（exit ${result.status}）：${(result.stderr || '').trim()}`);
+  }
+  return (result.stdout || '').trim();
 }
 
 function readVersion(): string {
@@ -114,14 +124,16 @@ function main(): void {
   // git 状态
   let branch = '';
   let status = '';
+  let gitUsable = true;
   try {
     branch = git(['rev-parse', '--abbrev-ref', 'HEAD']);
     status = git(['status', '--porcelain']);
   } catch (error) {
-    fail(`不是 git 仓库或 git 不可用：${(error as Error).message}`);
+    gitUsable = false;
+    fail(`git 检查未能完成：${(error as Error).message}`);
   }
 
-  if (tag) {
+  if (tag && gitUsable) {
     let existing = '';
     try {
       existing = git(['tag', '--list', tag]);
@@ -146,6 +158,13 @@ function main(): void {
   console.log(`▸ 发版校验  版本 ${version ? tag : '(读不到)'}  分支 ${branch || '(未知)'}`);
   for (const note of notes) console.log(`  ${note}`);
 
+  if (!gitUsable) {
+    console.log('\n· 当前环境无法从 Node 里执行 git（沙箱禁止 spawn），只做了文件级校验。');
+    console.log('  打 tag 请手动执行：');
+    console.log(`    git tag -a ${tag || 'v<版本>'} -m "${message || '发版说明'}"`);
+    process.exit(1);
+  }
+
   if (problems.length) {
     console.error('\n✗ 校验未通过：');
     for (const problem of problems) console.error(`  · ${problem}`);
@@ -157,28 +176,23 @@ function main(): void {
   console.log(`  ✓ tag ${tag} 不存在`);
   console.log('  ✓ 工作区干净');
 
-  if (check) {
-    console.log('\nRESULT OK（--check 模式，未做任何改动）');
+  if (check || dry) {
+    console.log(`\nRESULT OK（${check ? '--check' : '--dry'} 模式，未做任何改动）`);
     return;
   }
 
   // 提交 CHANGELOG（版本号变更若已在之前提交里就跳过）
   const changelogDirty = git(['status', '--porcelain', '--', 'CHANGELOG.md', 'desktop/version.json']);
   if (changelogDirty) {
-    git(['add', 'CHANGELOG.md', 'desktop/version.json'], dry);
-    git(['commit', '-m', `chore(release): ${tag}`, '-m', message], dry);
+    git(['add', 'CHANGELOG.md', 'desktop/version.json']);
+    git(['commit', '-m', `chore(release): ${tag}`, '-m', message]);
     console.log(`  ✓ 已提交 CHANGELOG 与版本号（chore(release): ${tag}）`);
   } else {
     console.log('  · CHANGELOG 与版本号无改动，跳过提交');
   }
 
-  git(['tag', '-a', tag, '-m', `${tag} ${message}`], dry);
+  git(['tag', '-a', tag, '-m', `${tag} ${message}`]);
   console.log(`  ✓ 已创建 tag ${tag}`);
-
-  if (dry) {
-    console.log('\nRESULT OK（--dry 模式，以上命令未真正执行）');
-    return;
-  }
 
   console.log('\n下一步（需要时）：git remote add origin <url> && git push --follow-tags');
   console.log('RESULT OK');
