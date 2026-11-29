@@ -10,11 +10,15 @@ import {
   dropChips,
   locList,
   muted,
+  ownProgress,
+  ownStepper,
   relicChip,
 } from '@/components/cells.ts';
 import { dItem, dRelic } from '@/core/format.ts';
+import { itemOwned, ownCount, partFilled } from '@/core/owns.ts';
 import { RARITY_CN } from '@shared/constants.ts';
 import {
+  bumpOwnCount,
   focusLocation,
   gotoItem,
   neededRelicsOf,
@@ -130,6 +134,19 @@ export const partColumns: Array<Column<PartRow>> = [
     cell: (p) => badge(RARITY_CN[p.rarity] ?? p.rarity, p.rarity === 'Rare' ? 'partial' : ''),
   },
   {
+    key: 'own',
+    label: '拥有',
+    sortable: true,
+    cell: (p) =>
+      ownStepper({
+        count: ownCount(p.item, p.part),
+        filled: partFilled(p.item, p.part),
+        label: `${dItem(p.item, p.itemCN)} ${p.partCN}`,
+        onMinus: () => bumpOwnCount(p.item, p.part, -1),
+        onPlus: () => bumpOwnCount(p.item, p.part, 1),
+      }),
+  },
+  {
     key: 'availableFrom',
     label: '在库出处',
     sortable: true,
@@ -176,6 +193,15 @@ export const itemColumns: Array<Column<PrimeItem>> = [
     label: '分类',
     sortable: true,
     cell: (it) => badge(it.category),
+  },
+  {
+    key: 'own',
+    label: '拥有进度',
+    sortable: true,
+    cell: (it) => {
+      const prog = itemOwned(it);
+      return ownProgress(prog.done, prog.total);
+    },
   },
   {
     key: 'partCount',
@@ -252,6 +278,7 @@ export function partCSVRow(p: PartRow): unknown[] {
     p.part,
     p.rarity,
     RARITY_CN[p.rarity] ?? p.rarity,
+    ownCount(p.item, p.part),
     p.availableFrom.map(dRelic).join(' | '),
     p.sources.map(dRelic).join(' | '),
     locText,
@@ -260,11 +287,13 @@ export function partCSVRow(p: PartRow): unknown[] {
 }
 
 export function itemCSVRow(it: PrimeItem): unknown[] {
+  const prog = itemOwned(it);
   return [
     dItem(it.item, it.itemCN),
     it.item,
     it.category,
     it.partCount,
+    `${prog.done}/${prog.total}`,
     it.obtainable ? '可全套凑齐' : it.partially ? '部分部件可获取' : '全部入库',
     it.parts.filter((p) => p.availableFrom.length > 0).length,
     neededRelicsOf(it).map(dRelic).join(' | '),

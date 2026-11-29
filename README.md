@@ -14,6 +14,10 @@ Vite + Vue 3 + TypeScript 构建的 Warframe 资料站。前后端都在同一�
 详情抽屉底部有「中英对照」表（中文 ↔ 英文原名，未收录的标「未译」）；
 所有游戏文本**单击即复制**，`Ctrl+单击` 复制英文原名（见下文「点击复制与中英对照」）。
 
+**已拥有**：每个部件可以单独记拥有数量（`− 数量 +`），物品的部件全齐才显示「✓ 已凑齐」；
+筛选面板的「拥有情况」可选 `全部 / 仅已拥有 / 隐藏已拥有`。记录存在本机，
+工具栏「已拥有」面板可导出/导入 JSON 备份（见下文「已拥有」）。
+
 架构预留了多模块扩展：再加功能只要在 `src/core/features.ts` 注册一项、新建
 `src/features/<id>/` 目录，导航、路由、静态服务都会自动跟着变。
 
@@ -68,6 +72,27 @@ pnpm check:versions   # 按版本视图的分类顺序核对（战甲 → 主手
 中英对照表在详情抽屉底部，由页面已有字段直接生成（物品 `itemCN↔item`、部件 `partCN↔part`、
 地图 `planetCN↔planet`、任务类型 `typeCN↔type`）。**遗物名官方没有中文译名**，所以不出现在表里；
 查不到的条目显示红色「未译」，绝不推导或拼接译名（沿用中文名铁律）。
+
+### 已拥有
+
+每个**部件**可以单独记拥有数量——因为实际刷取就是一部件一部件地刷，
+「只差系统蓝图」不该让整件物品显示成没刷过。
+
+| 位置 | 能做什么 |
+| --- | --- |
+| 部件视图 `/relics/parts` | 「拥有」列：`− 数量 +`，点 `+` 从无到 1，可排序 |
+| 物品总览 `/relics/items` | 「拥有进度」列：`2/4` 或 `✓ 已凑齐`，可排序 |
+| 物品详情抽屉 | 每个部件旁直接加减，标题旁显示「已凑齐 2/4 个部件」 |
+| 按版本视图 | 已凑齐的卡片半透明 + 「✓ 已拥有」，方便继续刷剩下的 |
+| 筛选面板「拥有情况」 | `全部` / `仅已拥有` / `隐藏已拥有`（默认全部） |
+| 工具栏「已拥有」面板 | 导出/导入 JSON 备份、清空、查看当前存储引擎 |
+
+判定规则：**该物品所有部件的数量都 ≥ 1 才算「已凑齐」**（`PART_NEED = 1`）。
+遗物视图判断的是「它掉落的物品是否都已凑齐」，部件视图看该部件，物品视图看整件物品。
+
+记录保存在本机，不进 `data/*.json`（那份文件每次同步都会被重写）：
+IndexedDB（库 `relicdb` / 仓库 `owns`）优先，不可用时降级 `localStorage['relicdb.owns']`，
+再不行仅内存——面板第一行会如实显示当前用的是哪个。换机器或清缓存前记得导出备份。
 
 ### 桌面版（Windows exe，单文件 + 发版号）
 
@@ -152,12 +177,14 @@ warframe-wiki/
 │  │  ├─ http.ts            # getJSON / postJSON
 │  │  ├─ lang.ts            # 显示语言（已固定为中文，仅保留类型兼容）
 │  │  ├─ copy.ts            # ★ 点击复制：全局 data-copy 委托监听 + toast
+│  │  ├─ owns.ts            # ★ 已拥有：部件级数量记录（IndexedDB → localStorage → 内存）
 │  │  ├─ format.ts          # dItem / dFull / dPlanet / 概率与日期格式化
 │  │  ├─ sort.ts            # 遗物自然排序（档位 → 字母 → 数字）
-│  │  └─ csv.ts             # CSV 导出（带 BOM）
+│  │  └─ csv.ts             # CSV / JSON 导出（带 BOM）
 │  ├─ components/           # 通用组件
 │  │  ├─ DataTable.ts       # 可排序表格（吸顶首列、行点击、空状态）
-│  │  ├─ cells.ts           # 单元格片段：档位/稀有度/出处/掉落/遗物 chip（均带 data-copy）
+│  │  ├─ cells.ts           # 单元格片段：档位/稀有度/出处/掉落/遗物 chip（均带 data-copy）+ 数量控件
+│  │  ├─ OwnStep.ts         # 部件数量控件的组件包装（抽屉里用）
 │  │  ├─ LocList.ts         # 出处列表（最多 3 条 + 更多）
 │  │  ├─ DropChips.ts       # 掉落物 chips
 │  │  └─ RelicChipList.ts   # 遗物 chips
@@ -168,7 +195,7 @@ warframe-wiki/
 │     ├─ columns.ts         # 三个视图的列定义 + CSV 行映射
 │     ├─ versions.ts        # 按版本视图的纯计算：版本分组 → 物品 → 零件
 │     ├─ components/        # ViewTabs / ToolbarBar / FilterPanel / FilterRow
-│     │                     # ChipBar / ActivePills / AppFooter / DetailDrawer
+│     │                     # ChipBar / ActivePills / AppFooter / DetailDrawer / OwnPanel
 │     └─ views/             # RelicsView / PartsView / ItemsView / VersionsView
 ├─ server/                  # 生产服务器（node:http，零依赖）
 │  ├─ index.ts              # 路由分发 + 静态资源 + SPA 回退 + 优雅退出
@@ -183,7 +210,7 @@ warframe-wiki/
 │  ├─ build-versions.ts     # wiki 各数据模块 Introduced 字段 → versions.json
 │  ├─ dev.ts                # 并行启动 Vite 与 API
 │  ├─ smoke-test.ts         # 冒烟测试
-│  ├─ locale-check.ts       # 中文-only / 点击复制 / 中英对照 静态校验（25 项）
+│  ├─ locale-check.ts       # 中文-only / 点击复制 / 中英对照 / 已拥有 静态校验（41 项）
 │  ├─ render-check.ts       # 按版本视图的分类顺序核对（59 个 tab）
 │  ├─ desktop-check.ts      # 自动挑 dist 里带版本号的 exe 跑 --selftest
 │  ├─ release.ts            # ★ 发版：校验 version + CHANGELOG → 提交 → 打 tag

@@ -1,9 +1,10 @@
 <script setup lang="ts">
-/** 工具条：搜索、批量展开/折叠、重置、重新同步、导出 CSV */
-import { computed } from 'vue';
+/** 工具条：搜索、批量展开/折叠、重置、重新同步、已拥有、导出 CSV */
+import { computed, ref } from 'vue';
 import { downloadCSV } from '@/core/csv.ts';
 import { fmtDay } from '@/core/format.ts';
-import { currentRows, filters, filteredItems, filteredParts, filteredRelics, resetFilters, runSync, setAllExpanded, syncing, view } from '../store.ts';
+import OwnPanel from './OwnPanel.vue';
+import { currentRows, filters, filteredItems, filteredParts, filteredRelics, ownedEntryCount, resetFilters, runSync, setAllExpanded, syncing, view } from '../store.ts';
 import { itemCSVRow, partCSVRow, relicCSVRow } from '../columns.ts';
 
 const RELIC_HEADER = [
@@ -11,12 +12,14 @@ const RELIC_HEADER = [
   '稀有(R)', '罕见(U)', '常见(C)', '掉落总数',
 ];
 const PART_HEADER = [
-  '物品', '物品英文', '分类', '部件', '部件英文', '稀有度', '稀有度中文', '在库出处', '全部出处',
+  '物品', '物品英文', '分类', '部件', '部件英文', '稀有度', '稀有度中文', '拥有数量', '在库出处', '全部出处',
   '在库出处的地图 / 任务', '可获取',
 ];
-const ITEM_HEADER = ['物品', '物品英文', '分类', '部件数', '凑齐状态', '可获取件数', '需要在库遗物'];
+const ITEM_HEADER = ['物品', '物品英文', '分类', '部件数', '拥有进度', '凑齐状态', '可获取件数', '需要在库遗物'];
 
 const count = computed(() => currentRows.value.length);
+
+const ownOpen = ref(false);
 
 function exportCSV(): void {
   const day = fmtDay(new Date().toISOString());
@@ -52,8 +55,13 @@ async function onSync(): Promise<void> {
     <button v-if="view === 'relics'" :disabled="syncing" @click="onSync">
       {{ syncing ? '同步中…' : '重新同步数据' }}
     </button>
+    <button class="ownbtn-open" :class="{ on: filters.owns !== 'all' }" @click="ownOpen = true">
+      已拥有<span v-if="ownedEntryCount()" class="ownbadge">{{ ownedEntryCount() }}</span>
+    </button>
     <button @click="exportCSV">导出 CSV</button>
     <span class="count-badge">{{ count }} 条</span>
+
+    <OwnPanel :open="ownOpen" @close="ownOpen = false" @changed="ownOpen = false" />
   </div>
 </template>
 

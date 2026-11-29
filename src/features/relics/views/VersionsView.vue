@@ -6,8 +6,9 @@
 import { computed, onMounted, ref, watch } from 'vue';
 import { RARITY_CN, TIER_CN } from '@shared/constants.ts';
 import { dItem, dRelic } from '@/core/format.ts';
+import { partFilled } from '@/core/owns.ts';
 import { rarityClass } from '@/components/cells.ts';
-import { categoryLabel } from '../versions.ts';
+import { categoryLabel, type VersionItemView } from '../versions.ts';
 import {
   loadVersions,
   openItem,
@@ -45,6 +46,11 @@ function statusCls(status: 'available' | 'partial' | 'vaulted'): string {
 
 function relicTitle(vaulted: boolean, tier: string): string {
   return `${vaulted ? '已入库' : '当前在库'} · ${TIER_CN[tier] ?? tier} 遗物\n\n单击复制 · Alt+单击查看详情`;
+}
+
+/** 物品是否已凑齐（没用拥有记录时恒为 false） */
+function isOwned(it: VersionItemView): boolean {
+  return it.parts.length > 0 && it.parts.every((p) => partFilled(it.item, p.part));
 }
 
 /** 物品名：单击复制（全局监听器负责），Alt + 单击才打开抽屉 */
@@ -101,7 +107,7 @@ onMounted(() => {
         </div>
 
         <div class="vgrid">
-          <article v-for="it in current?.items" :key="it.item" class="vcard">
+          <article v-for="it in current?.items" :key="it.item" class="vcard" :class="{ owned: isOwned(it) }">
             <div class="vcard-h">
               <span
                 class="vname"
@@ -112,6 +118,7 @@ onMounted(() => {
               >
                 {{ dItem(it.item, it.itemCN) }}
               </span>
+              <span v-if="isOwned(it)" class="badge ok" title="全部部件都已凑齐">✓ 已拥有</span>
               <span class="badge">{{ categoryLabel(it.category) }}</span>
               <span class="badge" :class="statusCls(it.status)">
                 {{ statusText(it.status) }}

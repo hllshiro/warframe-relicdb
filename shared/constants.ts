@@ -76,6 +76,13 @@ export type EraFilter = 'all' | 'cur' | 'old';
 /** 可获取性筛选 */
 export type ObtainableFilter = 'all' | 'yes' | 'partial' | 'no';
 
+/**
+ * 拥有情况筛选。
+ * 「已拥有」判定为**已凑齐**（该部件数量达到需求），不是「有过一个」——
+ * 差一个部件还要继续刷，不该被藏起来。
+ */
+export type OwnsFilter = 'all' | 'owned' | 'hide';
+
 /** localStorage 键名 */
 export const STORAGE_KEYS = {
   expand: 'relicdb.expand',

@@ -172,3 +172,93 @@ export function relicChip(
     text,
   );
 }
+
+/* ---------------- 已拥有：数量控件 ---------------- */
+
+/**
+ * 部件拥有数量控件：`− 2 +`。
+ *
+ * 交互约定：
+ *  - 三个可点元素都带 `noRowClick`（单击不会打开行详情）也**不带** `data-copy`
+ *    （否则会被 copy.ts 的全局监听器抢走）。
+ *  - 数量为 0 时只显示一个浅灰的 `+`，点一次变 1。
+ *  - 回到 0 就删掉这条记录。
+ *
+ * @param filled 是否已凑齐（凑齐时加 `on` 类，样式上高亮）
+ */
+export function ownStepper(opts: {
+  count: number;
+  filled: boolean;
+  onMinus: () => void;
+  onPlus: () => void;
+  /** 无障碍标签用的部件名 */
+  label?: string;
+}): VNode {
+  const { count, filled, onMinus, onPlus, label } = opts;
+  if (count <= 0) {
+    return h('span', { class: 'ownstep empty noRowClick' }, [
+      h(
+        'button',
+        {
+          class: 'ownbtn plus',
+          type: 'button',
+          'data-own': '+',
+          title: `${label ?? '该部件'}：标记为已拥有（+1）`,
+          onClick: (e: MouseEvent) => {
+            e.stopPropagation();
+            onPlus();
+          },
+        },
+        '+',
+      ),
+    ]);
+  }
+  return h('span', { class: `ownstep noRowClick${filled ? ' on' : ''}` }, [
+    h(
+      'button',
+      {
+        class: 'ownbtn minus',
+        type: 'button',
+        'data-own': '-',
+        title: count === 1 ? `${label ?? '该部件'}：清空这条记录` : `${label ?? '该部件'}：-1`,
+        onClick: (e: MouseEvent) => {
+          e.stopPropagation();
+          onMinus();
+        },
+      },
+      '−',
+    ),
+    h('span', { class: 'ownnum', 'data-own': String(count) }, String(count)),
+    h(
+      'button',
+      {
+        class: 'ownbtn plus',
+        type: 'button',
+        'data-own': '+',
+        title: `${label ?? '该部件'}：+1`,
+        onClick: (e: MouseEvent) => {
+          e.stopPropagation();
+          onPlus();
+        },
+      },
+      '+',
+    ),
+  ]);
+}
+
+/** 物品凑齐进度：`2/4`，全凑齐时显示 `✓ 已凑齐` */
+export function ownProgress(done: number, total: number): VNode {
+  const complete = total > 0 && done === total;
+  const title = complete
+    ? `已凑齐全部 ${total} 个部件`
+    : `${total} 个部件里已凑齐 ${done} 个`;
+  return h(
+    'span',
+    {
+      class: `ownprog noRowClick${complete ? ' done' : done > 0 ? ' part' : ''}`,
+      title,
+    },
+    complete ? `✓ 已凑齐` : `${done}/${total}`,
+  );
+}
+

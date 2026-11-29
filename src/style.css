@@ -137,6 +137,63 @@
   .srcs .s.v { text-decoration: line-through; opacity: .45; }
   .srcs .s.a { color: #bcd8ff; }
 
+  /* ---- 已拥有：数量控件与进度 ---- */
+  .ownstep {
+    display: inline-flex; align-items: center; gap: 1px; vertical-align: middle;
+    border: 1px solid var(--border); border-radius: 5px; padding: 0 1px;
+    background: rgba(255,255,255,.02);
+  }
+  .ownstep.empty { border-style: dashed; opacity: .5; }
+  .ownstep.empty:hover { opacity: 1; }
+  .ownstep.on { border-color: rgba(63,178,127,.55); background: rgba(63,178,127,.12); }
+  .ownbtn {
+    border: 0; background: transparent; color: var(--muted); cursor: pointer;
+    padding: 0 4px; font-size: 12px; line-height: 17px; border-radius: 3px;
+  }
+  .ownbtn:hover { background: rgba(255,255,255,.10); color: var(--text); }
+  .ownnum {
+    min-width: 15px; text-align: center; font-size: 12px;
+    font-variant-numeric: tabular-nums; color: var(--text);
+  }
+  .ownstep.on .ownnum { color: var(--ok); font-weight: 600; }
+  .ownprog {
+    font-size: 12px; font-variant-numeric: tabular-nums; color: var(--muted);
+    padding: 1px 6px; border-radius: 4px; border: 1px solid transparent; white-space: nowrap;
+  }
+  .ownprog.part { color: #bcd8ff; background: rgba(77,159,255,.10); border-color: rgba(77,159,255,.26); }
+  .ownprog.done { color: var(--ok); background: rgba(63,178,127,.16); border-color: rgba(63,178,127,.34); }
+  .owncell { display: inline-block; margin-right: 8px; vertical-align: middle; }
+  .ownbadge {
+    margin-left: 4px; font-size: 10px; background: var(--ok); color: #08120d;
+    border-radius: 8px; padding: 0 5px; font-weight: 700;
+  }
+  button.ownbtn-open.on { border-color: var(--ok); color: var(--ok); }
+
+  /* ---- 已拥有面板 ---- */
+  .ownmask {
+    position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 80;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .ownpanel {
+    width: 460px; max-width: 92vw; background: var(--panel);
+    border: 1px solid var(--border-hi); border-radius: 10px; overflow: hidden;
+    box-shadow: 0 18px 50px rgba(0,0,0,.55);
+  }
+  .ownpanel-h {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 14px; border-bottom: 1px solid var(--border); background: var(--panel-2, rgba(255,255,255,.03));
+  }
+  .ownpanel-b { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px; }
+  .ownpanel-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+  .ownpanel-actions button.danger { color: var(--danger); border-color: rgba(227,93,106,.4); }
+  .owncheck { font-size: 12px; color: var(--muted); display: inline-flex; align-items: center; gap: 4px; }
+  .ownmsg { font-size: 12px; color: var(--text); margin: 8px 0 0; }
+  .ownnote { font-size: 11px; color: var(--muted); line-height: 1.65; margin: 8px 0 0; }
+  .ownnote code { background: rgba(255,255,255,.06); padding: 1px 4px; border-radius: 3px; }
+  .v .warn { color: var(--danger); }
+  .vcard.owned { opacity: .55; }
+  .vcard.owned:hover { opacity: 1; }
+
   footer {
     flex: 0 0 auto; padding: 8px 20px; border-top: 1px solid var(--border);
     background: var(--panel); color: var(--muted); font-size: 12px;

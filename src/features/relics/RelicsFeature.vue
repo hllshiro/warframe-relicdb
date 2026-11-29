@@ -20,6 +20,7 @@ import VersionsView from './views/VersionsView.vue';
 import {
   closeDrawer,
   drawerOpen,
+  initOwnsStore,
   loadDataset,
   loadError,
   loadVersions,
@@ -80,11 +81,17 @@ function onKey(e: KeyboardEvent): void {
   }
 }
 
-onMounted(async () => {
+/**
+ * 启动：数据和拥有记录各读各的，互不阻塞。
+ * 拥有记录读得慢也不影响表格先出来（顶多是进度列短暂显示 0）。
+ */
+onMounted(() => {
   window.addEventListener('keydown', onKey);
-  await loadDataset();
-  void refreshStatus();
-  void loadVersions();
+  void initOwnsStore();
+  void loadDataset().then(() => {
+    void refreshStatus();
+    void loadVersions();
+  });
 });
 
 onBeforeUnmount(() => {

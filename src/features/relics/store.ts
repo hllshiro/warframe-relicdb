@@ -23,12 +23,23 @@ import {
   TIER_ORDER,
   type EraFilter,
   type ObtainableFilter,
+  type OwnsFilter,
   type StatusFilter,
   type ViewKey,
 } from '@shared/constants.ts';
 import { cmpNum, cmpRelic, cmpText } from '@/core/sort.ts';
 import { dItem, dPlanet, dRelic, dType } from '@/core/format.ts';
-import { fetchDataset, fetchStatus, triggerSync, fetchVersions } from './api.ts';
+import {
+  flush as flushOwns,
+  initOwns,
+  itemOwned,
+  ownCount,
+  ownedEntryCount,
+  ownedItemCount,
+  ownEngine,
+  partFilled,
+  setOwn,
+} from '@/core/owns.ts';import { fetchDataset, fetchStatus, triggerSync, fetchVersions } from './api.ts';
 import { buildVersionGroups, type VersionGroup } from './versions.ts';
 
 /* ---------------- 状态 ---------------- */
@@ -48,6 +59,8 @@ export interface FilterState {
   onlyBaro: boolean;
   obtainable: ObtainableFilter;
   era: EraFilter;
+  /** 拥有情况：全部 / 仅已拥有 / 隐藏已拥有 */
+  owns: OwnsFilter;
 }
 
 const emptyFilters = (): FilterState => ({
@@ -64,6 +77,7 @@ const emptyFilters = (): FilterState => ({
   onlyBaro: false,
   obtainable: 'all',
   era: 'all',
+  owns: 'all',
 });
 
 export const dataset = ref<RelicDataset | null>(null);
@@ -365,6 +379,18 @@ export function relicPasses(r: Relic): boolean {
   if (filters.rarities.size && !r.drops.some((d) => filters.rarities.has(d.rarity))) return false;
   if (filters.parts.size && !r.drops.some((d) => filters.parts.has(d.part))) return false;
 
+  // 拥有情况：整个遗物掉落的物品全都凑齐了才算「已拥有」
+  if (filters.owns !== 'all') {
+    const allOwned =
+      r.drops.length > 0 &&
+      r.drops.every((d) => {
+        const it = itemIndex.value.get(d.item);
+        return it != null && itemAllFilled(it);
+      });
+    if (filters.owns === 'owned' && !allOwned) return false;
+    if (filters.owns === 'hide' && allOwned) return false;
+  }
+
   if (filters.q.trim()) {
     const hay = [
       r.name,
@@ -400,6 +426,13 @@ export function partPasses(p: PartRow): boolean {
   if (filters.items.size && !filters.items.has(p.item)) return false;
   if (filters.parts.size && !filters.parts.has(p.part)) return false;
   if (filters.sources.size && !p.sources.some((s) => filters.sources.has(s))) return false;
+
+  // 拥有情况：按部件自己的数量判定
+  if (filters.owns !== 'all') {
+    const filled = partFilled(p.item, p.part);
+    if (filters.owns === 'owned' && !filled) return false;
+    if (filters.owns === 'hide' && filled) return false;
+  }
 
   if (filters.obtainable !== 'all') {
     const parent = p.parent;
@@ -445,6 +478,13 @@ export function itemPasses(it: PrimeItem): boolean {
   if (filters.onlyBaro && !allSources.some((s) => baroRelics.value.has(s))) return false;
   if (!matchesEraFromSources(allSources)) return false;
 
+  // 拥有情况：按物品是否凑齐判定
+  if (filters.owns !== 'all') {
+    const filled = itemAllFilled(it);
+    if (filters.owns === 'owned' && !filled) return false;
+    if (filters.owns === 'hide' && filled) return false;
+  }
+
   if (filters.obtainable !== 'all') {
     if (filters.obtainable === 'yes' && !it.obtainable) return false;
     if (filters.obtainable === 'partial' && !(it.partially && !it.obtainable)) return false;
@@ -466,6 +506,14 @@ export function itemPasses(it: PrimeItem): boolean {
     if (!matchesQuery(hay)) return false;
   }
   return true;
+}
+
+/**
+ * 一件物品的全部部件是否都凑齐了。
+ * 拥有记录只存部件，物品级判定每次现算，避免出现陈旧的「已凑齐」。
+ */
+export function itemAllFilled(it: PrimeItem): boolean {
+  return it.parts.length > 0 && it.parts.every((p) => partFilled(it.item, p.part));
 }
 
 /** 一组出处遗物里是否有一个符合纪元筛选 */
@@ -506,6 +554,9 @@ const COMPARATORS: Record<ViewKey, Record<string, (a: any, b: any) => number>> =
     rarity: (a: PartRow, b: PartRow) =>
       cmpText(RARITY_CN[a.rarity] ?? a.rarity, RARITY_CN[b.rarity] ?? b.rarity),
     availableFrom: (a: PartRow, b: PartRow) => cmpNum(a.availableFrom.length, b.availableFrom.length),
+    own: (a: PartRow, b: PartRow) =>
+      cmpNum(ownCount(a.item, a.part), ownCount(b.item, b.part)) ||
+      cmpRelic(a.availableFrom[0] ?? a.sources[0] ?? '', b.availableFrom[0] ?? b.sources[0] ?? ''),
   },
   versions: {},
   items: {
@@ -513,6 +564,15 @@ const COMPARATORS: Record<ViewKey, Record<string, (a: any, b: any) => number>> =
     category: (a: PrimeItem, b: PrimeItem) => cmpText(a.category, b.category),
     partCount: (a: PrimeItem, b: PrimeItem) => cmpNum(a.partCount, b.partCount),
     status: (a: PrimeItem, b: PrimeItem) => cmpText(a.status, b.status),
+    own: (a: PrimeItem, b: PrimeItem) => {
+      const pa = itemOwned(a);
+      const pb = itemOwned(b);
+      return (
+        cmpNum(pa.done, pb.done) ||
+        cmpNum(pa.total, pb.total) ||
+        cmpText(dItem(a.item, a.itemCN), dItem(b.item, b.itemCN))
+      );
+    },
     availableCount: (a: PrimeItem, b: PrimeItem) =>
       cmpNum(
         a.parts.filter((p) => p.availableFrom.length > 0).length,
@@ -597,6 +657,13 @@ const OBTAINABLE_OPTIONS: Array<{ value: ObtainableFilter; label: string }> = [
   { value: 'yes', label: '仅在库可全套凑齐' },
   { value: 'partial', label: '部分部件可获取' },
   { value: 'no', label: '全部入库' },
+];
+
+/** 拥有情况选项（「已拥有」= 已凑齐） */
+const OWNS_OPTIONS: Array<{ value: OwnsFilter; label: string }> = [
+  { value: 'all', label: '全部' },
+  { value: 'owned', label: '仅已拥有' },
+  { value: 'hide', label: '隐藏已拥有' },
 ];
 
 export const filterRows = computed<FilterRowDef[]>(() => {
@@ -700,6 +767,16 @@ export const filterRows = computed<FilterRowDef[]>(() => {
     });
   }
 
+  // 拥有情况对遗物表也有意义：遗物掉落的物品全都凑齐了，这颗就不用再刷了
+  rows.push({
+    label: '拥有情况',
+    mode: 'single',
+    selected: new Set(),
+    single: filters.owns,
+    options: OWNS_OPTIONS.map((o) => ({ value: o.value, label: o.label })),
+    hint: ownedEntryCount() ? `${ownedEntryCount()} 个部件 · ${ownedItemCount()} 件物品` : undefined,
+  });
+
   return rows;
 });
 
@@ -711,6 +788,10 @@ export const isExpandable = (row: FilterRowDef): boolean =>
 
 export function toggleFilter(row: FilterRowDef, value: string): void {
   if (row.mode === 'single') {
+    if (row.label === '拥有情况') {
+      filters.owns = value as OwnsFilter;
+      return;
+    }
     filters.obtainable = value as ObtainableFilter;
     return;
   }
@@ -749,6 +830,7 @@ export function clearRow(label: string): void {
   const set = multiSetOf(label);
   if (set) set.clear();
   else if (label === '可获取性') filters.obtainable = 'all';
+  else if (label === '拥有情况') filters.owns = 'all';
 }
 
 export function resetFilters(): void {
@@ -783,8 +865,38 @@ export function setView(next: ViewKey): void {
   if (next === 'versions') void loadVersions();
 }
 
-/* ---------------- 当前筛选的状态面板 ---------------- */
+/* ---------------- 已拥有（部件级数量记录） ---------------- */
 
+/** 当前存储引擎（indexedDB / localStorage / memory） */
+export { ownEngine };
+
+/** 已记录的部件条目数 */
+export { ownedEntryCount, ownedItemCount };
+
+/** 读一个部件的拥有数量 */export function getOwn(item: string, part: string): number {
+  return ownCount(item, part);
+}
+
+/** 设一个部件的拥有数量（<=0 即删除记录） */
+export function setOwnCount(item: string, part: string, count: number): void {
+  setOwn(item, part, count);
+}
+
+/** 加一 / 减一 */
+export function bumpOwnCount(item: string, part: string, delta: number): void {
+  setOwn(item, part, ownCount(item, part) + delta);
+}
+
+/**
+ * 启动时读一次拥有记录，并把「隐藏已拥有」这类筛选行的状态准备好。
+ * 数据加载与 owns 初始化互不依赖，可以并行。
+ */
+export async function initOwnsStore(): Promise<void> {
+  await initOwns();
+  await flushOwns();
+}
+
+/* ---------------- 当前筛选的状态面板 ---------------- */
 export interface ActivePill {
   id: string;
   label: string;
@@ -851,6 +963,10 @@ export const activePills = computed<ActivePill[]>(() => {
   if (filters.obtainable !== 'all') {
     const label = OBTAINABLE_OPTIONS.find((o) => o.value === filters.obtainable)?.label ?? '';
     pills.push({ id: 'obtainable', label: `可获取性：${label}`, clear: () => (filters.obtainable = 'all') });
+  }
+  if (filters.owns !== 'all') {
+    const label = OWNS_OPTIONS.find((o) => o.value === filters.owns)?.label ?? '';
+    pills.push({ id: 'owns', label: `拥有情况：${label}`, clear: () => (filters.owns = 'all') });
   }
   if (filters.status !== 'available') {
     pills.push({

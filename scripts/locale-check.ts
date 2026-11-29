@@ -232,6 +232,32 @@ async function main(): Promise<void> {
     check('不再出现「少见」', !rarities.has('少见') && !bodies.get(path.join(ROOT, 'shared', 'constants.ts'))?.includes('少见'));
   }
 
+  console.log('\n[6] 已拥有：只记数量、沿用中文、不抢复制');
+  {
+    const ownsSrc = bodies.get(path.join(ROOT, 'src', 'core', 'owns.ts')) ?? '';
+    check('存在 owns 模块', ownsSrc.length > 0, 'src/core/owns.ts');
+    check('部件键为「物品|部件」', /return\s+`\$\{item\}\|\$\{part\}`/.test(ownsSrc));
+    check('已拥有 = 数量 ≥ 需求', /PART_NEED/.test(ownsSrc) && /partFilled/.test(ownsSrc));
+    check('IndexedDB 优先、可降级', /indexedDB/.test(ownsSrc) && /localStorage/.test(ownsSrc) && /memory/.test(ownsSrc));
+
+    const constPath = path.join(ROOT, 'shared', 'constants.ts');
+    if (!bodies.has(constPath)) bodies.set(constPath, await readFile(constPath, 'utf8'));
+    const constSrc = bodies.get(constPath) ?? '';
+    check('拥有筛选有三个选项', /export type OwnsFilter = 'all' \| 'owned' \| 'hide';/.test(constSrc));
+
+    // 数量控件不能带 data-copy，否则会被全局复制监听抢走点击
+    const stepper = cellsSrc.slice(cellsSrc.indexOf('export function ownStepper'), cellsSrc.indexOf('export function ownProgress'));
+    check('数量控件不带 data-copy（避免被复制监听抢走）', stepper.length > 0 && !/data-copy/.test(stepper));
+    check('数量控件阻止行点击（noRowClick）', /noRowClick/.test(stepper));
+    check('凑齐徽标用中文', /✓ 已凑齐/.test(cellsSrc));
+
+    const versionsSrc = bodies.get(path.join(ROOT, 'src', 'features', 'relics', 'views', 'VersionsView.vue')) ?? '';
+    check('按版本视图标记已拥有', /✓ 已拥有/.test(versionsSrc) && /isOwned/.test(versionsSrc));
+
+    const drawerSrc = bodies.get(path.join(ROOT, 'src', 'features', 'relics', 'components', 'DetailDrawer.vue')) ?? '';
+    check('物品抽屉可改数量', /OwnStep/.test(drawerSrc) && /bumpOwnCount/.test(drawerSrc));
+  }
+
   console.log(`\n结果：${pass} 通过 / ${fail} 失败`);
   if (fail > 0) process.exitCode = 1;
 }

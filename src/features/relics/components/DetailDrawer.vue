@@ -2,12 +2,15 @@
 /** 详情抽屉：遗物 ↔ 物品可以互相跳转，带返回栈 */
 import { computed } from 'vue';
 import { dItem, dRelic } from '@/core/format.ts';
+import { itemOwned, ownCount, partFilled } from '@/core/owns.ts';
 import { TIER_CN } from '@shared/constants.ts';
 import type { RelicLocation } from '@shared/types.ts';
 import LocList from '@/components/LocList.ts';
 import DropChips from '@/components/DropChips.ts';
 import RelicChipList from '@/components/RelicChipList.ts';
+import OwnStep from '@/components/OwnStep.ts';
 import {
+  bumpOwnCount,
   closeDrawer,
   drawerBack,
   drawerStack,
@@ -81,6 +84,15 @@ const itemStatusText = computed(() => {
 });
 
 const needed = computed(() => (item.value ? neededRelicsOf(item.value) : []));
+
+/** 物品的凑齐进度（从部件数量现算） */
+const ownedProgress = computed(() => (item.value ? itemOwned(item.value) : null));
+
+const ownedText = computed(() => {
+  const p = ownedProgress.value;
+  if (!p) return '';
+  return p.complete ? `✓ 已凑齐（${p.total}/${p.total}）` : `已凑齐 ${p.done}/${p.total} 个部件`;
+});
 
 /** 英文遗物名 → 中文显示名（优先用数据里的 nameCN） */
 function relicLabel(name: string): string {
@@ -237,10 +249,22 @@ const transStats = computed(() => {
         </div>
 
         <div class="dsec">
-          <h3>部件出处（{{ item.parts.length }} 件）</h3>
+          <h3>
+            部件出处（{{ item.parts.length }} 件）
+            <span class="muted transtat">{{ ownedText }}</span>
+          </h3>
           <div v-for="(p, idx) in item.parts" :key="`${p.part}-${idx}`" class="drow">
             <span class="k" :data-copy="p.partCN" :data-copy-en="p.part" title="单击复制中文 · Ctrl+单击复制英文">{{ p.partCN }}</span>
             <span class="v">
+              <span class="owncell">
+                <OwnStep
+                  :count="ownCount(item.item, p.part)"
+                  :filled="partFilled(item.item, p.part)"
+                  :label="`${dItem(item.item, item.itemCN)} ${p.partCN}`"
+                  @minus="bumpOwnCount(item.item, p.part, -1)"
+                  @plus="bumpOwnCount(item.item, p.part, 1)"
+                />
+              </span>
               <RelicChipList
                 :names="p.sources"
                 :is-vaulted="(s) => !p.availableFrom.includes(s)"
