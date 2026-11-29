@@ -6,6 +6,7 @@
 import { computed, onMounted, ref, watch } from 'vue';
 import { RARITY_CN, TIER_CN } from '@shared/constants.ts';
 import { dItem, dRelic } from '@/core/format.ts';
+import { rarityClass } from '@/components/cells.ts';
 import { categoryLabel } from '../versions.ts';
 import {
   loadVersions,
@@ -33,10 +34,6 @@ watch(
   },
   { immediate: true },
 );
-
-function rarityCls(rarity: string): string {
-  return rarity === 'Rare' ? 'r' : rarity === 'Uncommon' ? 'u' : 'c';
-}
 
 function statusText(status: 'available' | 'partial' | 'vaulted'): string {
   return status === 'available' ? '在库可凑齐' : status === 'partial' ? '部分部件在库' : '全部入库';
@@ -128,7 +125,7 @@ onMounted(() => {
                     {{ p.partCN }}
                   </td>
                   <td class="vp-rar">
-                    <span class="drop" :class="rarityCls(p.rarity)">
+                    <span class="drop" :class="rarityClass(p.rarity)">
                       {{ RARITY_CN[p.rarity] ?? p.rarity }}
                     </span>
                   </td>

@@ -18,10 +18,17 @@ function withAlt(e: MouseEvent): boolean {
   return e.altKey;
 }
 
+/**
+ * 稀有度 → 游戏内配色类名。
+ * Common 铜 / Uncommon 银 / Rare 金，颜色由 style.css 的 --common/--uncommon/--rare 给出。
+ */
+export function rarityClass(rarity: string): 'c' | 'u' | 'r' {
+  return rarity === 'Rare' ? 'r' : rarity === 'Uncommon' ? 'u' : 'c';
+}
+
 /** 稀有度 */
 export function rarityBadge(rarity: string): VNode {
-  const cls = rarity === 'Rare' ? 'r' : rarity === 'Uncommon' ? 'u' : 'c';
-  return h('span', { class: `drop ${cls}` }, RARITY_CN[rarity] ?? rarity);
+  return h('span', { class: `drop ${rarityClass(rarity)}` }, RARITY_CN[rarity] ?? rarity);
 }
 
 /** 通用 badge（ok / no / partial / cn / warn） */
@@ -110,12 +117,11 @@ export function dropChip(
   rarity: 'Common' | 'Uncommon' | 'Rare',
   onItem: (item: string) => void,
 ): VNode {
-  const cls = rarity === 'Rare' ? 'r' : rarity === 'Uncommon' ? 'u' : 'c';
   const text = dFull(d);
   return h(
     'span',
     {
-      class: `drop ${cls} clickable noRowClick`,
+      class: `drop ${rarityClass(rarity)} clickable noRowClick`,
       title: `${d.full}\n\n单击复制 · Alt+单击查看物品详情`,
       'data-copy': text,
       'data-copy-en': d.full,

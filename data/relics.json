@@ -40,7 +40,7 @@
    "Uncommon": "罕见",
    "Rare": "稀有"
   },
-  "generatedAt": "2026-11-29T03:54:25.927Z",
+  "generatedAt": "2026-11-29T05:07:57.286Z",
   "cnCoverage": {
    "total": 176,
    "translated": 116,
@@ -109,7 +109,7 @@
   }
  },
  "stats": {
-  "generatedAt": "2026-11-29T03:54:25.927Z",
+  "generatedAt": "2026-11-29T05:07:57.286Z",
   "totalRelics": 800,
   "availableRelics": 41,
   "vaultedRelics": 759,

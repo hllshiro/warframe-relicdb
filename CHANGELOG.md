@@ -33,6 +33,9 @@
 
 ### 变更
 
+- **稀有度配色对齐游戏内**：常见＝铜、罕见＝银、稀有＝金（此前是灰 / 青 / 黄）。
+  `--common/--uncommon/--rare` 三个变量改值，掉落 chip 与部件表徽标同步；
+  散落在 `cells.ts` 与 `VersionsView.vue` 里重复的 `Rare?'r':'Uncommon'?'u':'c'` 判断收敛为 `cells.ts` 的 `rarityClass()`。
 - **档位定名纠正**：`Lith 古纪 / Meso 前纪 / Neo 中纪 / Axi 后纪 / Requiem 安魂`。此前 `Meso` 与 `Neo` 的中文名被对调，导致按版本视图里 Citrine Prime 四部位的遗物档位整体错位。
 - **稀有度改词**：`Uncommon` 由「少见」改为「罕见」，与「常见」「稀有」构成从低到高的一组；数据里 1598 处写死的 `rarityCN` 同步修正。
 - **遗物名全面中文化**：界面、筛选、chip、抽屉、CSV 一律显示 `古纪 A1` 形式，`Lith / Meso / Neo / Axi` 不再出现在任何位置（`Vanguard` 4 个无中文档位的遗物保持原名）。
