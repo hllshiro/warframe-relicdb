@@ -558,6 +558,18 @@ export function buildLocationIndex(dropsText: string, missionsText: string): Loc
 
 /* ---------------- 组装输出 ---------------- */
 
+/**
+ * 遗物中文名：把英文档位前缀换成中文（`Axi A21` → `后纪 A21`）。
+ * 四个档位单词（Lith/Meso/Neo/Axi/Requiem）一律不出现在界面与可复制文本里；
+ * 编号（A21）保留，它是社区通用代号。`Vanguard C1` 这类没有中文档位的原样返回。
+ */
+export function cnRelicName(name: string, tier: string): string {
+  const cn = TIER_CN[tier];
+  if (!cn) return name;
+  const head = name.split(' ')[0];
+  return head === tier ? name.replace(head, cn) : name;
+}
+
 /** 遗物名拆成 [字母, 数字]，用于自然排序（V1/V2/V10 不能按字符串排） */
 export function splitName(name: string): [string, number] {
   const parts = name.split(' ');
@@ -635,6 +647,7 @@ export function buildPayload(
     }
     return {
       name: r.name,
+      nameCN: cnRelicName(r.name, r.tier),
       tier: r.tier,
       tierCN: TIER_CN[r.tier] ?? r.tier,
       code: r.name.split(' ').slice(1).join(' '),

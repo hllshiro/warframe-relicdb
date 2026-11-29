@@ -93,7 +93,7 @@ desktop\dist\WarframeRelicDesktop-v1.0.0.exe --webview-selftest       # 真起�
 产物是**单个约 1.4 MB 的 exe**：站点、数据、WebView2 两个托管 dll、原生 loader、图标全部内嵌，**拷走这一个文件就能用**；
 目标机器只需装有 WebView2 Runtime。首次运行会把站点解到 `%LOCALAPPDATA%\WarframeRelicDesktop\bundle-<指纹>\`（不可写时退到 `%TEMP%`）。
 壳内自带 `127.0.0.1` 随机端口的只读服务（静态资源 + `index.html` 回退 + `/api/health|status|relics|versions`），
-`/api/sync` 固定返回 501 —— 数据更新要在有 Node.js 的机器上同步后重新构建。详见 `docs/交接文档.md` §14。
+`/api/sync` 固定返回 501 —— 数据更新要在有 Node.js 的机器上同步后重新构建。详见 [桌面版文档](references/05-桌面版.md)。
 
 > 桌面版是**唯一的分发形态**：网页版服务（`node server/index.ts`，4173 端口）已停用，不再对外起服务。
 > 本地开发仍可用 `pnpm dev` 临时拉起 Vite + API 调试。
@@ -274,31 +274,22 @@ warframe-wiki/
 ## 与旧版（v1）的关系
 
 改造前的单文件版本（`index.html` 一个文件里塞下全部 HTML/CSS/JS + `sync.mjs` + `serve.mjs`）
-已整体归档到 **`legacy-v1/`**，保留备用、不再维护：
-
-```
-legacy-v1/index.html      旧单文件前端（62344B）
-legacy-v1/sync.mjs        旧同步脚本
-legacy-v1/serve.mjs       旧零依赖静态服务器
-legacy-v1/nginx.conf      nginx 静态托管用（无 /api）
-legacy-v1/docker-compose.yml
-```
+已整体删除，不再维护（v1 的历史见 [版本历史](references/06-验证与发版.md#4-版本历史)）。
 
 新版的筛选逻辑（行首类别名与 `+N 个` 同一套展开逻辑、COLLAPSED_LIMIT=18、
 localStorage 键 `relicdb.expand` / `relicdb.sort`）与旧版完全一致，视觉样式也沿用，
 所以迁移后操作手感不变（旧版的 `relicdb.lang` 语言开关已随中文-only 改造移除，残留值会被忽略）。
-
-界面截图见 `docs/screenshots/`。
 
 ## 已知限制
 
 - `vite build` 需要 esbuild 子进程；在受限沙箱（禁止 spawn）里会报 `Error: spawn EPERM`，
   需要普通终端权限运行。
 - 中文名只能靠灰机 wiki 的快照：`data/fixtures/userdict.json`（社区词库，优先）与
-  `data/fixtures/dictcy.json`（对照表，兜底）。
+  `archive/dictcy.json`（官方对照表，兜底，**归档不进产物**）。
   该站对 node/python 直连返回 Cloudflare 403，刷新快照需人工用浏览器抓取。
   `userdict.json` 的抓取方式：`api.php?action=parse&contentmodel=wikitext&prop=text`
-  + `{{Ch|英文名}}` 逐名求值（见 `docs/`，避开 350KB 原文抓不全的问题）。
+  + `{{Ch|英文名}}` 逐名求值（见 [灰机 wiki 抓取方法](references/03-灰机wiki抓取方法.md)，
+  避开 350KB 原文抓不全的问题）。
 
 
 ---
@@ -323,3 +314,18 @@ localStorage 键 `relicdb.expand` / `relicdb.sort`）与旧版完全一致，视
 - 版本号归一化：去掉末尾 `.0` 段（`44.0` 与 `44` 合并），比较时按数字逐段倒序；非数字版本（如 `The Silver Grove 3`）排在最后。
 - 当前覆盖率 **162/176**：14 个没有版本的是 12 个非发行物（`Forma`、`Kuva`、`Riven Sliver`、`Ayatan Amber Star`、`Exilus Weapon Adapter`、8 个安魂符号）与 `Kavasa Prime`。
 - 遗物的 `introduced` 是**遗物**的引进版本，不是物品发布版本，所以不能拿它给物品分组。
+
+---
+
+## 文档
+
+正式文档都在 [`references/`](references/00-索引.md)，按主题组织：
+
+| 文档 | 讲什么 |
+| --- | --- |
+| [数据来源与管线](references/01-数据来源与管线.md) | 三条数据线、取源顺序、中文名铁律、fixtures 快照 |
+| [数据结构](references/02-数据结构.md) | `relics.json` / `names.json` / `versions.json` 的完整字段契约与词表 |
+| [灰机 wiki 抓取方法](references/03-灰机wiki抓取方法.md) | 中文名怎么抓、两个 URL 编码坑 |
+| [架构与交互契约](references/04-架构与交互契约.md) | 功能注册、状态管理、必须保留的交互、服务端、踩坑记录 |
+| [桌面版](references/05-桌面版.md) | 单文件 exe 构建、发版号、内嵌原理、壳内服务、快捷键 |
+| [验证与发版](references/06-验证与发版.md) | 校验脚本覆盖范围、发版流程、git 约定、待办、版本历史 |

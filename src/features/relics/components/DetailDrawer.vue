@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /** 详情抽屉：遗物 ↔ 物品可以互相跳转，带返回栈 */
 import { computed } from 'vue';
-import { dItem } from '@/core/format.ts';
+import { dItem, dRelic } from '@/core/format.ts';
 import { TIER_CN } from '@shared/constants.ts';
 import type { RelicLocation } from '@shared/types.ts';
 import LocList from '@/components/LocList.ts';
@@ -30,7 +30,7 @@ const item = computed(() =>
 );
 
 const title = computed(() => {
-  if (relic.value) return relic.value.name;
+  if (relic.value) return relic.value.nameCN || dRelic(relic.value.name);
   if (item.value) return dItem(item.value.item, item.value.itemCN);
   return '';
 });
@@ -41,7 +41,7 @@ const prevEntry = computed(() =>
 const prevTitle = computed(() => {
   const p = prevEntry.value;
   if (!p) return '';
-  if (p.kind === 'relic') return p.key;
+  if (p.kind === 'relic') return relicIndex.value.get(p.key)?.nameCN ?? dRelic(p.key);
   return dItem(p.key, itemIndex.value.get(p.key)?.itemCN ?? null);
 });
 
@@ -63,7 +63,7 @@ const dropGroups = computed(() => {
   if (!r) return [];
   return [
     { rarity: 'Rare' as const, label: '稀有', drops: r.rare },
-    { rarity: 'Uncommon' as const, label: '少见', drops: r.uncommon },
+    { rarity: 'Uncommon' as const, label: '罕见', drops: r.uncommon },
     { rarity: 'Common' as const, label: '常见', drops: r.common },
   ].filter((g) => g.drops.length > 0);
 });
@@ -81,6 +81,11 @@ const itemStatusText = computed(() => {
 });
 
 const needed = computed(() => (item.value ? neededRelicsOf(item.value) : []));
+
+/** 英文遗物名 → 中文显示名（优先用数据里的 nameCN） */
+function relicLabel(name: string): string {
+  return relicIndex.value.get(name)?.nameCN ?? dRelic(name);
+}
 
 /**
  * 中英对照表：全站界面只显示中文，想核对英文原名时看这里。
@@ -154,9 +159,9 @@ const transStats = computed(() => {
     <div class="drawer-head">
       <button v-if="prevEntry" @click="drawerBack">‹ 返回 {{ prevTitle }}</button>
       <span
-        :data-copy="dItem(title, item?.itemCN ?? null)"
-        :data-copy-en="item?.item ?? ''"
-        :title="item ? '单击复制 · Ctrl+单击复制英文原名' : '单击复制'"
+        :data-copy="title"
+        :data-copy-en="item?.item ?? relic?.name ?? ''"
+        :title="item || relic ? '单击复制 · Ctrl+单击复制英文原名' : '单击复制'"
       >
         {{ title }}
       </span>
@@ -221,7 +226,12 @@ const transStats = computed(() => {
           <div class="drow">
             <span class="k">需要的在库遗物</span>
             <span class="v">
-              <RelicChipList :names="needed" :on-open="openRelic" empty-text="暂无可获取部件" />
+              <RelicChipList
+                :names="needed"
+                :label="relicLabel"
+                :on-open="openRelic"
+                empty-text="暂无可获取部件"
+              />
             </span>
           </div>
         </div>
@@ -234,6 +244,7 @@ const transStats = computed(() => {
               <RelicChipList
                 :names="p.sources"
                 :is-vaulted="(s) => !p.availableFrom.includes(s)"
+                :label="relicLabel"
                 :on-open="openRelic"
               />
             </span>

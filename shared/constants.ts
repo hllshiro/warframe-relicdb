@@ -5,19 +5,19 @@ import type { Rarity, Tier } from './types.ts';
 /** 档位排序（同时用于遗物编号排序） */
 export const TIER_ORDER: Tier[] = ['Lith', 'Meso', 'Neo', 'Axi', 'Requiem'];
 
-/** 档位中文名 */
+/** 档位中文名（顺序：古纪 → 前纪 → 中纪 → 后纪，与 TIER_ORDER 一致） */
 export const TIER_CN: Record<string, string> = {
   Lith: '古纪',
-  Meso: '中纪',
-  Neo: '前纪',
+  Meso: '前纪',
+  Neo: '中纪',
   Axi: '后纪',
   Requiem: '安魂',
 };
 
-/** 稀有度中文名 */
+/** 稀有度中文名（从低到高：常见 → 罕见 → 稀有） */
 export const RARITY_CN: Record<string, string> = {
   Common: '常见',
-  Uncommon: '少见',
+  Uncommon: '罕见',
   Rare: '稀有',
 };
 

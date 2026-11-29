@@ -31,7 +31,14 @@ export const PATHS = {
 
   /** 灰机 wiki 抓取的原始 fixture（重新抓取后覆盖） */
   fixtures: path.join(ROOT, 'data', 'fixtures'),
-  fixtureDictCY: path.join(ROOT, 'data', 'fixtures', 'dictcy.json'),
+  /**
+   * 灰机 `Data:DictCY.tabx` 的解析快照（官方对照表，次选来源）。
+   *
+   * 放在 `archive/` 下是刻意的：它是**归档资料**，只在构建期被 `build-names.ts` 读取，
+   * 构建产物（dist/ 与 exe 里的 bundle）都不含它。保留它是为了将来补中文名缺口时
+   * 有一个权威入口，详见 references/01-数据来源与管线.md。
+   */
+  fixtureDictCY: path.join(ROOT, 'archive', 'dictcy.json'),
   /** 灰机 wiki 社区词库（模块:Translate → Data:UserDict.json）的查询结果 */
   fixtureUserDict: path.join(ROOT, 'data', 'fixtures', 'userdict.json'),
   fixtureRedirects: path.join(ROOT, 'data', 'fixtures', 'redirects.json'),

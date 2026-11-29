@@ -44,6 +44,8 @@ interface DropBrief {
   itemCN: string | null;
   full: string;
   fullCN: string | null;
+  rarity: string;
+  rarityCN: string;
 }
 
 interface Loc {
@@ -56,6 +58,8 @@ interface Loc {
 
 interface RelicShape {
   name: string;
+  /** 中文遗物名，如 "后纪 A21" */
+  nameCN: string;
   tier: string;
   tierCN: string;
   locations: Loc[];
@@ -65,6 +69,7 @@ interface RelicShape {
 interface PartShape {
   part: string;
   partCN: string;
+  rarity: string;
   itemCN: string | null;
 }
 
@@ -146,7 +151,7 @@ async function main(): Promise<void> {
   const cellsSrc = bodies.get(path.join(ROOT, 'src', 'components', 'cells.ts')) ?? '';
   check('出处 chip 可复制', /'data-copy':\s*copyText/.test(cellsSrc));
   check('掉落 chip 可复制', /'data-copy':\s*text/.test(cellsSrc) && /'data-copy-en':\s*d\.full/.test(cellsSrc));
-  check('遗物 chip 可复制', /'data-copy':\s*name/.test(cellsSrc));
+  check('遗物 chip 可复制（复制出去的是中文名 display）', /'data-copy':\s*text/.test(cellsSrc) && /const text = display \?\? name/.test(cellsSrc));
   check('按键交互：单击复制 / Alt+单击原动作', /withAlt\(e\)/.test(cellsSrc) && /e\.altKey/.test(cellsSrc));
   check('物品列可复制（含英文原名）', /'data-copy-en':\s*p\.item/.test(columnsSrc));
   check('部件列可复制（含英文原名）', /'data-copy-en':\s*p\.part/.test(columnsSrc));
@@ -192,6 +197,40 @@ async function main(): Promise<void> {
     missingRows <= totalRows,
     `${totalRows - missingRows}/${totalRows} 行有中文`,
   );
+
+  console.log('\n[4] 档位单词不许出现在界面上（Lith / Meso / Neo / Axi）');
+  {
+    const TIER_WORDS = /\b(Lith|Meso|Neo|Axi)\b/;
+    const noCN = data.relics.filter((r) => !r.nameCN);
+    check('每个遗物都有中文名 nameCN', noCN.length === 0, `${data.relics.length - noCN.length}/${data.relics.length}`);
+
+    const bad = data.relics.filter((r) => r.nameCN && TIER_WORDS.test(r.nameCN));
+    check('遗物中文名里没有档位英文单词', bad.length === 0, bad.slice(0, 3).map((r) => r.nameCN).join(', '));
+
+    const want: Record<string, string> = { Lith: '古纪', Meso: '前纪', Neo: '中纪', Axi: '后纪', Requiem: '安魂' };
+    const wrong = data.relics.filter((r) => want[r.tier] && r.tierCN !== want[r.tier]);
+    check(
+      '档位中文名对应正确（古纪/前纪/中纪/后纪/安魂）',
+      wrong.length === 0,
+      wrong.length ? wrong.slice(0, 3).map((r) => `${r.name}:${r.tierCN}`).join(', ') : '',
+    );
+
+    const sample = data.relics.find((r) => r.tier === 'Axi');
+    check(
+      '中文遗物名形如「后纪 A21」',
+      Boolean(sample) && /^(古纪|前纪|中纪|后纪|安魂) \S+$/.test(sample!.nameCN),
+      sample?.nameCN ?? '',
+    );
+  }
+
+  console.log('\n[5] 稀有度用词：常见 / 罕见 / 稀有');
+  {
+    const rarities = new Set<string>();
+    for (const r of data.relics) for (const d of r.drops) rarities.add(d.rarityCN);
+    for (const it of data.items) for (const p of it.parts) rarities.add(p.rarity);
+    check('稀有度中文为 常见/罕见/稀有', [...rarities].every((x) => ['常见', '罕见', '稀有', 'Common', 'Uncommon', 'Rare'].includes(x)), [...rarities].join(', '));
+    check('不再出现「少见」', !rarities.has('少见') && !bodies.get(path.join(ROOT, 'shared', 'constants.ts'))?.includes('少见'));
+  }
 
   console.log(`\n结果：${pass} 通过 / ${fail} 失败`);
   if (fail > 0) process.exitCode = 1;

@@ -1,6 +1,7 @@
 /**
  * 文本格式化：中英文名字、概率、日期。
  */
+import { TIER_CN } from '@shared/constants.ts';
 
 /** 中文名里是否还混着拉丁字母（例如没翻译的 Prime 词缀） */
 export function cnHasLatin(cn: string | null | undefined): boolean {
@@ -32,6 +33,20 @@ export const dPlanet = (planet: string, planetCN: string | null): string =>
 
 /** 任务类型 */
 export const dType = (type: string, typeCN: string | null): string => dName(type, typeCN);
+
+/**
+ * 遗物名显示：把英文档位前缀换成中文（`Axi A21` → `后纪 A21`）。
+ *
+ * 四个档位单词（Lith / Meso / Neo / Axi / Requiem）不许出现在界面上，
+ * 一律走这里转成中文。编号 `A21` 保留，它是社区通用代号。
+ * 没有中文档位的（`Vanguard C1`）原样返回。
+ * 输入可以是英文原始名，也可以已经是中文名（幂等）。
+ */
+export function dRelic(name: string): string {
+  const head = name.split(' ')[0] ?? '';
+  const cn = TIER_CN[head];
+  return cn ? name.replace(head, cn) : name;
+}
 
 /** 概率显示：`7.69%`、`0.67%`，没有概率时返回空串 */
 export function fmtChance(chance: number | null): string {

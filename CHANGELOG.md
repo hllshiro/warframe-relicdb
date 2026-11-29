@@ -20,6 +20,34 @@
 
 ---
 
+## [1.1.0] - 2026-11-29
+
+档位定名纠正、遗物名中文化、文档重做与旧资源清理。
+
+### 新增
+
+- `references/` 六篇正式文档：数据来源与管线、数据结构、灰机 wiki 抓取方法、架构与交互契约、桌面版、验证与发版。按主题组织，取代原先按时间堆叠的临时文档。
+- `archive/` 目录：归档资料，**提交进 git 但不进入任何产物**。首个成员是 `archive/dictcy.json`（灰机 `Data:DictCY.tabx` 快照），保留原因见 `archive/README.md`。
+- `Relic.nameCN` 字段：中文遗物名（如 `后纪 A21`），由 `sync-relics.ts` 的 `cnRelicName()` 写入；前端用 `dRelic()` 兜底，CSV 新增「中文遗物」列。
+- 校验加码：`locale-check.ts` 从 25 项扩到 **31 项**，新增「档位单词不得出现在界面」「稀有度用词」两组断言。
+
+### 变更
+
+- **档位定名纠正**：`Lith 古纪 / Meso 前纪 / Neo 中纪 / Axi 后纪 / Requiem 安魂`。此前 `Meso` 与 `Neo` 的中文名被对调，导致按版本视图里 Citrine Prime 四部位的遗物档位整体错位。
+- **稀有度改词**：`Uncommon` 由「少见」改为「罕见」，与「常见」「稀有」构成从低到高的一组；数据里 1598 处写死的 `rarityCN` 同步修正。
+- **遗物名全面中文化**：界面、筛选、chip、抽屉、CSV 一律显示 `古纪 A1` 形式，`Lith / Meso / Neo / Axi` 不再出现在任何位置（`Vanguard` 4 个无中文档位的遗物保持原名）。
+
+### 修复
+
+- 部件表「出处遗物」、筛选项「出处遗物」、抽屉标题与相邻导航、`RelicChipList` 里的遗物名都只读英文 `name`，现已统一走中文名。
+
+### 移除
+
+- `legacy-v1/`（v1 旧版实现 23 个文件）、`docs/历史数据/`、`docs/调研脚本/`、`docs/即时通赠礼/`、`docs/screenshots/`、`docs/` 下全部文档（含 `交接文档.md`）。
+- `data/fixtures/dictcy.json` 迁至 `archive/dictcy.json`（`PATHS.fixtureDictCY` 同步）。
+
+---
+
 ## [Unreleased]
 
 ### 待办

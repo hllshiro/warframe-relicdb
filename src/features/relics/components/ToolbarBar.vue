@@ -7,11 +7,11 @@ import { currentRows, filters, filteredItems, filteredParts, filteredRelics, res
 import { itemCSVRow, partCSVRow, relicCSVRow } from '../columns.ts';
 
 const RELIC_HEADER = [
-  '遗物', '档位', '中文档位', '状态', '入库版本', '引入版本', 'Baro限定', '出处数量', '出处',
-  '稀有(R)', '少见(U)', '常见(C)', '掉落总数',
+  '遗物', '中文遗物', '档位', '中文档位', '状态', '入库版本', '引入版本', 'Baro限定', '出处数量', '出处',
+  '稀有(R)', '罕见(U)', '常见(C)', '掉落总数',
 ];
 const PART_HEADER = [
-  '物品', '物品英文', '分类', '部件', '部件英文', '稀有度', '在库出处', '全部出处',
+  '物品', '物品英文', '分类', '部件', '部件英文', '稀有度', '稀有度中文', '在库出处', '全部出处',
   '在库出处的地图 / 任务', '可获取',
 ];
 const ITEM_HEADER = ['物品', '物品英文', '分类', '部件数', '凑齐状态', '可获取件数', '需要在库遗物'];

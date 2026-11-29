@@ -5,7 +5,7 @@
  */
 import { computed, onMounted, ref, watch } from 'vue';
 import { RARITY_CN, TIER_CN } from '@shared/constants.ts';
-import { dItem } from '@/core/format.ts';
+import { dItem, dRelic } from '@/core/format.ts';
 import { categoryLabel } from '../versions.ts';
 import {
   loadVersions,
@@ -139,10 +139,10 @@ onMounted(() => {
                       class="chip relicchip"
                       :class="{ vault: r.vaulted }"
                       :title="relicTitle(r.vaulted, r.tier)"
-                      :data-copy="r.name"
+                      :data-copy="r.nameCN || dRelic(r.name)"
                       @click="onRelicChipClick($event, r.name)"
                     >
-                      {{ r.name }}
+                      {{ r.nameCN || dRelic(r.name) }}
                     </button>
                     <span v-if="!p.relics.length" class="muted">无出处数据</span>
                   </td>

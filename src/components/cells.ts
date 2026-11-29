@@ -10,18 +10,12 @@
  */
 import { h, type VNode } from 'vue';
 import type { RelicDropBrief, RelicLocation } from '@shared/types.ts';
-import { RARITY_CN, TIER_CN } from '@shared/constants.ts';
+import { RARITY_CN } from '@shared/constants.ts';
 import { chanceClass, dFull, dPlanet, dType, fmtChance, fmtLevel } from '@/core/format.ts';
 
 /** 是否按住了 Alt（Alt + 单击 = 走 chip 原本的动作） */
 function withAlt(e: MouseEvent): boolean {
   return e.altKey;
-}
-
-/** 档位 chip（只显示中文：古纪 / 前纪 / 中纪 / 后纪 / 安魂） */
-export function tierChip(tier: string): VNode {
-  const cn = TIER_CN[tier] ?? tier;
-  return h('span', { class: `tier tier-${tier}`, 'data-copy': cn, 'data-copy-en': tier }, cn);
 }
 
 /** 稀有度 */
@@ -144,20 +138,31 @@ export function dropChips(
   return list.map((d) => dropChip(d, rarity, onItem));
 }
 
-/** 可点击遗物 chip（部件表 / 物品总览用），入库的加删除线。单击复制，Alt + 单击打开 */
-export function relicChip(name: string, vaulted: boolean, onOpen: (name: string) => void): VNode {
+/**
+ * 可点击遗物 chip（部件表 / 物品总览用），入库的加删除线。单击复制，Alt + 单击打开。
+ *
+ * `display` 是要显示的文本（通常是中文遗物名）；不传则显示 `name` 本身。
+ * 复制出去的一定是 `display`，`name` 只用来回调打开详情。
+ */
+export function relicChip(
+  name: string,
+  vaulted: boolean,
+  onOpen: (name: string) => void,
+  display?: string,
+): VNode {
+  const text = display ?? name;
   const state = vaulted ? '已入库' : '当前在库';
   return h(
     'span',
     {
       class: `chip relicchip noRowClick${vaulted ? ' vault' : ''}`,
-      title: `${name}（${state}）\n\n单击复制 · Alt+单击查看详情`,
-      'data-copy': name,
+      title: `${text}（${state}）\n\n单击复制 · Alt+单击查看详情`,
+      'data-copy': text,
       onClick: (e: MouseEvent) => {
         e.stopPropagation();
         if (withAlt(e)) onOpen(name);
       },
     },
-    name,
+    text,
   );
 }

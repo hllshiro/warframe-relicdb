@@ -12,7 +12,7 @@ import {
   muted,
   relicChip,
 } from '@/components/cells.ts';
-import { dItem } from '@/core/format.ts';
+import { dItem, dRelic } from '@/core/format.ts';
 import { RARITY_CN } from '@shared/constants.ts';
 import {
   focusLocation,
@@ -33,7 +33,7 @@ export const relicColumns: Array<Column<Relic>> = [
     sortable: true,
     cell: (r) =>
       h('span', {}, [
-        h('span', { class: 'relic', 'data-copy': r.name }, r.name),
+        h('span', { class: 'relic', 'data-copy': r.nameCN || dRelic(r.name) }, r.nameCN || dRelic(r.name)),
         r.isBaro ? h('span', { class: 'ml4' }, badge("Baro", 'cn')) : null,
         detailHint(),
       ]),
@@ -72,7 +72,7 @@ export const relicColumns: Array<Column<Relic>> = [
   },
   {
     key: 'uncommon',
-    label: '少见 (U)',
+    label: '罕见 (U)',
     sortable: true,
     cell: (r) => dropChips(r.uncommon, 'Uncommon', openItem),
   },
@@ -95,7 +95,7 @@ export const partColumns: Array<Column<PartRow>> = [
       if (!first) return muted();
       const rest = (p.availableFrom.length || p.sources.length) - 1;
       return h('span', {}, [
-        h('span', { class: 'relic', 'data-copy': first }, first),
+        h('span', { class: 'relic', 'data-copy': dRelic(first) }, dRelic(first)),
         rest > 0 ? h('span', { class: 'locmore' }, `${rest} 个其他遗物`) : null,
       ]);
     },
@@ -138,7 +138,7 @@ export const partColumns: Array<Column<PartRow>> = [
       return h(
         'span',
         { class: 'srcs' },
-        p.availableFrom.map((s) => relicChip(s, false, openRelic)),
+        p.availableFrom.map((s) => relicChip(s, false, openRelic, dRelic(s))),
       );
     },
   },
@@ -150,7 +150,7 @@ export const partColumns: Array<Column<PartRow>> = [
       h(
         'span',
         { class: 'srcs' },
-        p.sources.map((s) => relicChip(s, p.availableFrom.includes(s) === false, openRelic)),
+        p.sources.map((s) => relicChip(s, p.availableFrom.includes(s) === false, openRelic, dRelic(s))),
       ),
   },
 ];
@@ -213,7 +213,7 @@ export const itemColumns: Array<Column<PrimeItem>> = [
       return h(
         'span',
         { class: 'srcs' },
-        needed.map((s) => relicChip(s, false, openRelic)),
+        needed.map((s) => relicChip(s, false, openRelic, dRelic(s))),
       );
     },
   },
@@ -222,6 +222,7 @@ export const itemColumns: Array<Column<PrimeItem>> = [
 /** 导出 CSV 时用：把遗物的一行压平成字符串数组 */
 export function relicCSVRow(r: Relic): unknown[] {
   return [
+    r.nameCN || dRelic(r.name),
     r.name,
     r.tier,
     r.tierCN,
@@ -250,8 +251,9 @@ export function partCSVRow(p: PartRow): unknown[] {
     p.partCN,
     p.part,
     p.rarity,
-    p.availableFrom.join(' | '),
-    p.sources.join(' | '),
+    RARITY_CN[p.rarity] ?? p.rarity,
+    p.availableFrom.map(dRelic).join(' | '),
+    p.sources.map(dRelic).join(' | '),
     locText,
     p.availableFrom.length > 0 ? '在库可获取' : '已入库',
   ];
@@ -265,7 +267,7 @@ export function itemCSVRow(it: PrimeItem): unknown[] {
     it.partCount,
     it.obtainable ? '可全套凑齐' : it.partially ? '部分部件可获取' : '全部入库',
     it.parts.filter((p) => p.availableFrom.length > 0).length,
-    neededRelicsOf(it).join(' | '),
+    neededRelicsOf(it).map(dRelic).join(' | '),
   ];
 }
 

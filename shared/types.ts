@@ -66,6 +66,8 @@ export interface RelicLocation {
 export interface Relic {
   /** 唯一键，如 "Axi A21" */
   name: string;
+  /** 中文遗物名，如 "后纪 A21" — 界面与复制一律用它 */
+  nameCN: string;
   tier: string;
   tierCN: string;
   /** 去掉档位后的编号，如 "A21" */

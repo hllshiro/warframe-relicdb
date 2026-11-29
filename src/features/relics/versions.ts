@@ -7,6 +7,8 @@ import type { PrimeItem, RelicDataset, VersionsFile } from '@shared/types.ts';
 /** 一条出处遗物（只带展示需要的字段） */
 export interface VersionRelicRef {
   name: string;
+  /** 中文遗物名，如 "后纪 A21" */
+  nameCN: string;
   tier: string;
   vaulted: boolean;
 }
@@ -99,7 +101,7 @@ export function buildVersionGroups(
       for (const name of p.sources) {
         const relic = relicByName.get(name);
         if (!relic) continue;
-        relics.push({ name, tier: relic.tier, vaulted: relic.vaulted });
+        relics.push({ name, nameCN: relic.nameCN || name, tier: relic.tier, vaulted: relic.vaulted });
       }
       return {
         part: p.part,

@@ -1,6 +1,6 @@
 {
  "meta": {
-  "generatedAt": "2026-11-28",
+  "generatedAt": "2026-11-29",
   "policy": [
    "物品中文名优先取灰机社区词库 Data:UserDict.json（经 模块:Translate 逐名求值）",
    "词库没有中文时，次选 Data:DictCY.tabx 的「国际服名称」列；国服名称一律不用",

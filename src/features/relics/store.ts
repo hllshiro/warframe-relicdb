@@ -27,7 +27,7 @@ import {
   type ViewKey,
 } from '@shared/constants.ts';
 import { cmpNum, cmpRelic, cmpText } from '@/core/sort.ts';
-import { dItem, dPlanet, dType } from '@/core/format.ts';
+import { dItem, dPlanet, dRelic, dType } from '@/core/format.ts';
 import { fetchDataset, fetchStatus, triggerSync, fetchVersions } from './api.ts';
 import { buildVersionGroups, type VersionGroup } from './versions.ts';
 
@@ -662,7 +662,7 @@ export const filterRows = computed<FilterRowDef[]>(() => {
       mode: 'multi',
       selected: filters.sources,
       single: '',
-      options: sourceOptions.value.map((s2) => ({ value: s2, label: s2 })),
+      options: sourceOptions.value.map((s2) => ({ value: s2, label: dRelic(s2) })),
     });
   }
 
@@ -812,7 +812,9 @@ export const activePills = computed<ActivePill[]>(() => {
             ? (TIER_CN[v] ?? v)
             : label === '部件'
               ? (partOptions.value.find((p) => p.part === v)?.partCN ?? v)
-              : v;
+              : label === '出处遗物'
+                ? dRelic(v)
+                : v;
       pills.push({ id: `${label}:${v}`, label: `${label}：${text}`, clear: () => set.delete(v) });
     }
   }

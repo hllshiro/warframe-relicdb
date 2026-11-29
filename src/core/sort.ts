@@ -1,10 +1,10 @@
 /**
- * 遗物排序：先档位（Lith→Meso→Neo→Axi→Requiem），再字母，最后按数字。
- * 数字必须按数值比较，否则 Axi V1 / V2 / V10 会排错。
+ * 遗物排序：先档位（古纪→前纪→中纪→后纪→安魂），再字母，最后按数字。
+ * 数字必须按数值比较，否则 后纪 V1 / V2 / V10 会排错。
  */
 import { TIER_ORDER } from '@shared/constants.ts';
 
-/** `Axi V14` → `['V', 14]` */
+/** `后纪 V14` → `['V', 14]`；也认英文名 `Axi V14` */
 export function splitName(name: string): [string, number] {
   const parts = name.split(' ');
   const letter = parts[1] ?? '';
