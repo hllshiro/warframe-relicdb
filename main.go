@@ -10,6 +10,8 @@ import (
 
 	"github.com/egoist/mygo"
 
+	"warframe-relicdb/internal/app"
+	"warframe-relicdb/internal/dataset"
 	"warframe-relicdb/internal/selftest"
 )
 
@@ -23,6 +25,12 @@ var appVersion = "0.0.0-dev"
 //go:embed all:dist
 var distFS embed.FS
 
+// embedDataFS 是编译进程序的数据库（与 data/ 下的文件同一份）。
+// 它是构建产物的一部分，所以运行时不需要 data/ 目录在旁边。
+//
+//go:embed data/relics.json data/versions.json
+var embedDataFS embed.FS
+
 var (
 	showVersion = flag.Bool("version", false, "打印版本号后退出")
 	runSelftest = flag.Bool("selftest", false, "跑自检，不开窗口")
@@ -31,12 +39,20 @@ var (
 
 func main() {
 	flag.Parse()
+
+	// 数据的根是 data/ 目录：dataset.NewStore 在里面找 relics.json / versions.json。
+	dataFS, err := fs.Sub(embedDataFS, "data")
+	if err != nil {
+		log.Fatalf("内嵌数据缺失：%v", err)
+	}
+
 	if *showVersion {
 		fmt.Println(appVersion)
 		return
 	}
 	if *runSelftest {
-		os.Exit(selftest.Run(selftest.Options{TempDir: os.TempDir()}))
+		// 自检不建窗口、不写用户目录，所以数据只从内嵌副本读。
+		os.Exit(selftest.Run(selftest.Options{TempDir: os.TempDir(), Data: dataFS}))
 	}
 
 	// 必须在 WhenReady 之前设置：MyGo 用它决定用户数据目录的名字。
@@ -51,7 +67,20 @@ func main() {
 		}
 		mygo.SetFrontend(sub)
 	}
-	// Task 4 填：mygo.Bind(app.NewAPI(...))
+
+	// 数据层：用户目录里的同名文件比内嵌新时用它，否则用内嵌（详见 internal/dataset）。
+	// 取不到用户目录时传空串，只用内嵌数据；这不该让启动失败。
+	userDataDir, err := mygo.App.Path(mygo.PathUserData)
+	if err != nil {
+		log.Printf("取用户数据目录失败，改用内嵌数据：%v", err)
+		userDataDir = ""
+	}
+	ds, err := dataset.NewStore(dataFS, userDataDir)
+	if err != nil {
+		log.Fatalf("加载数据失败：%v", err)
+	}
+	// 服务名由类型名生成：*app.API → "API"，于是前端调 API.Dataset / API.Status / API.Versions。
+	mygo.Bind(app.NewAPI(ds))
 
 	mygo.App.WhenReady(func() {
 		mygo.App.SetMenu(mygo.NewMenu([]*mygo.MenuItem{

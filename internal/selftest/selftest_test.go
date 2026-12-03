@@ -1,14 +1,64 @@
 package selftest
 
 import (
+	"io"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
 
+// realData 是仓库里真实的 data/ 目录。
+// go test 的工作目录是包目录，所以这是 wiki/data。
+func realData(t *testing.T) string {
+	t.Helper()
+	dir, err := filepath.Abs(filepath.Join("..", "..", "data"))
+	if err != nil {
+		t.Fatalf("解析 data 目录绝对路径失败：%v", err)
+	}
+	return dir
+}
+
+// captureStdout 临时把 os.Stdout 换成管道写端，跑完 fn 后返回捕获到的输出。
+//
+// Check 直接写 os.Stdout（没有注入的 writer 字段），所以测试只能这样抓它；
+// 恢复放在 t.Cleanup 里，fn 里 t.Fatalf 也不会让 stdout 一直挂着。
+func captureStdout(t *testing.T, fn func()) string {
+	t.Helper()
+	r, w, err := os.Pipe()
+	if err != nil {
+		t.Fatalf("创建管道失败：%v", err)
+	}
+	old := os.Stdout
+	os.Stdout = w
+	t.Cleanup(func() { os.Stdout = old })
+
+	read := make(chan string, 1)
+	go func() {
+		var sb strings.Builder
+		_, _ = io.Copy(&sb, r)
+		read <- sb.String()
+	}()
+
+	fn()
+
+	os.Stdout = old
+	if err := w.Close(); err != nil {
+		t.Fatalf("关闭管道写端失败：%v", err)
+	}
+	out := <-read
+	if err := r.Close(); err != nil {
+		t.Fatalf("关闭管道读端失败：%v", err)
+	}
+	return out
+}
+
 func TestCheckerCountsFailures(t *testing.T) {
 	c := &Checker{}
-	c.Check("ok", true, "")
-	c.Check("bad", false, "boom")
+	captureStdout(t, func() {
+		c.Check("ok", true, "")
+		c.Check("bad", false, "boom")
+	})
 	if c.Pass != 1 || c.Fail != 1 {
 		t.Fatalf("pass=%d fail=%d", c.Pass, c.Fail)
 	}
@@ -16,5 +66,90 @@ func TestCheckerCountsFailures(t *testing.T) {
 	c.Report(&sb)
 	if !strings.Contains(sb.String(), "RESULT FAIL pass=1 fail=1") {
 		t.Fatalf("report = %q", sb.String())
+	}
+}
+
+func TestCheckPassWithoutDetail(t *testing.T) {
+	c := &Checker{}
+	out := captureStdout(t, func() { c.Check("加载内嵌数据", true, "") })
+	if want := "PASS  加载内嵌数据\n"; out != want {
+		t.Fatalf("输出 = %q，期望 %q", out, want)
+	}
+	if c.Pass != 1 || c.Fail != 0 {
+		t.Fatalf("pass=%d fail=%d", c.Pass, c.Fail)
+	}
+}
+
+func TestCheckPassWithDetail(t *testing.T) {
+	c := &Checker{}
+	out := captureStdout(t, func() { c.Check("IPC API.Dataset", true, "relics=800 items=176") })
+	if want := "PASS  IPC API.Dataset — relics=800 items=176\n"; out != want {
+		t.Fatalf("输出 = %q，期望 %q", out, want)
+	}
+	if c.Pass != 1 || c.Fail != 0 {
+		t.Fatalf("pass=%d fail=%d", c.Pass, c.Fail)
+	}
+}
+
+func TestCheckFailWithDetail(t *testing.T) {
+	c := &Checker{}
+	out := captureStdout(t, func() { c.Check("解析", false, "缺少 relics") })
+	if want := "FAIL  解析 — 缺少 relics\n"; out != want {
+		t.Fatalf("输出 = %q，期望 %q", out, want)
+	}
+	if c.Pass != 0 || c.Fail != 1 {
+		t.Fatalf("pass=%d fail=%d", c.Pass, c.Fail)
+	}
+}
+
+func TestCheckFailWithoutDetail(t *testing.T) {
+	c := &Checker{}
+	out := captureStdout(t, func() { c.Check("解析", false, "") })
+	if want := "FAIL  解析 — 未提供原因\n"; out != want {
+		t.Fatalf("输出 = %q，期望 %q", out, want)
+	}
+	if c.Pass != 0 || c.Fail != 1 {
+		t.Fatalf("pass=%d fail=%d", c.Pass, c.Fail)
+	}
+}
+
+// TestRunWithRealData 断言用真实内嵌数据跑时三条 IPC 检查全过、末行是 pass=3。
+func TestRunWithRealData(t *testing.T) {
+	var code int
+	out := captureStdout(t, func() {
+		code = Run(Options{TempDir: t.TempDir(), Data: os.DirFS(realData(t))})
+	})
+	if code != 0 {
+		t.Fatalf("Run 返回 %d，期望 0；输出：\n%s", code, out)
+	}
+	for _, name := range []string{checkDataset, checkStatus, checkVersions} {
+		if !strings.Contains(out, "PASS  "+name) {
+			t.Fatalf("输出里没有 %s 的 PASS 行；输出：\n%s", name, out)
+		}
+	}
+	if !strings.Contains(out, "RESULT OK pass=3 fail=0") {
+		t.Fatalf("末行不是 RESULT OK pass=3 fail=0；输出：\n%s", out)
+	}
+}
+
+// TestRunWithoutDataFailsAll 断言没有内嵌数据源时三条检查都判失败，而不是悄悄跳过。
+func TestRunWithoutDataFailsAll(t *testing.T) {
+	var code int
+	out := captureStdout(t, func() { code = Run(Options{TempDir: t.TempDir()}) })
+	if code != 3 {
+		t.Fatalf("Run 返回 %d，期望 3；输出：\n%s", code, out)
+	}
+	if !strings.Contains(out, "RESULT FAIL pass=0 fail=3") {
+		t.Fatalf("末行不是 RESULT FAIL pass=0 fail=3；输出：\n%s", out)
+	}
+}
+
+func TestReportOK(t *testing.T) {
+	c := &Checker{}
+	captureStdout(t, func() { c.Check("ok", true, "") })
+	var sb strings.Builder
+	c.Report(&sb)
+	if want := "RESULT OK pass=1 fail=0\n"; sb.String() != want {
+		t.Fatalf("report = %q，期望 %q", sb.String(), want)
 	}
 }
