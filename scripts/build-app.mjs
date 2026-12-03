@@ -1,0 +1,131 @@
+/**
+ * 构建单个 MyGo 桌面应用：release/WarframeRelicDB-v<版本>.exe。
+ *
+ * 用法：
+ *   node scripts/build-app.mjs                 # 先构建前端，再编译 exe
+ *   node scripts/build-app.mjs --skip-web      # 跳过前端（dist/ 已是最新时）
+ *   node scripts/build-app.mjs --out release   # 换输出目录（默认 release）
+ *
+ * 为什么自己设环境：Go 工具链装在仓库内的 .tools/go（不在 PATH 里），缓存也一律放进
+ * .tools/，避免写到 %USERPROFILE% 被沙箱拒绝。所以本脚本不假设调用者先
+ * `. scripts/go-env.ps1`，环境变量全部自己设（与 scripts/go-env.ps1 保持一致）。
+ *
+ * 版本号唯一来源：仓库根 version.json 的 version 字段，
+ * 用 -ldflags "-X main.appVersion=..." 注入 main.appVersion。
+ *
+ * 子进程一律 stdio: 'inherit'：沙箱里带管道 stdio 会 EPERM。
+ */
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
+import { delimiter, dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const VERSION_FILE = join(ROOT, 'version.json');
+const TOOLS = join(ROOT, '.tools');
+const GOROOT = join(TOOLS, 'go');
+const GOPATH = join(TOOLS, 'gopath');
+const GO_EXE = join(GOROOT, 'bin', process.platform === 'win32' ? 'go.exe' : 'go');
+
+/** Go 工具链环境：不依赖调用者的 shell 配置，也不会写到用户目录 */
+const ENV = {
+  ...process.env,
+  GOROOT,
+  GOPATH,
+  GOMODCACHE: join(GOPATH, 'pkg', 'mod'),
+  GOCACHE: join(TOOLS, 'gocache'),
+  CGO_ENABLED: '0',
+  GOFLAGS: '-modcacherw',
+  // 把工具链的 bin 前置，`go` 与它拉起的工具都能找到
+  PATH: [join(GOROOT, 'bin'), process.env.PATH ?? ''].filter(Boolean).join(delimiter),
+};
+
+/** 读仓库根 version.json 的 version 字段 */
+function readVersion() {
+  if (!existsSync(VERSION_FILE)) {
+    throw new Error(`缺少 ${VERSION_FILE}。发版号唯一来源就是这个文件，请先创建。`);
+  }
+  let raw;
+  try {
+    raw = JSON.parse(readFileSync(VERSION_FILE, 'utf8'));
+  } catch (error) {
+    throw new Error(`version.json 解析失败：${error.message}`);
+  }
+  const version = String(raw?.version ?? '').trim().replace(/^[vV]/, '');
+  if (!/^\d+(\.\d+){1,3}$/.test(version)) {
+    throw new Error(`version.json 的 version 不合法：${JSON.stringify(raw?.version)}（应形如 1.0.0）`);
+  }
+  return version;
+}
+
+/** 跑一个子进程；stdio 一律 inherit，失败直接抛错 */
+function run(command, args) {
+  const result = spawnSync(command, args, { cwd: ROOT, env: ENV, stdio: 'inherit' });
+  if (result.error) {
+    throw new Error(`无法启动 ${command}：${result.error.message}`);
+  }
+  if (result.status !== 0) {
+    throw new Error(`${command} ${args.join(' ')} 失败（退出码 ${result.status}）`);
+  }
+}
+
+function main() {
+  // ── 1. 解析参数 ───────────────────────────────────────────────────────────
+  let skipWeb = false;
+  let outDir = 'release';
+  const argv = process.argv.slice(2);
+  for (let i = 0; i < argv.length; i += 1) {
+    const arg = argv[i];
+    if (arg === '--skip-web') skipWeb = true;
+    else if (arg === '--out') {
+      outDir = String(argv[i + 1] ?? '').trim();
+      i += 1;
+    } else throw new Error(`无法识别的参数：${arg}`);
+  }
+  if (!outDir) throw new Error('--out 需要一个目录名');
+
+  // ── 2. 读版本号 + 检查工具链 ──────────────────────────────────────────────
+  const version = readVersion();
+  if (!existsSync(GO_EXE)) {
+    throw new Error(`找不到 Go 工具链：${GO_EXE}。先运行：node scripts/setup-go.mjs`);
+  }
+  const outDirAbs = resolve(ROOT, outDir);
+  const outFile = join(outDirAbs, `WarframeRelicDB-v${version}.exe`);
+
+  console.log(`▸ 构建 WarframeRelicDB v${version}`);
+
+  // ── 3. 前端（先构建前端，再有 go 命令：Go 侧可能 //go:embed all:dist） ────
+  if (skipWeb) {
+    console.log('  · 跳过前端构建（--skip-web）');
+  } else {
+    console.log('  · 构建前端：node scripts/build-local.ts');
+    run(process.execPath, [join(ROOT, 'scripts', 'build-local.ts')]);
+  }
+
+  // ── 4. 编译 exe ───────────────────────────────────────────────────────────
+  mkdirSync(outDirAbs, { recursive: true });
+  console.log(`  · go build → ${outFile}`);
+  run(GO_EXE, [
+    'build',
+    '-trimpath',
+    '-tags',
+    'mygo_noinspector',
+    '-ldflags',
+    `-s -w -X main.appVersion=${version}`,
+    '-o',
+    outFile,
+    '.',
+  ]);
+
+  // ── 5. 报告产物 ───────────────────────────────────────────────────────────
+  const bytes = statSync(outFile).size;
+  console.log(`✓ 产物：${outFile}`);
+  console.log(`  ${bytes} 字节（${(bytes / 1024 / 1024).toFixed(2)} MB）`);
+}
+
+try {
+  main();
+} catch (error) {
+  console.error(`✗ ${error.message}`);
+  process.exit(1);
+}

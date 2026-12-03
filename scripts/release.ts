@@ -2,7 +2,7 @@
  * 发版助手：校验 → 提交 → 打 tag。
  *
  * 发版规则（也写在 CHANGELOG.md 顶部）：
- *   1) 改 desktop/version.json 的 version
+ *   1) 改 version.json 的 version
  *   2) 在 CHANGELOG.md 顶部写一节 ## [x.y.z] - YYYY-MM-DD
  *   3) 重新构建 exe
  *   4) node scripts/release.ts -m "一句话说明"
@@ -18,7 +18,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const VERSION_FILE = join(ROOT, 'desktop', 'version.json');
+const VERSION_FILE = join(ROOT, 'version.json');
 const CHANGELOG_FILE = join(ROOT, 'CHANGELOG.md');
 
 const problems: string[] = [];
@@ -74,12 +74,12 @@ function readVersion(): string {
     const raw = JSON.parse(readFileSync(VERSION_FILE, 'utf8')) as { version?: string };
     const version = String(raw.version ?? '').trim().replace(/^[vV]/, '');
     if (!/^\d+(\.\d+){1,3}$/.test(version)) {
-      fail(`desktop/version.json 的 version 不合法：${JSON.stringify(raw.version)}（应形如 1.0.0 或 1.0.0.0）`);
+      fail(`version.json 的 version 不合法：${JSON.stringify(raw.version)}（应形如 1.0.0 或 1.0.0.0）`);
       return '';
     }
     return version;
   } catch (error) {
-    fail(`desktop/version.json 解析失败：${(error as Error).message}`);
+    fail(`version.json 解析失败：${(error as Error).message}`);
     return '';
   }
 }
@@ -140,7 +140,7 @@ function main(): void {
     } catch {
       existing = '';
     }
-    if (existing) fail(`tag ${tag} 已存在，拒绝覆盖（先在 desktop/version.json 里升版本号）。`);
+    if (existing) fail(`tag ${tag} 已存在，拒绝覆盖（先在 version.json 里升版本号）。`);
   }
 
   if (status) {
@@ -182,9 +182,9 @@ function main(): void {
   }
 
   // 提交 CHANGELOG（版本号变更若已在之前提交里就跳过）
-  const changelogDirty = git(['status', '--porcelain', '--', 'CHANGELOG.md', 'desktop/version.json']);
+  const changelogDirty = git(['status', '--porcelain', '--', 'CHANGELOG.md', 'version.json']);
   if (changelogDirty) {
-    git(['add', 'CHANGELOG.md', 'desktop/version.json']);
+    git(['add', 'CHANGELOG.md', 'version.json']);
     git(['commit', '-m', `chore(release): ${tag}`, '-m', message]);
     console.log(`  ✓ 已提交 CHANGELOG 与版本号（chore(release): ${tag}）`);
   } else {

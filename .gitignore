@@ -27,3 +27,9 @@ desktop/assets/
 
 # Go 构建产物（mygo build 的默认输出目录）
 build/
+
+# ---- SDD 执行工作区（ledger / brief / review 包）----
+.superpowers/
+
+# ---- Go 应用构建产物（scripts/build-app.mjs 的输出目录）----
+release/
