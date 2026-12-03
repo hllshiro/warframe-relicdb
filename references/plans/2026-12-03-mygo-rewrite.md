@@ -787,6 +787,13 @@ git commit -m "feat: 设置页，数据同步与已拥有管理搬进应用内"
 
 ---
 
+**控制方派发时补充的裁定（R21–R24，与上文冲突时以本节为准）：**
+
+- **R21 中文名基线必须内嵌**：`BuildRelics` 的中文名全来自第 4 参，用户目录没有 `names.json` 时同步一次遗物就会把带中文的 `data/relics.json` 重建成全英文，并因「用户目录较新优先」立刻覆盖内嵌的好数据。因此 `main.go` 的 `//go:embed` 增加 `data/names.json`（43KB），并建立来源优先级 `<userData>/data/names.json` > 内嵌基线 > 无；都取不到时 `Sync("relics")` **报错拒绝写盘**。`AppInfo` 增加 `NamesSource string`（`"user"` / `"embedded"` / `"none"`）。
+- **R22 Sync 骨架按现有 API**：直接用 `pipeline.LoadRaw` / `LoadVersionModules` / `BuildLocationIndex` / `BuildRelics` / `BuildVersions` / `LoadNames`、`dataset.Store.Reload()`（**无参数**）/ `Status()` / `Dataset()` / `Versions()`；`pipeline.Result`（`modules.go:150`）已存在，直接复用。R15 落地：把 `modules.go:171` 的 `writeJSON` 导出为 `WriteJSON` 供落盘用，`internal/app` 的 `writeFileAtomic` 留给用户导出的任意字节。写盘前守卫：遗物 ≥500 条、版本 ≥150 条，不达标报错且**不写盘**。`versions` 的 `itemNames` 必须按 `store.Dataset().Items` 的原始顺序取。
+- **R23 `AppInfo` 字段**：`Version` / `GoVersion` / `DataPath` / `OwnsPath` / `RelicCount` / `ItemCount` / `GeneratedAt` / `NamesSource`；**删掉 `WebViewVersion`**（MyGo v0.11.1 没有查询 WebView2 版本的 API，已在模块根目录 grep 确认；不自己 P/Invoke）。
+- **R24 进度事件**：`type Progress struct { Target, Stage string; Done, Total int }`（带 json tag），`var SyncProgress = mygo.NewEvent[Progress]("sync:progress")`。前端订阅名以实测为准，若与 `events.syncProgress` 不符，按实际写并记录。
+
 ### Task 12: 清理旧壳与文档
 
 **文件：**
