@@ -102,11 +102,19 @@ func normalizeMap(raw map[string]string) map[string]string {
 }
 
 // itemCN 取物品中文名；没有就返回 nil。
+//
+// 返回值统一补过中英之间的空格（spacedCN），且该函数是幂等的：names.json
+// 里已经是「迅发电浆炮 Prime」时再补一次也不会变成两个空格。
 func (n *NameIndex) itemCN(en string) *string {
 	if n == nil {
 		return nil
 	}
-	return lookupCN(n.Items, en)
+	cn := lookupCN(n.Items, en)
+	if cn == nil {
+		return nil
+	}
+	spaced := spacedCN(*cn)
+	return &spaced
 }
 
 // planetCN 取星球中文名；没有就返回 nil。
@@ -292,6 +300,55 @@ func hasCJKRange(s string) bool {
 	return false
 }
 
+// spacedCN 在汉字与拉丁字母/数字之间补一个空格，已有的空格不重复补。
+//
+// 游戏里物品名是「迅发电浆炮 Prime」这种中英混排，而灰机词库给的是紧贴的
+// 「迅发电浆炮Prime」。界面、复制出来的文本（data-copy）、CSV 导出都要带这个
+// 空格，所以统一在数据生成时补好 —— 前端不必各自再做一遍，也就不会漏。
+//
+// 幂等：对已经是「迅发电浆炮 Prime」的输入再调用一次，结果不变。
+func spacedCN(s string) string {
+	runes := []rune(strings.TrimSpace(s))
+	if len(runes) < 2 {
+		return string(runes)
+	}
+	out := make([]rune, 0, len(runes)+4)
+	for i, r := range runes {
+		if i > 0 {
+			prev := out[len(out)-1]
+			if needsSpaceBetween(prev, r) {
+				out = append(out, ' ')
+			}
+		}
+		out = append(out, r)
+	}
+	return string(out)
+}
+
+// needsSpaceBetween 判断相邻两字符之间要不要补空格。
+//
+// 只在「汉字 ↔ 拉丁字母/数字」的边界补；已有空格（或标点、符号）不补，
+// 所以「MK1-斯特朗」「眼镜蛇&鹤 Prime」这类不会被改动。
+func needsSpaceBetween(prev, cur rune) bool {
+	if prev == ' ' || cur == ' ' {
+		return false
+	}
+	prevHan, curHan := unicode.Is(unicode.Han, prev), unicode.Is(unicode.Han, cur)
+	if prevHan == curHan {
+		return false
+	}
+	other := prev
+	if prevHan {
+		other = cur
+	}
+	return isLatinOrDigit(other)
+}
+
+// isLatinOrDigit 判断是不是 ASCII 拉丁字母或数字。
+func isLatinOrDigit(r rune) bool {
+	return (r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z') || (r >= '0' && r <= '9')
+}
+
 // usableCN 判断一个中文名是否可用：清洗 &amp; 后非空、不等于英文名、含汉字。
 //
 // 与 TS 的 usableCN 逐句对应，是「没有中文就留空」铁律的第一道闸。
@@ -416,7 +473,7 @@ func buildNamesPayload(dict *namesDictFixture, redirects *namesRedirectsFixture,
 			if _, ok := items[en]; ok {
 				continue
 			}
-			items[en] = strings.TrimSpace(strings.ReplaceAll(pair.cn, "&amp;", "&"))
+			items[en] = spacedCN(strings.ReplaceAll(pair.cn, "&amp;", "&"))
 			fromUserDict = append(fromUserDict, en)
 			cnCount++
 		}
@@ -440,7 +497,7 @@ func buildNamesPayload(dict *namesDictFixture, redirects *namesRedirectsFixture,
 			sameAsEnglish++
 			continue
 		}
-		items[en] = intl
+		items[en] = spacedCN(intl)
 		cnCount++
 		fromDictCY++
 	}

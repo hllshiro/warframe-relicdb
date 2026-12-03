@@ -358,7 +358,9 @@ func TestBuildNamesWithoutUserDict(t *testing.T) {
 	if err != nil {
 		t.Fatalf("没有 userdict 时 BuildNames 仍应成功：%v", err)
 	}
-	if got := built.Items["Ash Prime"]; got != "灰烬之灵Prime" {
+	// 灰机词库给的是紧贴的「灰烬之灵Prime」，生成时必须补成「灰烬之灵 Prime」；
+	// 界面文案、data-copy 复制出来的文本、CSV 都直接用它。
+	if got := built.Items["Ash Prime"]; got != "灰烬之灵 Prime" {
 		t.Errorf("items[Ash Prime] = %q", got)
 	}
 	if len(built.FromUserDict) != 0 {
@@ -459,6 +461,37 @@ func TestBuildNamesPreservesUserDictOrder(t *testing.T) {
 	}
 	if _, ok := built.Items["Ash Prime"]; ok {
 		t.Error("中文名等于英文名的条目不应收录")
+	}
+}
+
+// TestSpacedCN 钉住「中英之间必须有且只有一个空格」的口径。
+//
+// 背景：游戏里物品名是「迅发电浆炮 Prime」，灰机词库给的是紧贴的
+// 「迅发电浆炮Prime」。界面、复制文本、CSV 一旦各写各的处理就会不一致，
+// 所以统一在数据生成时补好，这里把这个函数的行为钉死。
+func TestSpacedCN(t *testing.T) {
+	cases := []struct {
+		in   string
+		want string
+	}{
+		{"迅发电浆炮Prime", "迅发电浆炮 Prime"},
+		{"迅发电浆炮 Prime", "迅发电浆炮 Prime"},   // 幂等
+		{"迅发电浆炮  Prime", "迅发电浆炮  Prime"}, // 已有的空格不重复补、也不合并
+		{"眼镜蛇&鹤Prime", "眼镜蛇&鹤 Prime"},    // 符号不是拉丁字母，符号两侧不动
+		{"MK1-斯特朗", "MK1-斯特朗"},           // 拉丁→连字符→汉字，不补
+		{"MK1 斯特朗", "MK1 斯特朗"},           // 已经用空格隔开
+		{"赤毒", "赤毒"},                     // 纯中文不动
+		{"Forma", "Forma"},               // 纯英文不动
+		{"Prime 蓝图", "Prime 蓝图"},
+		{"123号", "123 号"},            // 数字与汉字之间也补
+		{"  烈火 Prime  ", "烈火 Prime"}, // 首尾空白先裁掉
+		{"", ""},
+		{"单", "单"},
+	}
+	for _, c := range cases {
+		if got := spacedCN(c.in); got != c.want {
+			t.Errorf("spacedCN(%q) = %q，期望 %q", c.in, got, c.want)
+		}
 	}
 }
 
