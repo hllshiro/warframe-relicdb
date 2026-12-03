@@ -4,7 +4,14 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"reflect"
+	"strings"
+	"sync"
 	"testing"
+	"testing/fstest"
+	"time"
+
+	"warframe-relicdb/internal/dataset"
 )
 
 func TestNormKey(t *testing.T) {
@@ -64,6 +71,11 @@ func TestParseNamesToleratesMissingSections(t *testing.T) {
 	if got := idx.planetCN("Earth"); got != nil {
 		t.Errorf("planets 缺段时 planetCN 应返回 nil，实际 %q", *got)
 	}
+	// 没有 meta 时必须保持 nil：relics.json 的 meta.nameSource.dictStats 靠它
+	// 区分「没有词库」与「词库为空」。
+	if idx.Meta != nil {
+		t.Errorf("没有 meta 时 NameIndex.Meta = %+v，期望 nil", idx.Meta)
+	}
 }
 
 func TestParseNamesRejectsBadJSON(t *testing.T) {
@@ -81,7 +93,7 @@ func TestLoadRealNames(t *testing.T) {
 	}
 	// 原始条目 1092 条；归一化后是 1091 个键 —— "Silva& Aegis Prime" 与
 	// "Silva & Aegis Prime" 会被 normKey 合成同一个键，这正是归一化的目的。
-	var file namesFile
+	var file dataset.Names
 	if err := json.Unmarshal(data, &file); err != nil {
 		t.Fatalf("解析 names.json 原始形状失败：%v", err)
 	}
@@ -108,11 +120,11 @@ func TestLoadRealNames(t *testing.T) {
 	if got, want := len(idx.Types), 42; got != want {
 		t.Errorf("missionTypes = %d，期望 %d", got, want)
 	}
-	if idx.Meta == nil || idx.Meta.GeneratedAt == nil || *idx.Meta.GeneratedAt == "" {
+	if idx.Meta == nil || idx.Meta.GeneratedAt == "" {
 		t.Errorf("names.json 的 meta.generatedAt 未读出：%+v", idx.Meta)
 	}
-	if idx.Meta != nil && idx.Meta.Counts["userDictEntries"] != 116 {
-		t.Errorf("meta.counts.userDictEntries = %d，期望 116", idx.Meta.Counts["userDictEntries"])
+	if idx.Meta != nil && idx.Meta.Counts.UserDictEntries != 116 {
+		t.Errorf("meta.counts.userDictEntries = %d，期望 116", idx.Meta.Counts.UserDictEntries)
 	}
 
 	// 两种写法归一化后必须都能查到同一个中文名。
@@ -132,7 +144,344 @@ func TestLoadNamesMissingFile(t *testing.T) {
 	if err == nil {
 		t.Fatal("缺文件应当报错，实际成功")
 	}
-	if _, statErr := os.Stat(filepath.Join(t.TempDir(), "names.json")); !os.IsNotExist(statErr) {
-		t.Fatalf("临时目录状态异常：%v", statErr)
+}
+
+// namesRepoRoot 是仓库根。测试进程的工作目录是 internal/pipeline，fsys 的根
+// 按 R18 是仓库根，所以这里回退两级。
+func namesRepoRoot() string {
+	return filepath.Join("..", "..")
+}
+
+var (
+	namesOnce     sync.Once
+	namesBuilt    *dataset.Names
+	namesBuildErr error
+)
+
+// fixtureNames 用真实 fixture 跑一次 BuildNames，多个测试共享结果。
+func fixtureNames(t *testing.T) *dataset.Names {
+	t.Helper()
+	namesOnce.Do(func() {
+		namesBuilt, namesBuildErr = BuildNames(os.DirFS(namesRepoRoot()))
+	})
+	if namesBuildErr != nil {
+		t.Fatalf("BuildNames 失败：%v", namesBuildErr)
+	}
+	return namesBuilt
+}
+
+// loadGoldenNames 读仓库里已有的 data/names.json（TS 的产出）。
+func loadGoldenNames(t *testing.T) *dataset.Names {
+	t.Helper()
+	raw, err := os.ReadFile(filepath.Join(dataDir(), "names.json"))
+	if err != nil {
+		t.Fatalf("读取基准中文名词库失败：%v", err)
+	}
+	var golden dataset.Names
+	if err := json.Unmarshal(raw, &golden); err != nil {
+		t.Fatalf("解析基准中文名词库失败：%v", err)
+	}
+	return &golden
+}
+
+// TestGoldenNames 是任务 10 的核心验收：Go 产物除 meta.generatedAt 外必须与
+// data/names.json 深度相等。
+func TestGoldenNames(t *testing.T) {
+	built := fixtureNames(t)
+	golden := loadGoldenNames(t)
+
+	if built.Meta.GeneratedAt == "" {
+		t.Fatal("BuildNames 的 meta.generatedAt 为空")
+	}
+	if golden.Meta.GeneratedAt == "" {
+		t.Fatal("基准 meta.generatedAt 为空")
+	}
+	// R19：Go 侧保持 TS 的形状（toISOString().slice(0,10)），只比形状不比时间。
+	if _, err := time.Parse("2006-01-02", built.Meta.GeneratedAt); err != nil {
+		t.Fatalf("meta.generatedAt = %q 不是 TS 的 YYYY-MM-DD 形状：%v", built.Meta.GeneratedAt, err)
+	}
+
+	got := normalizeJSON(t, built)
+	want := normalizeJSON(t, golden)
+	// 只豁免 generatedAt；sources.*.fetchedAt 来自 fixture，必须一致。
+	stripGeneratedAt(got)
+	stripGeneratedAt(want)
+
+	if diff := firstDiff(got, want, ""); diff != "" {
+		t.Fatalf("Go 产物与 data/names.json 不一致（已忽略 generatedAt）：%s", diff)
+	}
+}
+
+// TestBuildNamesParityNumbers 逐项钉住报告里的 Go ↔ TS parity 表。
+func TestBuildNamesParityNumbers(t *testing.T) {
+	built := fixtureNames(t)
+	golden := loadGoldenNames(t)
+
+	counts := []struct {
+		name         string
+		got, want, n int
+	}{
+		{"counts.userDictEntries", built.Meta.Counts.UserDictEntries, golden.Meta.Counts.UserDictEntries, 116},
+		{"counts.dictRows", built.Meta.Counts.DictRows, golden.Meta.Counts.DictRows, 1186},
+		{"counts.itemsWithCN", built.Meta.Counts.ItemsWithCN, golden.Meta.Counts.ItemsWithCN, 1092},
+		{"counts.itemsFromUserDict", built.Meta.Counts.ItemsFromUserDict, golden.Meta.Counts.ItemsFromUserDict, 116},
+		{"counts.itemsFromDictCY", built.Meta.Counts.ItemsFromDictCY, golden.Meta.Counts.ItemsFromDictCY, 976},
+		{"counts.itemsSameAsEnglish", built.Meta.Counts.ItemsSameAsEnglish, golden.Meta.Counts.ItemsSameAsEnglish, 117},
+		{"counts.itemsSkipped", built.Meta.Counts.ItemsSkipped, golden.Meta.Counts.ItemsSkipped, 2},
+		{"counts.planets", built.Meta.Counts.Planets, golden.Meta.Counts.Planets, 31},
+		{"counts.missionTypes", built.Meta.Counts.MissionTypes, golden.Meta.Counts.MissionTypes, 42},
+		{"counts.nodes", built.Meta.Counts.Nodes, golden.Meta.Counts.Nodes, 0},
+	}
+	for _, c := range counts {
+		if c.got != c.want || c.got != c.n {
+			t.Errorf("%s = %d，基准 %d，简报 %d", c.name, c.got, c.want, c.n)
+		}
+	}
+
+	sizes := []struct {
+		name         string
+		got, want, n int
+	}{
+		{"len(items)", len(built.Items), len(golden.Items), 1092},
+		{"len(fromUserDict)", len(built.FromUserDict), len(golden.FromUserDict), 116},
+		{"len(planets)", len(built.Planets), len(golden.Planets), 31},
+		{"len(missionTypes)", len(built.MissionTypes), len(golden.MissionTypes), 42},
+		{"len(nodes)", len(built.Nodes), len(golden.Nodes), 0},
+		{"len(meta.policy)", len(built.Meta.Policy), len(golden.Meta.Policy), 5},
+	}
+	for _, s := range sizes {
+		if s.got != s.want || s.got != s.n {
+			t.Errorf("%s = %d，基准 %d，简报 %d", s.name, s.got, s.want, s.n)
+		}
+	}
+
+	texts := []struct {
+		name      string
+		got, want string
+	}{
+		{"sources.items.page", built.Meta.Sources.Items.Page, golden.Meta.Sources.Items.Page},
+		{"sources.items.url", built.Meta.Sources.Items.URL, golden.Meta.Sources.Items.URL},
+		{"sources.items.fetchedAt", built.Meta.Sources.Items.FetchedAt, "2026-11-28"},
+		{"sources.dictcy.page", built.Meta.Sources.DictCY.Page, golden.Meta.Sources.DictCY.Page},
+		{"sources.dictcy.url", built.Meta.Sources.DictCY.URL, golden.Meta.Sources.DictCY.URL},
+		{"sources.dictcy.fetchedAt", built.Meta.Sources.DictCY.FetchedAt, "2026-11-22"},
+		{"sources.planetsAndMissionTypes.api", built.Meta.Sources.PlanetsAndMissionTypes.API, golden.Meta.Sources.PlanetsAndMissionTypes.API},
+		{"sources.planetsAndMissionTypes.fetchedAt", built.Meta.Sources.PlanetsAndMissionTypes.FetchedAt, "2026-11-22"},
+	}
+	for _, s := range texts {
+		if s.got != s.want {
+			t.Errorf("%s = %q，基准 %q", s.name, s.got, s.want)
+		}
+	}
+	if built.Meta.Sources.Items.Entries != golden.Meta.Sources.Items.Entries || built.Meta.Sources.Items.Entries != 116 {
+		t.Errorf("sources.items.entries = %d，基准 %d，简报 116", built.Meta.Sources.Items.Entries, golden.Meta.Sources.Items.Entries)
+	}
+	if built.Meta.Sources.DictCY.Rows != golden.Meta.Sources.DictCY.Rows || built.Meta.Sources.DictCY.Rows != 1186 {
+		t.Errorf("sources.dictcy.rows = %d，基准 %d，简报 1186", built.Meta.Sources.DictCY.Rows, golden.Meta.Sources.DictCY.Rows)
+	}
+
+	// 存储键必须用原始英文名（未被 normKey 折叠）：两个 Silva 写法都在。
+	for _, key := range []string{"Silva& Aegis Prime", "Silva & Aegis Prime"} {
+		if _, ok := built.Items[key]; !ok {
+			t.Errorf("items 缺少原始英文键 %q（被 normKey 折叠了？）", key)
+		}
+	}
+	if a, b := built.Items["Silva& Aegis Prime"], built.Items["Silva & Aegis Prime"]; a != b {
+		t.Errorf("两个 Silva 键的中文名不同：%q vs %q", a, b)
+	}
+
+	// usableCN 的铁律：任何收录项的中文名都不能只是英文名的变体。
+	for en, cn := range built.Items {
+		if normKey(cn) == normKey(en) {
+			t.Errorf("items[%q] = %q：中文名归一化后等于英文名，不该收录", en, cn)
+		}
+	}
+
+	// fromUserDict 必须逐项来自 items。
+	for _, en := range built.FromUserDict {
+		if _, ok := built.Items[en]; !ok {
+			t.Errorf("fromUserDict 里的 %q 不在 items 里", en)
+		}
+	}
+}
+
+// TestBuildNamesSkippedEntries 钉住 itemsSkipped=2 到底是哪两条、为什么。
+func TestBuildNamesSkippedEntries(t *testing.T) {
+	dict, redirects, userDict, err := loadNamesFixtures(os.DirFS(namesRepoRoot()))
+	if err != nil {
+		t.Fatalf("加载 fixture 失败：%v", err)
+	}
+	built, skipped := buildNamesPayload(dict, redirects, userDict)
+
+	want := []string{"Primed Charged Chamber", "Dark Excalibur Prime"}
+	if !reflect.DeepEqual(skipped, want) {
+		t.Fatalf("被跳过的条目 = %v，期望 %v", skipped, want)
+	}
+	for _, en := range skipped {
+		if _, ok := built.Items[en]; ok {
+			t.Errorf("被跳过的 %q 不应出现在 items 里", en)
+		}
+	}
+	for _, row := range dict.Rows {
+		if strings.TrimSpace(row.Intl) == "暂无" && !containsString(skipped, strings.TrimSpace(row.En)) {
+			t.Errorf("DictCY 里 intl=暂无 的 %q 没有计入 itemsSkipped", row.En)
+		}
+	}
+}
+
+func containsString(list []string, s string) bool {
+	for _, v := range list {
+		if v == s {
+			return true
+		}
+	}
+	return false
+}
+
+// TestBuildNamesWithoutUserDict 覆盖「userdict 缺失时只用 DictCY」的回退路径。
+func TestBuildNamesWithoutUserDict(t *testing.T) {
+	fsys := fstest.MapFS{
+		namesDictCYPath: {Data: []byte(`{
+			"source": "https://example.test/dictcy",
+			"fetchedAt": "2026-01-02",
+			"rows": [{"en": "Ash Prime", "intl": "灰烬之灵Prime", "cn": "国服名"}]
+		}`)},
+		namesRedirectsPath: {Data: []byte(`{
+			"source": "https://example.test/api",
+			"fetchedAt": "2026-01-03",
+			"planets": {"Earth": "地球"},
+			"missionTypes": {"Survival": "生存"}
+		}`)},
+	}
+
+	built, err := BuildNames(fsys)
+	if err != nil {
+		t.Fatalf("没有 userdict 时 BuildNames 仍应成功：%v", err)
+	}
+	if got := built.Items["Ash Prime"]; got != "灰烬之灵Prime" {
+		t.Errorf("items[Ash Prime] = %q", got)
+	}
+	if len(built.FromUserDict) != 0 {
+		t.Errorf("fromUserDict = %v，应为空", built.FromUserDict)
+	}
+	c := built.Meta.Counts
+	if c.UserDictEntries != 0 || c.DictRows != 1 || c.ItemsWithCN != 1 || c.ItemsFromUserDict != 0 ||
+		c.ItemsFromDictCY != 1 || c.ItemsSameAsEnglish != 0 || c.ItemsSkipped != 0 ||
+		c.Planets != 1 || c.MissionTypes != 1 || c.Nodes != 0 {
+		t.Errorf("counts = %+v", c)
+	}
+	if built.Meta.Sources.Items.FetchedAt != "" || built.Meta.Sources.Items.Entries != 0 {
+		t.Errorf("没有 userdict 时 sources.items 应为空：%+v", built.Meta.Sources.Items)
+	}
+	if built.Meta.Sources.DictCY.FetchedAt != "2026-01-02" || built.Meta.Sources.DictCY.Rows != 1 {
+		t.Errorf("sources.dictcy = %+v", built.Meta.Sources.DictCY)
+	}
+	if built.Planets["Earth"] != "地球" || built.MissionTypes["Survival"] != "生存" {
+		t.Errorf("planets/missionTypes = %v / %v", built.Planets, built.MissionTypes)
+	}
+}
+
+// TestBuildNamesRejectsMissingSnapshot 确认必需快照缺失或为空时直接报错，
+// 而不是产出一份空词库。
+func TestBuildNamesRejectsMissingSnapshot(t *testing.T) {
+	redirects := `{"source": "https://example.test/api", "fetchedAt": "2026-01-03"}`
+	dictcy := `{"source": "https://example.test/dictcy", "fetchedAt": "2026-01-02",
+		"rows": [{"en": "Ash Prime", "intl": "灰烬之灵Prime"}]}`
+
+	cases := []struct {
+		name  string
+		fsys  fstest.MapFS
+		wants string
+	}{
+		{
+			name:  "缺 DictCY",
+			fsys:  fstest.MapFS{namesRedirectsPath: {Data: []byte(redirects)}},
+			wants: "archive/dictcy.json",
+		},
+		{
+			name:  "缺 redirects",
+			fsys:  fstest.MapFS{namesDictCYPath: {Data: []byte(dictcy)}},
+			wants: "data/fixtures/redirects.json",
+		},
+		{
+			name: "DictCY rows 为空",
+			fsys: fstest.MapFS{
+				namesDictCYPath:    {Data: []byte(`{"source": "x", "fetchedAt": "y", "rows": []}`)},
+				namesRedirectsPath: {Data: []byte(redirects)},
+			},
+			wants: "rows",
+		},
+		{
+			name: "一行中文都没收进来",
+			fsys: fstest.MapFS{
+				namesDictCYPath:    {Data: []byte(`{"source": "x", "fetchedAt": "y", "rows": [{"en": "Ash Prime", "intl": "Ash Prime"}]}`)},
+				namesRedirectsPath: {Data: []byte(redirects)},
+			},
+			wants: "没有收录到任何中文名",
+		},
+	}
+	for _, c := range cases {
+		c := c
+		t.Run(c.name, func(t *testing.T) {
+			_, err := BuildNames(c.fsys)
+			if err == nil {
+				t.Fatalf("期望报错并点名 %q，实际成功", c.wants)
+			}
+			if !strings.Contains(err.Error(), c.wants) {
+				t.Fatalf("错误 = %q，应包含 %q", err.Error(), c.wants)
+			}
+		})
+	}
+}
+
+// TestBuildNamesPreservesUserDictOrder 覆盖 fromUserDict 的插入顺序与 &amp; 清洗。
+func TestBuildNamesPreservesUserDictOrder(t *testing.T) {
+	userDict := &namesUserDictFixture{
+		Source:    "https://example.test/userdict",
+		FetchedAt: "2026-01-01",
+		Items: []namesUserPair{
+			{en: "Zeta Prime", cn: "泽塔Prime"},
+			{en: "Alpha Prime", cn: "阿尔法&amp;之灵"},
+			{en: "Ash Prime", cn: "Ash Prime"},
+			{en: "Zeta Prime", cn: "泽塔Prime（重复）"},
+		},
+	}
+	built, skipped := buildNamesPayload(&namesDictFixture{}, &namesRedirectsFixture{}, userDict)
+	if len(skipped) != 0 {
+		t.Errorf("skipped = %v", skipped)
+	}
+	want := []string{"Zeta Prime", "Alpha Prime"}
+	if !reflect.DeepEqual(built.FromUserDict, want) {
+		t.Fatalf("fromUserDict = %v，期望 %v", built.FromUserDict, want)
+	}
+	if got := built.Items["Alpha Prime"]; got != "阿尔法&之灵" {
+		t.Errorf("items[Alpha Prime] = %q，&amp; 应清洗为 &", got)
+	}
+	if _, ok := built.Items["Ash Prime"]; ok {
+		t.Error("中文名等于英文名的条目不应收录")
+	}
+}
+
+// TestUsableCN 覆盖 usableCN 的边界。
+func TestUsableCN(t *testing.T) {
+	cases := []struct {
+		cn, en string
+		want   bool
+	}{
+		{"灰烬", "Ash Prime", true},
+		{"Ash Prime", "Ash Prime", false},
+		{"  ash prime ", "Ash Prime", false},
+		{"", "Ash Prime", false},
+		{"暂无", "Ash Prime", true}, // 「暂无/保留」是 DictCY 分支的过滤，不是 usableCN 的
+		{"保留", "Ash Prime", true},
+		{"灰烬&amp;之灵", "Ash Prime", true},
+		{"\u3400", "Ash Prime", true},
+		{"\u9fff", "Ash Prime", true},
+		{"\u3000", "Ash Prime", false},
+	}
+	for _, c := range cases {
+		if got := usableCN(c.cn, c.en); got != c.want {
+			t.Errorf("usableCN(%q, %q) = %v，期望 %v", c.cn, c.en, got, c.want)
+		}
 	}
 }

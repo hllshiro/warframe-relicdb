@@ -558,7 +558,7 @@ func namesMetaDictStats(names *NameIndex) map[string]int {
 	if names == nil || names.Meta == nil {
 		return nil
 	}
-	return names.Meta.Counts
+	return names.Meta.Counts.Map()
 }
 
 // namesMetaGeneratedAt 取 names.json 的 meta.generatedAt；没有时返回 nil。
@@ -566,7 +566,7 @@ func namesMetaGeneratedAt(names *NameIndex) *string {
 	if names == nil || names.Meta == nil {
 		return nil
 	}
-	return names.Meta.GeneratedAt
+	return &names.Meta.GeneratedAt
 }
 
 /* ---------------- 名称与排序小工具 ---------------- */
