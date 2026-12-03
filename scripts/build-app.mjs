@@ -36,6 +36,9 @@ const ENV = {
   GOCACHE: join(TOOLS, 'gocache'),
   CGO_ENABLED: '0',
   GOFLAGS: '-modcacherw',
+  // 模块缓存在 .tools/ 下，冷环境里第一次拉 mygo 走默认源会超时；与
+  // scripts/go-env.ps1 保持同一个代理，允许调用者用 GOPROXY 覆盖。
+  GOPROXY: process.env.GOPROXY ?? 'https://goproxy.cn,https://proxy.golang.org,direct',
   // 把工具链的 bin 前置，`go` 与它拉起的工具都能找到
   PATH: [join(GOROOT, 'bin'), process.env.PATH ?? ''].filter(Boolean).join(delimiter),
 };
@@ -94,12 +97,19 @@ function main() {
 
   console.log(`▸ 构建 WarframeRelicDB v${version}`);
 
-  // ── 3. 前端（先构建前端，再有 go 命令：Go 侧可能 //go:embed all:dist） ────
+  // ── 3. 前端（先构建前端，再有 go 命令：Go 侧 //go:embed all:dist） ────
   if (skipWeb) {
     console.log('  · 跳过前端构建（--skip-web）');
   } else {
     console.log('  · 构建前端：node scripts/build-local.ts');
     run(process.execPath, [join(ROOT, 'scripts', 'build-local.ts')]);
+  }
+  // 构建守卫：//go:embed all:dist 在 dist/ 不存在时直接编译失败，这里先给出可读的提示。
+  const distIndex = join(ROOT, 'dist', 'index.html');
+  if (!existsSync(distIndex)) {
+    throw new Error(
+      `缺少 dist/index.html（//go:embed all:dist 需要 dist/ 存在）。先跑 node scripts/build-local.ts，或去掉 --skip-web。`,
+    );
   }
 
   // ── 4. 编译 exe ───────────────────────────────────────────────────────────
@@ -111,7 +121,9 @@ function main() {
     '-tags',
     'mygo_noinspector',
     '-ldflags',
-    `-s -w -X main.appVersion=${version}`,
+    // -H=windowsgui：Windows GUI 子系统，成品启动时不带控制台黑窗；
+    // 从已有控制台（pwsh / cmd / app-check.ts）启动时 stdout 仍被继承，--version / --selftest 照常打印。
+    `-s -w -H=windowsgui -X main.appVersion=${version}`,
     '-o',
     outFile,
     '.',
