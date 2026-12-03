@@ -19,14 +19,6 @@ data/raw/*.lua
 # pnpm 本地仓库
 .pnpm-store/
 
-# ---- 桌面版 ----
-# 第三方缓存：WebView2 SDK / rcedit，由 desktop/download.cjs 按需下载（约 62 MB）
-desktop/vendors/
-# 构建产物：单文件 exe 与快捷方式（每次构建重新生成）
-desktop/dist/
-# 构建中间产物：图标由 gen-icon 生成，desktop-tools.exe 由 csc 编译
-desktop/assets/
-
 # ---- Go 工具链（v2）----
 # Go SDK 与模块/构建缓存，由 scripts/setup-go.mjs 按需下载（约 80 MB + 缓存）
 .tools/

@@ -1,5 +1,5 @@
 /**
- * 冒烟测试：不依赖浏览器，直接校验数据契约 + 服务端接口。
+ * 冒烟测试：不依赖浏览器也不起服务，直接校验**数据契约**与前端纯计算模块。
  *
  *   node scripts/smoke-test.ts
  *
@@ -7,11 +7,14 @@
  *  1. data/relics.json 结构与关键计数（800 遗物 / 41 在库 / 176 物品 / 51 可凑齐）
  *  2. 遗物 ↔ 物品的双向一致性（每个 drop 都能在 items 里找到，每个 part 的 sources 都指向真实遗物）
  *  3. 中文名策略（itemCN 要么是空，要么不含 ASCII 之外的臆造；fullCN 与 itemCN 前缀一致）
- *  4. 服务端：/api/health、/api/status、/api/relics（含 gzip）
- *  5. offline 同步可重复执行且结果稳定
+ *  4. facets 的计数与在库遗物一致
+ *  5. data/versions.json 的结构与覆盖
+ *  6. 按版本视图的分类排序（直接跑 src/features/relics/versions.ts）
+ *
+ * 旧的 Node 服务端（server/）已在 v2 重构里删除：接口由 Go 侧通过 MyGo IPC 提供，
+ * 它的契约由 `go test ./...` 与 `--selftest` 覆盖，本脚本不再起端口、不再打 /api/*。
  */
 import fs from 'node:fs/promises';
-import path from 'node:path';
 import type { RelicDataset } from '../shared/types.ts';
 import { PATHS } from './lib/paths.ts';
 
@@ -131,52 +134,8 @@ async function testDataset(): Promise<RelicDataset> {
   return data;
 }
 
-const SMOKE_PORT = 18801;
-
-async function testServer(): Promise<void> {
-  console.log('\n[5] 服务端接口');
-  const port = SMOKE_PORT;
-  process.env.PORT = String(port);
-  process.env.HOST = '127.0.0.1';
-  // 动态导入会在导入时 listen（见 server/index.ts）
-  await import('../server/index.ts');
-  await new Promise((r) => setTimeout(r, 300));
-  const base = `http://127.0.0.1:${port}`;
-
-  const health = await fetch(`${base}/api/health`);
-  const healthBody = (await health.json()) as { ok: boolean; node: string };
-  check('GET /api/health 200', health.status === 200 && healthBody.ok === true, healthBody.node);
-
-  const status = await fetch(`${base}/api/status`);
-  const statusBody = (await status.json()) as { exists: boolean; stats: { totalRelics: number } | null };
-  check('GET /api/status 200', status.status === 200 && statusBody.exists === true);
-  check('status 带 stats', statusBody.stats?.totalRelics === 800, String(statusBody.stats?.totalRelics));
-
-  const relics = await fetch(`${base}/api/relics`, { headers: { 'accept-encoding': 'gzip' } });
-  const relicsText = await relics.text();
-  const relicsBody = JSON.parse(relicsText) as RelicDataset;
-  check('GET /api/relics 200', relics.status === 200);
-  check('gzip 生效', relics.headers.get('content-encoding') === 'gzip', String(relics.headers.get('content-encoding')));
-  check('返回 800 个遗物', relicsBody.relics.length === 800, `${relicsText.length} 字节`);
-
-  const notFound = await fetch(`${base}/api/nope`);
-  check('未知接口 404', notFound.status === 404);
-
-  const spa = await fetch(`${base}/relics/parts`);
-  check('SPA 回退返回 index.html', spa.status === 200, `content-type=${spa.headers.get('content-type')}`);
-}
-
-async function testOfflineSync(): Promise<void> {
-  console.log('\n[6] offline 同步');
-  const { syncOnce } = await import('./sync-relics.ts');
-  const result = await syncOnce({ offline: true, silent: true });
-  check('syncOnce 成功', result.ok === true, result.logs.at(-1) ?? '');
-  check('同步结果遗物 800', result.relics === 800, String(result.relics));
-  check('同步结果物品 176', result.items === 176, String(result.items));
-}
-
 async function testVersions(): Promise<void> {
-  console.log('\n[7] 发布版本索引');
+  console.log('\n[5] 发布版本索引');
   const raw = await fs.readFile(PATHS.versions, 'utf8').catch(() => null);
   if (!raw) {
     check('data/versions.json 存在（否则跑 pnpm versions）', false);
@@ -195,17 +154,8 @@ async function testVersions(): Promise<void> {
   check('每条都有 version 字段', bad.length === 0, bad.slice(0, 3).join(', '));
 }
 
-async function testVersionsApi(): Promise<void> {
-  console.log('\n[8] /api/versions 接口');
-  const base = `http://127.0.0.1:${SMOKE_PORT}`;
-  const res = await fetch(`${base}/api/versions`);
-  check('GET /api/versions 200', res.status === 200, String(res.status));
-  const body = (await res.json()) as { meta?: { matched?: number }; items?: Record<string, unknown> };
-  check('返回版本索引', Boolean(body.meta && body.items), `matched=${body.meta?.matched}`);
-}
-
 async function testVersionOrder(): Promise<void> {
-  console.log('\n[9] 按版本视图的分类排序');
+  console.log('\n[6] 按版本视图的分类排序');
   interface VersionGroupShape {
     version: string;
     items: Array<{ item: string; category: string }>;
@@ -278,19 +228,8 @@ async function testVersionOrder(): Promise<void> {
 async function main(): Promise<void> {
   console.log('▸ Warframe 资料站 冒烟测试');
   await testDataset();
-  await testOfflineSync();
   await testVersions();
   await testVersionOrder();
-  const distIndex = path.join(PATHS.dist, 'index.html');
-  const hasDist = await fs
-    .stat(distIndex)
-    .then(() => true)
-    .catch(() => false);
-  if (hasDist) {
-    await testServer();
-    await testVersionsApi();
-  }
-  else console.log('\n[5] 跳过服务端测试：还没有 dist/index.html，先 pnpm build');
 
   console.log(`\n结果：${pass} 通过 / ${fail} 失败`);
   process.exit(fail === 0 ? 0 : 1);
