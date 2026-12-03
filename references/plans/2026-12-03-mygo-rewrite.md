@@ -705,6 +705,7 @@ git commit -m "feat(go): 遗物掉落管线，黄金测试与现有数据零差�
 - 产出：`API.ImportNames(ctx context.Context) (pipeline.Result, error)` — 原生打开对话框选 `names.json`，写入 `<userData>/data/names.json`；**不自动联网抓灰机**。
 - 产出：`API.Info() AppInfo{Version, GoVersion, DataPath, OwnsPath, RelicCount, ItemCount, GeneratedAt, WebViewVersion}`。
 - 产出：事件 `sync:progress`（`mygo.NewEvent[pipeline.Progress]("sync:progress")`，`Progress{Target string; Stage string; Done, Total int}`）。
+- **必须同时对齐 `shared/types.ts`**：`DatasetStatusResponse` 现在还是旧 HTTP 形状（`{ok, exists, path, bytes, mtime, ageSec, stats}`），而 Go 的 `dataset.Status` 是 `{source, path, relics, items, vaulted, obtainable, generatedAt}`；`SyncResponse` 同理。Task 4 之后 `store.ts` 的 `status` ref 已在读 `API.Status`，只是暂时没有 UI 消费它，所以**不会报错但已经是错的**。本任务把这两个 interface 改成与 Go 结构一致，并把 `store.ts` 里的 `status` 类型跟着改。改完 `grep -rn "status.stats\|status!.stats\|\.exists\b" src` 必须无输出（说明没有残留的旧形状读取）。
 
 - [ ] **步骤 1：写失败的测试 `api_sync_test.go`**
 
