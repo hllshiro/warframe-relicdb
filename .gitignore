@@ -5,7 +5,13 @@ dist/
 .DS_Store
 
 # 数据缓存（体积大、可由 sync 脚本重新生成）
+# 例外：Go 管线的离线黄金测试要能复现，所需模块快照必须入库（见 references/plans 的 R3/R12）
 data/raw/*.lua
+!data/raw/void-data.lua
+!data/raw/drops-data.lua
+!data/raw/missions-data.lua
+!data/raw/droptables-module.lua
+!data/raw/versions/*.lua
 
 # 运行日志
 *.log
