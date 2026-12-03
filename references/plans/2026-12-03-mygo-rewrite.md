@@ -367,7 +367,7 @@ git commit -m "feat(go): dataset 包，内嵌数据加载与用户目录覆盖�
 - 测试：`internal/app/api_test.go`
 
 **接口：**
-- 产出：`app.NewAPI(ds *dataset.Store, ow *owns.Store) *API`；`API` 的绑定方法 `Dataset() (*dataset.Dataset, error)`、`Status() (dataset.Status, error)`、`Versions() (*dataset.Versions, error)`。
+- 产出：`app.NewAPI(ds *dataset.Store) *API`（**注意：本任务还没有 `owns`，`owns.Store` 在 Task 5 才出现，Task 6 再把签名扩成 `NewAPI(ds, ow)`**）；`API` 的绑定方法 `Dataset() (*dataset.Dataset, error)`、`Status() (dataset.Status, error)`、`Versions() (*dataset.Versions, error)`。
 - 产出（前端）：`bridge.call<T>(method: string, ...args)`、`bridge.on<T>(event, fn)`、`bridge.hasBridge`、`bridge.isCallError(e)`。
 - 约定：**IPC 方法名用 Go 侧原样名字**，如 `call("API.Dataset")`。不走 `mygo generate`，不引入 `mygo-runtime`。
 
@@ -376,7 +376,7 @@ git commit -m "feat(go): dataset 包，内嵌数据加载与用户目录覆盖�
 ```go
 func TestDatasetReturnsSameAsStore(t *testing.T) // API.Dataset() 与 ds.Dataset() 指针相同或数据等值
 func TestStatusReportsEmbedded(t *testing.T)    // Status().Source == "embedded"，Relics==800
-func TestVersionsNonEmpty(t *testing.T)         // len == 176
+func TestVersionsNonEmpty(t *testing.T)         // len == 162（不是 176；versions.json 只覆盖 matched 的 162 件）
 ```
 
 - [ ] **步骤 2：跑测试确认失败**
@@ -387,7 +387,7 @@ func TestVersionsNonEmpty(t *testing.T)         // len == 176
 
 只做转发，不加逻辑。`Dataset()` 直接返回缓存指针。
 
-**先验证绑定名**：`mygo.Bind` 的线上名字来自 Go 类型名 + 方法名（`examples/hello` 里 `mygo.Bind(Greeter{})` 对应 `Greeter.Greet`）。所以 `*app.API` 应为 `API.Dataset`。动手改前端前，先在窗口开发者工具里执行 `Object.keys(window.mygo)` 与一次 `window.mygo.call('API.Dataset')` 确认名字与返回结构；若名字不符，**以实际名字为准并同步改 `bridge.ts` 里的调用点**，不要反向去猜框架。
+**绑定名已离线核实，不需要开发者工具**：`mygo` 的 `bind()`（`.tools/gopath/pkg/mod/github.com/egoist/mygo@v0.11.1/ipc.go:139-171`）取 `reflect` 类型名（`*API` → 去指针得 `API`）作为服务名，方法名 `m.Name` 原样拼接，所以确有 `API.Dataset` / `API.Status` / `API.Versions`。JS 侧调用形如 `window.mygo.call("API.Dataset")`，返回 Promise，失败以 `Error`（含 `.name`/`.message`）reject（同文件 100-110 行注释、`internal/e2e/e2e_test.go:98-101` 有 `mygo.call('Greeter.Divide', 1, 0)` 的 catch 用法）。名字只在 `bridge.ts` 一处落地，万一不符只改一行。
 
 - [ ] **步骤 4：跑测试确认通过**
 
@@ -411,11 +411,19 @@ export function isCallError(err: unknown): boolean
 
 **4 个导出函数的签名一字不改**：`fetchDataset()`、`fetchStatus()`、`syncData()`、`fetchVersions()`。内部一律 `return call<T>('API.Xxx')`，**不做浏览器降级**——`data/` 不在前端构建产物里，假装能 fetch 只会制造难查的 404。没有桥时就由 `call` 抛出带指引的错误，界面显示错误态。
 
+`syncData()` 照写 `call('API.Sync')`——`API.Sync` 到 Task 8/Task 11 才存在，在此之前点「重新同步数据」会得到一个"方法不存在"的 reject，由现有错误态显示出来。这是可接受的中间态，不要为此临时删掉这个函数。
+
 前端开发循环靠 `go run . --dev-url=http://localhost:5173`（Task 2 步骤 5），此时页面由 Vite 提供、桥梁照常存在。
 
 - [ ] **步骤 7：删掉 `src/core/http.ts`**
 
 先 `grep` 确认只剩 `api.ts` 引用它；若有遗漏，把调用点改成 `bridge.call`。
+
+**`src/features/relics/RelicsFeature.vue` 只在类型检查真的报错时才改**（比如它引用了被删掉的导出）。没报错就别动它，也不要为了"看起来一致"去改。
+
+- [ ] **步骤 7b：补上 `internal/selftest` 的测试缺口**
+
+`internal/selftest/selftest_test.go` 现在只断言计数与 `RESULT FAIL` 行；`Check` 的三行输出（`PASS  name`、`PASS  name — detail`、`FAIL  name — detail`）与 `Report` 的 OK 分支都没有断言，且 `Check` 硬写 `os.Stdout`。用 `os.Pipe` 临时替换 `os.Stdout` 捕获输出后断言这四种形态（含 `detail` 为空与非空两种），不要给 `Checker` 加字段。
 
 - [ ] **步骤 8：前端类型检查**
 
@@ -423,18 +431,20 @@ export function isCallError(err: unknown): boolean
 
 - [ ] **步骤 9：构建并自检**
 
-`node scripts/build-app.mjs`，然后 `node scripts/app-check.ts`。此时把 `API.Dataset/Status/Versions` 三条检查加进 `internal/selftest`（数值 800/176、Source=="embedded"）。
+`node scripts/build-app.mjs`，然后 `node scripts/app-check.ts`。此时把 `API.Dataset/Status/Versions` 三条检查加进 `internal/selftest`（数值 800/176、Source=="embedded"）。注意 `--selftest` 分支在 `mygo.Bind` 之前就 return 了，所以自检里直接构造 `app.NewAPI(ds)` 调方法，不要依赖 `mygo.Bind`。
 
-- [ ] **步骤 10：请用户目视验收**
+- [ ] **步骤 10：提交并报告，不要请用户验收**
 
-请用户打开 `release/WarframeRelicDB-v1.2.5.exe`，确认四个视图（`/relics`、`/relics/parts`、`/relics/items`、`/relics/versions`）渲染正常、筛选与抽屉可用。这是 M1 的唯一验收方式。
+窗口与四视图的目视验收是**控制方**在 M1 检查点统一安排的（沙箱里跑不了 GUI，实现者也截不了图）。实现者做完就提交 + 写报告，把「需要人工验收的点」列在报告里。
 
 - [ ] **步骤 11：提交**
 
 ```bash
-git add internal/app main.go src/core/bridge.ts src/features/relics/api.ts src/core/http.ts src/features/relics/RelicsFeature.vue internal/selftest
+git add internal/app internal/selftest main.go src/core/bridge.ts src/features/relics/api.ts src/core/http.ts
 git commit -m "feat(go): 只读数据经 IPC 打通，前端去掉 HTTP 客户端"
 ```
+
+（`src/features/relics/RelicsFeature.vue` 只在真需要改时才加进这条 `git add`。）
 
 ---
 
