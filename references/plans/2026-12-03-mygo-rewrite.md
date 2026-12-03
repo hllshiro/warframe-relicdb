@@ -628,7 +628,8 @@ git commit -m "feat(go): Lua 表字面量解析器"
 **接口：**
 - 产出：`pipeline.Options{Offline bool; RawDir, FixturesDir, OutDir string}`。
 - 产出：`pipeline.Result{Target string; Entries int; Bytes int; DurationMS int64}`。
-- 产出（纯函数，不落盘）：`pipeline.BuildRelics(ctx context.Context, raw RawModules, locIndex map[string]any) (*dataset.Dataset, error)`。
+- 产出（纯函数，不落盘）：`pipeline.BuildRelics(ctx context.Context, raw RawModules, locIndex map[string]any, names *NameIndex) (*dataset.Dataset, error)`。
+  （R14：比原计划多一个 `names` 参数。没有它，中文名无处可取，实现会"编译通过但产出全英文数据"；多这个参数能强制 Task 11 的调用点显式传词库。`pipeline.LoadNames(path) (*NameIndex, error)` 由本任务提供。）
 - 产出（落盘）：`pipeline.writeJSON(path string, v any) error` — 先写 `<path>.tmp` 再 `os.Rename`。
 - 产出：`pipeline.FetchModule(ctx, name string) (string, error)` — `https://wiki.warframe.com/index.php?title=Module:<name>/data&action=raw`，UA `RelicDB/2.0 (+local tool)`，超时 30s，响应以 `<!doctype`/`<html` 开头视为失败。
 
@@ -638,7 +639,7 @@ git commit -m "feat(go): Lua 表字面量解析器"
 
 ```go
 func TestGoldenRelics(t *testing.T) {
-	// 1. 读 ../../data/raw/*.lua，调 BuildRelics(ctx, raw, locIndex)
+	// 1. 读 ../../data/raw/*.lua，调 BuildRelics(ctx, raw, locIndex, names)
 	// 2. 读 ../../data/relics.json
 	// 3. 两边 unmarshal 成 map[string]any，删掉 meta.generatedAt / meta.generatedBy
 	// 4. reflect.DeepEqual，不等则用递归 diff 打印第一处差异路径（不要只打印 "不相等"）
