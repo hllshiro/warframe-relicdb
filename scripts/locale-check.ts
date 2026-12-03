@@ -256,13 +256,20 @@ async function main(): Promise<void> {
 
     // 格子占位：按版本视图的格子会被同列最高内容拉伸，必须靠定高盒子兜住
     const versionsSrc = bodies.get(path.join(ROOT, 'src', 'features', 'relics', 'views', 'VersionsView.vue')) ?? '';
-    // 格子对齐：数量控件是 18px 小盒子，格子必须 vertical-align: top，
-    // 否则行被出处 chip 拉高后会把它挪到垂直中线，看着像一条孤零零的竖线（v1.2.2 又踩过）。
+    // 格子对齐：数量控件是 18px 小盒子，格子必须 vertical-align: top。
     const styleSrc = bodies.get(path.join(ROOT, 'src', 'style.css')) ?? '';
     check(
       '按版本视图数量控件格子居中不飘',
       /\.vp-own\s*\{[^}]*vertical-align:\s*top/.test(styleSrc),
       'src/style.css 的 .vp-own 需要 vertical-align: top',
+    );
+    // `!important` 在简写属性上会连带盖掉同一简写的其它分量。
+    // .vp-own 曾写 `padding-left: 8px !important`，把 .vparts td 的上下 padding
+    // 一起清零，16px 的 `+` 悬在空白里被当成「加号特别大」（连错三版）。
+    check(
+      '部件表局部样式不用 !important 改 padding',
+      !/\.vp-[a-z-]+[^{]*\{[^}]*padding[^;}]*!important/.test(styleSrc),
+      'src/style.css 里 .vp-* 规则不要用 padding !important',
     );
     check('按版本视图标记已拥有', /✓ 已拥有/.test(versionsSrc) && /isOwned/.test(versionsSrc));
     check('按版本视图可改部件数量', /<OwnStep/.test(versionsSrc) && /bumpOwnCount/.test(versionsSrc));
