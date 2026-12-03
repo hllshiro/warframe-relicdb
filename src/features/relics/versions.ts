@@ -69,6 +69,34 @@ export function compareCategory(a: string, b: string): number {
   return categoryRank(a) - categoryRank(b);
 }
 
+/**
+ * 一件物品的收集进度：已凑齐的部件数 / 总部件数。
+ *
+ * 纯函数，不读拥有记录——由调用方传入 `isFilled(部件名)`。
+ * 这样 `versions.ts` 保持不依赖 Vue 与 localStorage，能被脚本直接测试。
+ */
+export function itemProgress<T extends { parts: Array<{ part: string }> }>(
+  it: T,
+  isFilled: (item: string, part: string) => boolean,
+  itemKey?: string,
+): { done: number; total: number; complete: boolean } {
+  const key = itemKey ?? (it as { item?: string }).item ?? '';
+  const total = it.parts.length;
+  const done = it.parts.filter((p) => isFilled(key, p.part)).length;
+  return { done, total, complete: total > 0 && done === total };
+}
+
+/** 一个版本里已凑齐的件数 / 总件数，显示在版本头上 */
+export function groupProgress<T extends { parts: Array<{ part: string }> }>(
+  group: { items: T[] },
+  isFilled: (item: string, part: string) => boolean,
+): { owned: number; total: number } {
+  return {
+    owned: group.items.filter((it) => itemProgress(it, isFilled).complete).length,
+    total: group.items.length,
+  };
+}
+
 /** 数字版本按数值比较；文字版本（`The Silver Grove 3`）永远排在数字版本之后 */
 export function compareVersionDesc(a: string, b: string): number {
   const pa = /^(\d+)(?:\.(\d+))?(?:\.(\d+))?/.exec(a);

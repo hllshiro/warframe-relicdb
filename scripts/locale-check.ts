@@ -253,6 +253,9 @@ async function main(): Promise<void> {
 
     const versionsSrc = bodies.get(path.join(ROOT, 'src', 'features', 'relics', 'views', 'VersionsView.vue')) ?? '';
     check('按版本视图标记已拥有', /✓ 已拥有/.test(versionsSrc) && /isOwned/.test(versionsSrc));
+    check('按版本视图可改部件数量', /<OwnStep/.test(versionsSrc) && /bumpOwnCount/.test(versionsSrc));
+    check('按版本视图有已拥有面板入口', /<OwnPanel/.test(versionsSrc) && /ownedEntryCount/.test(versionsSrc));
+    check('按版本视图显示部分进度', /progressOf/.test(versionsSrc) && /partial/.test(versionsSrc));
 
     const drawerSrc = bodies.get(path.join(ROOT, 'src', 'features', 'relics', 'components', 'DetailDrawer.vue')) ?? '';
     check('物品抽屉可改数量', /OwnStep/.test(drawerSrc) && /bumpOwnCount/.test(drawerSrc));

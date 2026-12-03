@@ -424,6 +424,13 @@ tr:hover [data-copy]:hover,
   padding: 4px 2px 12px; font-size: 13px;
 }
 .verhead b { font-size: 15px; }
+/* 版本视图没有工具栏，所以「已拥有」入口与进度条放在版本头右侧 */
+.verhead .ownbtn-open { margin-left: auto; align-self: center; }
+.verown-prog {
+  align-self: center; font-size: 11px; font-variant-numeric: tabular-nums;
+  color: var(--ok); background: rgba(63,178,127,.14);
+  border: 1px solid rgba(63,178,127,.32); border-radius: 10px; padding: 1px 8px;
+}
 .vgrid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(430px, 1fr)); }
 .vcard { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
 .vcard-h {
@@ -435,6 +442,7 @@ tr:hover [data-copy]:hover,
 .vparts { width: 100%; border-collapse: collapse; }
 .vparts tr + tr { border-top: 1px solid var(--border); }
 .vparts td { padding: 7px 12px; vertical-align: top; font-size: 12px; }
+.vp-own { width: 1%; white-space: nowrap; padding-right: 0 !important; }
 .vp-name { white-space: nowrap; width: 1%; }
 .vp-rar { width: 1%; white-space: nowrap; }
 .vp-src { display: flex; flex-wrap: wrap; gap: 4px; }
