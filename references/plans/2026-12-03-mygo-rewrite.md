@@ -312,21 +312,23 @@ git commit -m "feat(go): MyGo 窗口伺服内嵌前端，加入 --selftest 骨�
 - 产出：`dataset.NewStore(embedded fs.FS, userDataDir string) (*Store, error)`、`(*Store) Dataset() *Dataset`、`(*Store) Status() Status`、`(*Store) Reload() error`、`(*Store) Revision() int`（每次 `Reload` 成功 +1，供同步后校验）、`(*Store) Versions() (*Versions, error)`。
 - 产出类型：`Dataset{Meta, Stats, Facets, Relics []Relic, Items []PrimeItem}`、`Status{Source string, Path string, Relics, Items, Vaulted, Obtainable int, GeneratedAt string}`、`Versions{Meta, Items map[string]VersionEntry}`。
 - `Source` 取值 `"embedded"` 或 `"user"`。
+- **`embedded` 这个 `fs.FS` 的根是 `data/` 目录**（所以 `NewStore` 里读的是 `relics.json`、`versions.json`，不是 `data/relics.json`）。`main.go` 侧用 `fs.Sub(embedFS, "data")` 得到它，测试侧用 `os.DirFS("../../data")`。
+- **`Status` 的四个计数映射到真实 `stats` 字段**（`stats` 不是平铺的 `relics/items`，别猜）：`Relics <- stats.totalRelics`（800）、`Items <- stats.totalItems`（176）、`Vaulted <- stats.vaultedRelics`（**759**）、`Obtainable <- stats.obtainableItems`（51）；`GeneratedAt <- stats.generatedAt`。
 
 - [ ] **步骤 1：写失败的测试 `dataset_test.go`**
 
 用真实数据（`os.DirFS("../../data")`），断言：
 
 ```go
-func TestLoadRealData(t *testing.T)     // Stats.Relics==800, Items==176, len(Relics)==800, len(Items)==176
-func TestVaultedCount(t *testing.T)     // 统计 Vaulted==true 的遗物数 == 41
+func TestLoadRealData(t *testing.T)     // Stats.Relics==800, Stats.Items==176, len(Relics)==800, len(Items)==176
+func TestVaultedCount(t *testing.T)     // 遍历 Relics 数 vaulted==true 的个数 == 759（在库的是 vaulted==false，41 个）；且 Stats.Vaulted==759
 func TestCNCoverage(t *testing.T)       // 有 itemCN 的物品数 == 116；NameCN 以 "Vanguard " 开头的遗物数 == 4
 func TestUserOverrideNewerWins(t *testing.T) // 用户目录数据 generatedAt 更新 → Source=="user"
 func TestStaleUserOverrideIgnored(t *testing.T) // 用户目录数据更旧 → Source=="embedded"
 func TestCorruptUserOverrideIgnored(t *testing.T) // 用户目录是坏 JSON → Source=="embedded"，不报错
 ```
 
-后三条用 `t.TempDir()` 造用户目录，把真实 `relics.json` 反序列化后改 `Meta.GeneratedAt` 再写回。
+后三条用 `t.TempDir()` 造用户目录，把真实 `relics.json` 反序列化后改时间戳再写回。
 
 - [ ] **步骤 2：跑测试确认失败**
 
@@ -336,7 +338,9 @@ func TestCorruptUserOverrideIgnored(t *testing.T) // 用户目录是坏 JSON →
 
 字段**严格镜像** `shared/types.ts` 的接口（`Relic`、`RelicDrop`、`RelicDropBrief`、`RelicLocation`、`PrimeItem`、`ItemPart`、`FacetEntry`、`RelicMeta`、`RelicStats`、`RelicFacets`），逐字段加 json tag，tag 名与 TS 字段名逐字一致。类型定义直接抄 TS 文件，不猜。
 
-覆盖规则（审查重点 4）：用户目录 `<userData>/data/relics.json` 存在 → 先试解析；解析失败或 `Meta.GeneratedAt` 为空/早于内嵌版本 → 用内嵌并记日志；否则用用户文件。**任何情况下 `NewStore` 都不因为用户文件坏而返回错误。**
+时间戳比较要小心：`meta.generatedAt` 是**只有日期**的 `"2026-11-29"`，`stats.generatedAt` 是完整 ISO `"2026-12-03T03:14:21.018Z"`。所以实现 `dataset.stampOf(d *Dataset) time.Time`：优先 `stats.generatedAt`，为空再退 `meta.generatedAt`；用一组布局（`time.RFC3339`、`"2006-01-02T15:04:05.000Z"`、`"2006-01-02"`）逐个试解析，都失败返回零值。
+
+覆盖规则（审查重点 4）：用户目录 `<userData>/data/relics.json` 存在 → 先试解析；解析失败、或时间戳为零、或早于内嵌版本 → 用内嵌并记日志；时间戳相等或更新 → 用用户文件。**任何情况下 `NewStore` 都不因为用户文件坏而返回错误。**
 
 - [ ] **步骤 4：跑测试确认通过**
 
@@ -344,7 +348,7 @@ func TestCorruptUserOverrideIgnored(t *testing.T) // 用户目录是坏 JSON →
 
 - [ ] **步骤 5：写 `versions_test.go` 并实现 `versions.go`**
 
-同样镜像 `shared/types.ts` 的 `VersionsFile` / `ItemVersionEntry`。断言 `len(v.Items) == 176`，且 `v.Items["Ash Prime"].Version` 非空。`Versions()` 只读内嵌 `data/versions.json`（用户目录不覆盖它，YAGNI）。
+同样镜像 `shared/types.ts` 的 `VersionsFile` / `ItemVersionEntry`。断言 `len(v.Items) == 162`（`meta.matched` 是 162、`meta.total` 是 176、`meta.unmatched` 14 条，**不要断言 176**），且 `v.Items["Ash Prime"].Version == "16.11"`。`Versions()` 只读内嵌 `versions.json`（用户目录不覆盖它，YAGNI）。
 
 - [ ] **步骤 6：跑测试确认通过并提交**
 
