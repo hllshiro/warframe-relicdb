@@ -20,3 +20,10 @@ desktop/vendors/
 desktop/dist/
 # 构建中间产物：图标由 gen-icon 生成，desktop-tools.exe 由 csc 编译
 desktop/assets/
+
+# ---- Go 工具链（v2）----
+# Go SDK 与模块/构建缓存，由 scripts/setup-go.mjs 按需下载（约 80 MB + 缓存）
+.tools/
+
+# Go 构建产物（mygo build 的默认输出目录）
+build/
