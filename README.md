@@ -64,7 +64,7 @@ node scripts/app-check.ts                    # 自动挑最新 exe 跑 --selftes
 ```powershell
 pnpm typecheck       # vue-tsc（前端）+ tsc（scripts / shared）
 pnpm smoke           # 冒烟测试：数据契约 + 中文名策略 + facets + 版本索引 + 分类排序（30 项）
-pnpm check:locale    # 中文-only / 点击复制 / 旧架构不得回来 / 设置页唯一入口（61 项）
+pnpm check:locale    # 中文-only / 点击复制 / 页内查找 / 中英空格 / 旧架构不得回来（77 项）
 pnpm check:versions  # 按版本视图的分类顺序核对（59/59 个 tab）
 . scripts\go-env.ps1; go vet ./...; go test ./...    # Go 静态检查 + 单元/黄金测试（6 个包）
 ```
@@ -94,6 +94,26 @@ pnpm 不可用时（本机是 Volta error）直接跑脚本，效果一致：`no
 中英对照表在详情抽屉底部，由页面已有字段直接生成（物品 `itemCN↔item`、部件 `partCN↔part`、
 地图 `planetCN↔planet`、任务类型 `typeCN↔type`）。**遗物名官方没有中文译名**，所以不出现在表里；
 查不到的条目显示红色「未译」，绝不推导或拼接译名（沿用中文名铁律）。
+
+中文名里的空格是**数据本身**带的：「迅发电浆炮 Prime」，不是前端拼的。灰机词库给的是紧贴的
+「迅发电浆炮Prime」，由 Go 管线 `spacedCN()` 在生成时按「汉字 ↔ 拉丁字母/数字之间恰好一个空格」
+补好，所以界面、复制、CSV 三处天然一致。
+
+### 页内查找（Ctrl+F）
+
+桌面版没有浏览器工具栏，所以 Ctrl+F 是自己实现的，**所有页面都能用**（含按版本视图与设置页）：
+
+| 操作 | 效果 |
+| --- | --- |
+| `Ctrl` / `Cmd` + `F` | 打开右上角查找条并聚焦 |
+| 输入 | 实时匹配、**高亮全部命中**，右侧显示「当前/总数」或「无结果」 |
+| `Enter` / `↓` | 下一个（绕回） |
+| `Shift` + `Enter` / `↑` / `F3` / `Shift` + `F3` | 上一个 |
+| `Esc` | 关闭并清除高亮（先关查找条，不会连带关掉详情抽屉） |
+
+实现在 `src/core/find.ts` + `src/components/FindBar.vue`，高亮走 CSS Custom Highlight API
+（`CSS.highlights`），**不往 DOM 插 `<mark>`** —— 插标签会和 Vue 的文本 patch 抢节点。
+注意它与工具栏那个 `#search`（筛表格用）是两件事，互不影响。
 
 ### 已拥有
 
@@ -227,7 +247,7 @@ warframe-wiki/
 │  ├─ gen-icon.ps1          # 画 resources/icon.ico（System.Drawing，7 个尺寸）
 │  ├─ app-check.ts          # 自动挑 release/ 里最新 exe 跑 --selftest
 │  ├─ smoke-test.ts         # 冒烟测试（30 项）
-│  ├─ locale-check.ts       # 中文-only / 点击复制 / 旧架构不得回来（61 项）
+│  ├─ locale-check.ts       # 中文-only / 点击复制 / 页内查找 / 中英空格 / 旧架构（77 项）
 │  ├─ render-check.ts       # 按版本视图的分类顺序核对（59 个 tab）
 │  ├─ release.ts            # ★ 发版：校验 version + CHANGELOG → 提交 → 打 tag
 │  ├─ setup-go.mjs          # 下载仓库内 Go 工具链到 .tools/

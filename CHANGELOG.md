@@ -21,6 +21,51 @@
 
 ---
 
+## [2.1.0] - 2026-12-03
+
+新增页内全文查找（Ctrl+F），并修掉 Prime 物品中文名里中英之间缺空格的问题。
+
+### 新增
+
+- **页内查找 `Ctrl+F` / `Cmd+F`**：桌面版没有浏览器工具栏，所以自己实现。打开后
+  在页面文字里实时匹配、**高亮全部命中**，右侧显示「当前/总数」或「无结果」。
+  `Enter` / `↓` 下一个、`Shift+Enter` / `↑` / `F3` / `Shift+F3` 上一个、`Esc` 关闭。
+  挂在 `App.vue` 上，所以**所有路由**都能用（含按版本视图与设置页，这两个页面没有任何搜索框）。
+  - 高亮走 **CSS Custom Highlight API**（`CSS.highlights` + `::highlight()`），
+    不往 DOM 插 `<mark>`：插标签会和 Vue 的文本 patch 抢节点，删节点时会报
+    「不是我的子节点」。引擎不支持时降级为只计数不高亮。
+  - 查找条自身带 `data-find-skip`、`<script>/<style>/<input>` 与非可见文本
+    （折叠起来的筛选项等）不参与匹配，避免计数虚高到看不见的地方。
+  - `Esc` 监听在 capture 阶段：先关查找条，不会顺手把详情抽屉也关掉。
+  - 与工具栏那个 `#search`（筛表格用）是两件事，互不影响。
+- `src/core/find.ts` 的 `matchOffsets(text, needle)` 是纯函数，`scripts/locale-check.ts`
+  直接测它（大小写、中文、编号、空查找词五组），不依赖浏览器。
+- **`cmd/regen`**：从快照重新生成 `data/names.json` 与 `data/relics.json` 的开发期命令
+  （v2 把管线翻成 Go 时留下的缺口，这次补上）：
+  `go run ./cmd/regen`，可用 `-only names|relics` 只做一半。
+
+### 修复
+
+- **Prime 物品中文名的中英之间补空格**：原来是「迅发电浆炮Prime」，游戏内写法是
+  「迅发电浆炮 Prime」。灰机词库给的就是紧贴的形式，所以修在数据生成侧 ——
+  `internal/pipeline/names.go` 新增 `spacedCN()`，按「汉字 ↔ 拉丁字母/数字之间恰好一个
+  空格」统一处理，`itemCN` 读取时也幂等地补一次；`fullCN` = `itemCN + " " + partCN` 随之正确。
+  于是**界面文案、`data-copy` 复制出来的文本、CSV 导出三处天然一致**，前端不需要各自处理。
+  重新生成了 `data/names.json`（116 条）与 `data/relics.json`（物品 116 处、全名 390 处），
+  并用脚本核对过：除空格与 `generatedAt` 外**零语义差异**。
+  - 边界有意保持不动：`MK1-斯特朗`（拉丁→连字符→汉字）、`眼镜蛇&鹤 Prime`（符号两侧）、
+    已经带空格的名字（不重复补、也不合并多余空格）。
+- `scripts/locale-check.ts` 新增第 [9][10] 两组共 15 条断言：查找功能的实现口径
+  （用 Highlight API、不改 DOM、capture 阶段 Esc、App 挂载、样式齐全、`matchOffsets` 行为）
+  与「中英之间必须有空格」（扫 `relics.json` 的物品/部件/全名/掉落 + `names.json`）。
+
+### 变更
+
+- `internal/pipeline/names_test.go` 新增 `TestSpacedCN`（幂等、符号、连字符、数字、首尾空白 12 组）；
+  原 `TestBuildNamesWithoutUserDict` 的期望值改为补过空格的 `灰烬之灵 Prime`。
+- 文档：`references/04` 增加页内查找契约，`references/02` 写明「空格是数据的一部分」，
+  `README.md` 增加「页内查找（Ctrl+F）」小节。
+
 ## [2.0.2] - 2026-12-03
 
 **外观补丁**：v2.0.0 换框架后丢了 exe 图标，并多出一条没用的默认菜单栏。
