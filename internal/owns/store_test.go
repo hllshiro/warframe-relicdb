@@ -176,6 +176,58 @@ func TestRecoversFromBackup(t *testing.T) {
 	}
 }
 
+// TestBackupNotPollutedByCorruptMainFile 进程存活期间主文件被外部改坏后，一次
+// Set 不能把坏字节写进 .bak——否则下一次损坏时恢复链就断了，用户数据会悄悄
+// 退化成空库（回归：旧实现直接复制未校验的旧主文件）。
+func TestBackupNotPollutedByCorruptMainFile(t *testing.T) {
+	s, dir := newStore(t)
+	mustSet(t, s, "Ash Prime", "Blueprint", 1) // 第一次写入：没有旧文件，不会产生 .bak
+	mustSet(t, s, "Mesa Prime", "Chassis", 1)  // 第二次写入才把上一版主文件备份成 .bak
+
+	path := s.Path()
+	bakPath := path + ".bak"
+	if _, err := os.Stat(bakPath); err != nil {
+		t.Fatalf("两次 Set 后应生成备份 %s：%v", bakPath, err)
+	}
+
+	// 模拟外部把主文件改坏；此时进程仍存活，上次 Open 得到的 valid 还是 true。
+	if err := os.WriteFile(path, []byte("外部工具写坏的字节"), 0o644); err != nil {
+		t.Fatalf("写坏主文件失败：%v", err)
+	}
+
+	// 用户此时点一次 Set：主文件必须写成新的好数据，且 .bak 必须保住上一份好数据。
+	if changed := mustSet(t, s, "Nezha Prime", "Blueprint", 1); !changed {
+		t.Error("主文件被外部改坏后 Set 仍应成功并返回 true")
+	}
+	bakRaw, err := os.ReadFile(bakPath)
+	if err != nil {
+		t.Fatalf("读取备份失败：%v", err)
+	}
+	doc, err := parseDocument(bakRaw)
+	if err != nil {
+		t.Fatalf(".bak 被坏主文件污染成不可解析（%v）：%s", err, bakRaw)
+	}
+	if len(doc.entries) != 1 || doc.entries[0].Key != "Ash Prime|Blueprint" || doc.entries[0].Count != 1 {
+		t.Errorf(".bak 应保留上一份好数据（只有 Ash Prime|Blueprint=1），实际：%+v", doc.entries)
+	}
+
+	// 主文件再坏一次：Open 必须能从 .bak 恢复到上一版，而不是空库。
+	if err := os.WriteFile(path, []byte("又坏了"), 0o644); err != nil {
+		t.Fatalf("再次写坏主文件失败：%v", err)
+	}
+	s2, err := Open(dir)
+	if err != nil {
+		t.Fatalf("主文件再次损坏后 Open 不应报错：%v", err)
+	}
+	c := snapshotCounts(t, s2)
+	if got := c["Ash Prime|Blueprint"]; got != 1 {
+		t.Errorf("恢复后 Blueprint 计数 = %d，想要 1（.bak 被污染会退化成空库）", got)
+	}
+	if len(c) != 1 {
+		t.Errorf("恢复的应是上一版（只有 Ash Prime|Blueprint=1），实际 %v", c)
+	}
+}
+
 // TestCorruptWithoutBackup 主文件坏且没有 .bak：以空库启动、不报错，
 // 并把坏文件改名成 owns.json.corrupt-<unix> 留档（绝不悄悄覆盖成空库）。
 func TestCorruptWithoutBackup(t *testing.T) {

@@ -310,6 +310,11 @@ func (s *Store) Clear() error {
 //
 // 覆盖前先把当前主文件复制成 .bak（仅当主文件确实有效）。只有内容确实变化时
 // 才会走到这里，所以 .bak 不会每次都被刷成同一份陈旧文件。
+//
+// 备份前会 parseDocument 校验磁盘上的旧主文件：进程存活期间主文件可能被外部
+// 改坏，而 valid 只反映上次 Open 时的状态；若不校验就直接复制，坏字节会覆盖
+// 唯一一份好 .bak，下一次主文件损坏时就再也恢复不回来。校验失败只记日志、
+// 跳过这次备份，绝不影响主文件写入（写主文件才是保住用户数据的关键）。
 func (s *Store) saveLocked() error {
 	stamp := now()
 	data, err := s.marshalLocked(stamp)
@@ -320,7 +325,9 @@ func (s *Store) saveLocked() error {
 	if s.valid {
 		bakPath := s.path + backupSuffix
 		if prev, err := os.ReadFile(s.path); err == nil {
-			if err := writeAtomic(bakPath, prev); err != nil {
+			if _, parseErr := parseDocument(prev); parseErr != nil {
+				log.Printf("owns: 主文件 %s 在运行期间已损坏（%v），跳过本次备份以保住 %s", s.path, parseErr, bakPath)
+			} else if err := writeAtomic(bakPath, prev); err != nil {
 				// 备份失败不阻断主文件写入：旧版数据总比不保存强。
 				log.Printf("owns: 备份 %s 失败（继续写主文件）：%v", bakPath, err)
 			}
