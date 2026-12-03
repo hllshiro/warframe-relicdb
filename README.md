@@ -122,19 +122,23 @@ pnpm 不可用时（本机是 Volta error）直接跑脚本，效果一致：`no
 ```powershell
 node scripts/build-local.ts                      # 先出 dist/（main.go 有 //go:embed all:dist）
 node scripts/build-app.mjs                       # 产物：release/WarframeRelicDB-v<版本>.exe
-release\WarframeRelicDB-v2.0.0.exe --version     # 打印注入的发版号
-release\WarframeRelicDB-v2.0.0.exe --selftest    # 无界面自检，7 项，末行 RESULT OK pass=7 fail=0 skip=0
+release\WarframeRelicDB-v2.0.1.exe --version     # 打印注入的发版号
+release\WarframeRelicDB-v2.0.1.exe --selftest    # 无界面自检，7 项，末行 RESULT OK pass=7 fail=0 skip=0
 ```
+
+> 需要 WebView2 Runtime（Windows 11 自带；Windows 10 及更早的系统要先装
+> Microsoft Edge WebView2 Runtime），缺它双击 exe 会弹中文提示后退出。
 
 `build-app.mjs` 自己设好 `GOROOT/GOPATH/GOCACHE/GOPROXY/CGO_ENABLED=0`（Go 装在仓库内
 `.tools/go`，不在 PATH 里），用
-`-ldflags "-s -w -H=windowsgui -X main.appVersion=<version>"` 编译。`-H=windowsgui` 让双击启动
+`-ldflags "-s -w -H=windowsgui -X main.appVersion=<version> -X github.com/egoist/mygo.production=1"` 编译。`-H=windowsgui` 让双击启动
 不带控制台黑窗，但从终端启动时 stdout 仍被继承。
 
 **发版号唯一来源**：仓库根 `version.json` 的 `version`。它落在 exe 文件名、`--version`、
 `--selftest` 与设置页「关于」里。
 
-`--selftest` 会把用户数据目录重定向到临时目录（跑完即删，不碰真实数据），7 项检查覆盖内嵌
+`--selftest` 不建窗口、不碰真实用户目录（需要落盘的检查项各自在 `os.TempDir()` 下建临时
+目录、跑完即删），7 项检查覆盖内嵌
 数据集/状态/版本索引、用 `data/raw/` 离线重跑一次遗物同步（条目数不减、`Revision` +1、中文名仍在、
 内嵌字节不变）、`owns.json` 的写入/重启/损坏恢复。找不到 `data/raw` 时同步那项输出 `SKIP`
 （`RESULT OK pass=6 fail=0 skip=1`），不算失败。
@@ -230,7 +234,7 @@ warframe-wiki/
 │  ├─ esbuild-local-shim.mjs
 │  └─ lib/paths.ts          # 校验脚本用的三个数据文件路径
 ├─ data/                    # 内嵌基线（进 exe）
-│  ├─ relics.json           # 前端唯一数据源（约 3.1MB）
+│  ├─ relics.json           # 前端唯一数据源（3,460,758 B，约 3.3MB）
 │  ├─ names.json            # 官方中文名字典（导入校验的基线）
 │  ├─ versions.json         # Prime 物品 → 发布版本索引
 │  ├─ raw/*.lua             # wiki 模块原文（黄金测试与 --selftest 的离线输入，白名单提交）
@@ -275,7 +279,7 @@ warframe-wiki/
 | `API.Sync` | 同步 `relics` 或 `versions`（进度走 `sync:progress` 事件） |
 | `API.ImportNames` | 弹文件框导入中文名快照 |
 | `API.Owns` / `API.SetOwn` / `API.ClearOwns` | 已拥有 读 / 写 / 清 |
-| `API.ExportOwns` / `API.ImportOwns` | 已拥有 导出 / 导入（导入支持 `replace` 整份替换、`merge` 并入） |
+| `API.ExportOwns` / `API.ImportOwns` | 已拥有 导出 / 导入（导入支持 `replace` 整份替换、`merge` 只补更大的值） |
 
 事件：`sync:progress`（`{ target, stage, done, total }`）、`owns:changed`（`owns.Snapshot`）。
 Go 返回 error 时 Promise 以 `CallError` reject。完整签名与用户数据目录见

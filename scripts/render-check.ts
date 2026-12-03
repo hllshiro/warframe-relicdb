@@ -71,6 +71,8 @@ async function main(): Promise<void> {
     `全量核对：${groups.length - bad.length}/${groups.length} 个 tab 顺序正确` +
       (bad.length ? `，异常 tab：${bad.map((g) => g.version).join(', ')}` : ''),
   );
+  // 顺序错了要让 `pnpm check:render` 真的失败，否则它永远只是打印一段日志。
+  if (bad.length > 0) process.exitCode = 1;
 }
 
 void main();

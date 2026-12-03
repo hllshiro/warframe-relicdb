@@ -86,8 +86,6 @@ func (c *Checker) Report(w io.Writer) {
 type Options struct {
 	// TempDir 给需要落盘的检查项做临时文件用，调用方传 os.TempDir()。
 	TempDir string
-	// SkipGUI 为真时跳过需要真实窗口的检查项（无桌面环境里没有窗口可建）。
-	SkipGUI bool
 	// Data 是内嵌数据源，根目录必须是 data/（main 用 fs.Sub(embedFS, "data") 拿到）。
 	// 为空时依赖数据的检查项直接判失败，而不是悄悄跳过。
 	Data fs.FS

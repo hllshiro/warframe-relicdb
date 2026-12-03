@@ -120,10 +120,10 @@ api.php?action=query&titles=<英文页名, 用 | 分隔>&redirects=1&format=json
 # 然后把 %AppData%\WarframeRelicDB\data\*.json 拷回 data/。
 node scripts/locale-check.ts   # 断言中文名策略没被破坏
 node scripts/smoke-test.ts     # 断言 relics.json 的 *CN 字段与 names.json 一致
-go test ./...                  # 黄金测试：管线产出与仓库基线逐字节等价
+go test ./...                  # 黄金测试：语义级全字段比对（忽略 meta.generatedAt）
 ```
 
-改完仓库里的 `data/*.json` 后重跑 `go test ./...`（黄金测试逐字节比对管线产出）与 `node scripts/smoke-test.ts`。应用内同步写的是 `%AppData%\WarframeRelicDB\data\`，改仓库基线要手工拷回（见 [数据来源与管线](01-数据来源与管线.md) 第 5 节）。
+改完仓库里的 `data/*.json` 后重跑 `go test ./...`（黄金测试做语义级全字段比对，忽略 `meta.generatedAt`）与 `node scripts/smoke-test.ts`。应用内同步写的是 `%AppData%\WarframeRelicDB\data\`，改仓库基线要手工拷回（见 [数据来源与管线](01-数据来源与管线.md) 第 5 节）。
 
 ---
 

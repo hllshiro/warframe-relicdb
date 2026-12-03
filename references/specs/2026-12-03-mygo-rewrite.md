@@ -209,8 +209,8 @@ export function on<T>(event: string, fn: (v: T) => void): () => void
 **黄金测试（唯一的正确性门槛）**：
 
 ```
-go run ./cmd/pipeline -offline -out .spike/out   # 从 data/raw/*.lua + fixtures 离线重算
-→ 与仓库里的 data/relics.json、data/versions.json、data/names.json 深度相等（忽略 meta.generatedAt / generatedBy）
+go test ./internal/pipeline/...   # 黄金测试：从 data/raw/*.lua + fixtures 离线重算
+→ 与仓库里的 data/relics.json、data/versions.json、data/names.json 语义级全字段相等（忽略 meta.generatedAt）
 ```
 
 必须先做到 0 差异，才允许删除 TS 版脚本。
@@ -270,8 +270,8 @@ go build -trimpath -tags mygo_noinspector -ldflags "-s -w -X main.appVersion=$v"
 **发版流程**（保持既有铁律：CHANGELOG + tag）：
 
 1. 改 `version.json` + `CHANGELOG.md` 新段。
-2. `node scripts/build-local.ts` → `go build ...` → `dist/WarframeRelicDB-v<版本>.exe`。
-3. `node scripts/desktop-check.ts`（改为跑新 exe 的 `--selftest`）。
+2. `node scripts/build-local.ts` → `go build ...` → `release/WarframeRelicDB-v<版本>.exe`。
+3. `node scripts/app-check.ts`（跑新 exe 的 `--selftest`，末行 `RESULT OK`）。
 4. `node scripts/release.ts` 或手动 `git commit` + `git tag -a`。
 
 **体积预期**：Go 静态 ~4MB + 前端 ~0.5MB + gzip 数据 ~0.25MB ≈ **5–6MB**（对比现状 1.4MB）。用户已接受该代价。
@@ -297,7 +297,7 @@ go build -trimpath -tags mygo_noinspector -ldflags "-s -w -X main.appVersion=$v"
 | 前端静态 | 保留 `scripts/smoke-test.ts`（43 项）/`locale-check.ts`（48 项）/`render-check.ts`（59 项），只读 JSON 与源码，不依赖服务端 | 全绿 |
 | 人工 | 用户实际打开 exe 验收窗口、样式、交互 | 用户确认 |
 
-`--selftest` 的设计要点：`mygo.SetPath(PathUserData, 临时目录)` 把存储重定向到临时目录，跑完即删，不污染真实数据；不创建窗口，因此不需要图形会话。
+`--selftest` 的设计要点：`main` 把 `selftest.Options{TempDir: os.TempDir(), Data: 内嵌 dataFS}` 传进去，需要落盘的检查项各自 `os.MkdirTemp(opts.TempDir, ...)` 建临时目录、跑完即删，不污染真实数据；不创建窗口，因此不需要图形会话。
 
 ## 15. 风险与对策
 
@@ -319,7 +319,7 @@ go build -trimpath -tags mygo_noinspector -ldflags "-s -w -X main.appVersion=$v"
 | **M0 脚手架** | `go.mod`、`main.go`（App.SetName、SetFrontend、Bind 一个 `Ping`）、嵌入一个占位 `dist/` | `go build` 出 exe，双击能开窗口并显示现有前端首页 |
 | **M1 只读** | `internal/dataset` 内嵌并解析 `data/*.json`、`API.Dataset/Status/Versions`、前端 `bridge.ts` + `api.ts` 改造 | 四个视图在真实 exe 里正常渲染，数据与现在一致 |
 | **M2 存储** | `internal/owns`、`API.Owns/SetOwn/Clear/Export/Import`、前端 `owns.ts` 重写、`OwnsChanged` 事件 | 部件数量可标记；**关掉 exe 再开，数据仍在**；`--selftest` 覆盖重启持久化 |
-| **M3 管线** | `internal/pipeline` 四个文件、`cmd/pipeline`、黄金测试 | 离线重算与仓库数据 0 差异 |
+| **M3 管线** | `internal/pipeline` 四个文件、`internal/selftest` 的离线重算检查、黄金测试 | 离线重算与仓库数据 0 差异 |
 | **M4 设置页** | `/settings` 五个分区、同步按钮与进度事件 | 点按钮能真的更新数据；中文名只能导入快照 |
 | **M5 清理发版** | 删 `desktop/`、`server/`、TS 管线；更新 `references/`、`README`、`CHANGELOG` | v2.0.0 exe + tag；文档与代码一致 |
 

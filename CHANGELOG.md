@@ -21,6 +21,47 @@
 
 ---
 
+## [2.0.1] - 2026-12-03
+
+**数据安全补丁**：修掉评审复现的两条静默丢数据路径。「不丢用户数据」是这次换框架的
+唯一理由，这两条必须先修。
+
+### 修复
+
+- **主文件缺失时也会回看 `.bak`**：`owns.json` 不存在（被手工删/移、清理 AppData，或上次
+  启动从备份恢复后没回写）不再直接以空库启动；只要 `.bak` 能解析且有条目就采用，并**立即
+  回写主文件**。`Open` 从备份恢复成功后同样立即持久化，消掉「界面有数据、磁盘上只有备份」
+  的窗口期。
+- **导入空备份不再清空记录**：`{"entries":[]}` 这类合法空文档以前能通过校验，`replace`
+  会把全部记录写成空却报「已取消导入」。现在按解析后的条目数判断，`replace` / `merge`
+  遇到空备份都拒绝写盘并返回明确的中文错误；前端零计数时如实说「没有写入任何记录」。
+- **版本索引同步后立即刷新**：设置页同步 `versions` 成功后强制重载版本索引（此前
+  `loadVersions()` 命中缓存直接返回，「按版本」视图要重启才更新）。
+- **缺 WebView2 Runtime 不再「双击没反应」**：启动时探测 `mygo.WebViewAvailable()`，
+  不可用就弹原生中文对话框说明（Windows 11 自带；更早系统需安装 WebView2 Runtime）后
+  正常退出。
+
+### 变更
+
+- `owns.Snapshot` 新增 `recovered` 字段（`backup` / `corrupt` / 空）：本次启动发生过备份
+  恢复时，设置页「已拥有」与「已拥有」面板显示一次性黄色提示，可关闭。前端契约同步
+  `shared/types.ts`。
+- `ImportOwns` 用户取消对话框时返回 `canceled: true`，与「备份里没有任何记录」（错误）
+  区分开，界面不再把两者混为一谈。
+- 删除死代码：`src/core/owns.ts` 的 `partFilledOf()` / `itemComplete()` 与
+  `selftest.Options.SkipGUI`。
+- `scripts/render-check.ts` 顺序有误时以非零码退出，`pnpm check:render` 不再永远「成功」。
+
+### 文档
+
+- README 补「需要 WebView2 Runtime（Win11 自带）」；`-ldflags` 示例补
+  `-X github.com/egoist/mygo.production=1`；`relics.json` 大小改为实测 3,460,758 B。
+- 4 处「黄金测试逐字节比对」改为「语义级全字段比对（忽略 `generatedAt`）」；删掉不存在的
+  `mygo.SetPath`、`scripts/desktop-check.ts`、`cmd/pipeline` 说法；`merge` 措辞改为
+  「只补更大的值」。
+
+---
+
 ## [2.0.0] - 2026-12-03
 
 **架构重写**：后端、数据管线与窗口壳全部从「Node HTTP 服务 + C# WebView2 壳」换成
