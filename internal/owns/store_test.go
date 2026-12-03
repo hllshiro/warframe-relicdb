@@ -525,3 +525,197 @@ func TestImportInvalidMode(t *testing.T) {
 		t.Errorf("非法 mode 不应改动数据，实际有 %d 条", got)
 	}
 }
+
+// TestOpenMissingMainFileRecoversFromBackup 主文件被删掉但 .bak 还在时，Open
+// 必须采用备份并立刻把主文件回写；只恢复内存不落盘的话，用户下次启动看到
+// 的就是空库，磁盘上那份好备份再也不会被自动读到（v2.0.0 的第一条静默丢
+// 数据路径）。
+func TestOpenMissingMainFileRecoversFromBackup(t *testing.T) {
+	s, dir := newStore(t)
+	mustSet(t, s, "Ash Prime", "Blueprint", 1)
+	mustSet(t, s, "Mesa Prime", "Chassis", 1)
+	// .bak 是「上一次写入之前」的主文件快照：再改一次计数（不增删记录），
+	// 让 .bak 里正好是两条记录 Ash=1 / Mesa=1。
+	mustSet(t, s, "Ash Prime", "Blueprint", 2)
+
+	path := s.Path()
+	if err := os.Remove(path); err != nil {
+		t.Fatalf("删除主文件失败：%v", err)
+	}
+
+	s2, err := Open(dir)
+	if err != nil {
+		t.Fatalf("主文件缺失且有备份时 Open 不应报错：%v", err)
+	}
+	c := snapshotCounts(t, s2)
+	if len(c) != 2 {
+		t.Fatalf("从备份恢复后有 %d 条记录，想要 2：%v", len(c), c)
+	}
+	if c["Ash Prime|Blueprint"] != 1 || c["Mesa Prime|Chassis"] != 1 {
+		t.Errorf("恢复的计数 = %v，想要 Ash=1 / Mesa=1", c)
+	}
+	if got := s2.Snapshot().Recovered; got != RecoveredBackup {
+		t.Errorf("Snapshot.Recovered = %q，想要 %q", got, RecoveredBackup)
+	}
+
+	// 恢复后主文件必须已经落盘；再 Open 一次仍是这两条（旧实现整段丢失）。
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatalf("恢复后主文件应已回写，读取失败：%v", err)
+	}
+	if _, err := parseDocument(raw); err != nil {
+		t.Fatalf("恢复后回写的主文件不可解析（%v）：%s", err, raw)
+	}
+	s3, err := Open(dir)
+	if err != nil {
+		t.Fatalf("回写后重新 Open 失败：%v", err)
+	}
+	if got := len(snapshotCounts(t, s3)); got != 2 {
+		t.Errorf("回写后重新 Open 有 %d 条记录，想要 2", got)
+	}
+	if got := s3.Snapshot().Recovered; got != "" {
+		t.Errorf("正常读取时 Recovered = %q，想要空", got)
+	}
+}
+
+// TestRecoverFromBackupWritesMainFile 主文件损坏、.bak 可用时，恢复成功后必须
+// 立即持久化主文件，而不是等用户下一次录入（窗口期里退出会再次丢数据）。
+func TestRecoverFromBackupWritesMainFile(t *testing.T) {
+	s, dir := newStore(t)
+	mustSet(t, s, "Ash Prime", "Blueprint", 1)
+	mustSet(t, s, "Mesa Prime", "Chassis", 1)
+
+	path := s.Path()
+	if err := os.WriteFile(path, []byte("{{{ 坏掉的字节"), 0o644); err != nil {
+		t.Fatalf("写坏主文件失败：%v", err)
+	}
+
+	s2, err := Open(dir)
+	if err != nil {
+		t.Fatalf("主文件损坏且有备份时 Open 不应报错：%v", err)
+	}
+	if got := s2.Snapshot().Recovered; got != RecoveredBackup {
+		t.Errorf("Snapshot.Recovered = %q，想要 %q", got, RecoveredBackup)
+	}
+
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatalf("恢复后主文件应已回写，读取失败：%v", err)
+	}
+	doc, err := parseDocument(raw)
+	if err != nil {
+		t.Fatalf("恢复后回写的主文件不可解析（%v）：%s", err, raw)
+	}
+	// .bak 保存的是上一版：只有第一次写入的 Ash=1。
+	if len(doc.entries) != 1 || doc.entries[0].Key != "Ash Prime|Blueprint" || doc.entries[0].Count != 1 {
+		t.Errorf("回写的主文件 entries = %+v，想要只有 Ash Prime|Blueprint=1", doc.entries)
+	}
+
+	// 不依赖再次恢复：直接重开必须读到回写后的内容。
+	s3, err := Open(dir)
+	if err != nil {
+		t.Fatalf("回写后重新 Open 失败：%v", err)
+	}
+	if got := s3.Snapshot().Recovered; got != "" {
+		t.Errorf("正常读取时 Recovered = %q，想要空", got)
+	}
+	if got := len(snapshotCounts(t, s3)); got != 1 {
+		t.Errorf("回写后重新 Open 有 %d 条记录，想要 1", got)
+	}
+}
+
+// TestImportRejectsEmptyReplace replace 导入一份 entries 为空的合法文档时，必须
+// 报错且主文件字节不变——旧实现会静默清空全部记录并返回 0/0/0，界面显示
+// 「已取消导入」（v2.0.0 的第二条静默丢数据路径）。
+func TestImportRejectsEmptyReplace(t *testing.T) {
+	s, dir := newStore(t)
+	mustSet(t, s, "Ash Prime", "Blueprint", 2)
+	mustSet(t, s, "Mesa Prime", "Chassis", 1)
+
+	path := s.Path()
+	before, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatalf("读取导入前的主文件失败：%v", err)
+	}
+
+	res, err := s.Import(strings.NewReader(`{"entries":[]}`), "replace")
+	if err == nil {
+		t.Fatalf("replace 导入空 entries 必须返回错误，实际 res = %+v", res)
+	}
+	for _, want := range []string{"没有任何记录", "拒绝替换"} {
+		if !strings.Contains(err.Error(), want) {
+			t.Errorf("错误信息应包含 %q，实际：%v", want, err)
+		}
+	}
+	if res != (ImportResult{}) {
+		t.Errorf("拒绝导入时 ImportResult = %+v，想要零值", res)
+	}
+
+	after, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatalf("读取导入后的主文件失败：%v", err)
+	}
+	if !bytes.Equal(before, after) {
+		t.Errorf("被拒绝的导入不能改动主文件：\n前 %s\n后 %s", before, after)
+	}
+	if got := len(snapshotCounts(t, s)); got != 2 {
+		t.Errorf("被拒绝的导入不能清空内存记录，实际有 %d 条", got)
+	}
+
+	s2, err := Open(dir)
+	if err != nil {
+		t.Fatalf("重新 Open 失败：%v", err)
+	}
+	if got := len(snapshotCounts(t, s2)); got != 2 {
+		t.Errorf("重新 Open 后应仍是 2 条，实际 %d 条", got)
+	}
+}
+
+// TestImportRejectsEmptyMerge merge 导入空文档同样必须报错且不写盘：不能报
+// 「成功导入 0 条」让用户以为做了一次有效合并。两种历史形状的空文档都要拒。
+func TestImportRejectsEmptyMerge(t *testing.T) {
+	for _, in := range []string{`{"entries":[]}`, `{"entries":{}}`} {
+		s, dir := newStore(t)
+		mustSet(t, s, "Ash Prime", "Blueprint", 2)
+		mustSet(t, s, "Mesa Prime", "Chassis", 1)
+
+		path := s.Path()
+		before, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatalf("%s：读取导入前的主文件失败：%v", in, err)
+		}
+
+		res, err := s.Import(strings.NewReader(in), "merge")
+		if err == nil {
+			t.Fatalf("%s：merge 导入空 entries 必须返回错误，实际 res = %+v", in, res)
+		}
+		if !strings.Contains(err.Error(), "没有任何记录") {
+			t.Errorf("%s：错误信息应说明没有记录，实际：%v", in, err)
+		}
+		if !strings.Contains(err.Error(), "合并") {
+			t.Errorf("%s：merge 的错误信息应说明没有可合并内容，实际：%v", in, err)
+		}
+		if res != (ImportResult{}) {
+			t.Errorf("%s：拒绝导入时 ImportResult = %+v，想要零值", in, res)
+		}
+
+		after, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatalf("%s：读取导入后的主文件失败：%v", in, err)
+		}
+		if !bytes.Equal(before, after) {
+			t.Errorf("%s：被拒绝的 merge 不能改动主文件：\n前 %s\n后 %s", in, before, after)
+		}
+		if got := len(snapshotCounts(t, s)); got != 2 {
+			t.Errorf("%s：被拒绝的 merge 不能改动内存记录，实际有 %d 条", in, got)
+		}
+
+		s2, err := Open(dir)
+		if err != nil {
+			t.Fatalf("%s：重新 Open 失败：%v", in, err)
+		}
+		if got := len(snapshotCounts(t, s2)); got != 2 {
+			t.Errorf("%s：重新 Open 后应仍是 2 条，实际 %d 条", in, got)
+		}
+	}
+}

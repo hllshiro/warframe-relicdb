@@ -45,6 +45,12 @@ const (
 	// 导入模式。
 	modeMerge   = "merge"
 	modeReplace = "replace"
+
+	// 本次启动的恢复来源，随 Snapshot 交给界面做一次性提示。
+	// RecoveredBackup：主文件缺失或损坏，数据来自 .bak。
+	// RecoveredCorrupt：主文件损坏且 .bak 不可用，坏文件已改名留档、以空库启动。
+	RecoveredBackup  = "backup"
+	RecoveredCorrupt = "corrupt"
 )
 
 // Entry 是一条拥有记录。Key 形如 `Ash Prime|Blueprint`（与前端 partKey 一致）。
@@ -56,17 +62,26 @@ type Entry struct {
 
 // Snapshot 是给界面看的存储快照。Engine 固定为 "file"。
 // Counts 是副本，调用方随便改都碰不到 Store 内部状态。
+//
+// Recovered 说明本次启动的数据来源：空字符串表示主文件正常读取，
+// "backup" 表示主文件缺失/损坏后从 .bak 恢复，"corrupt" 表示坏文件已改名留档、
+// 本次以空库启动。界面据此显示一次性提示，避免恢复悄悄发生。
 type Snapshot struct {
-	Engine string         `json:"engine"`
-	Path   string         `json:"path"`
-	Counts map[string]int `json:"counts"`
+	Engine    string         `json:"engine"`
+	Path      string         `json:"path"`
+	Counts    map[string]int `json:"counts"`
+	Recovered string         `json:"recovered"`
 }
 
 // ImportResult 是一次导入的统计。
+//
+// Canceled 只由对话框层（api.ImportOwns）填写：用户取消选择文件时为 true，
+// 此时统计全为 0。Store.Import 自己不设置它——取消是 UI 事件，不是存储事件。
 type ImportResult struct {
-	Added       int `json:"added"`
-	Overwritten int `json:"overwritten"`
-	Skipped     int `json:"skipped"`
+	Added       int  `json:"added"`
+	Overwritten int  `json:"overwritten"`
+	Skipped     int  `json:"skipped"`
+	Canceled    bool `json:"canceled"`
 }
 
 // document 是 owns.json 与导出文件的共同形状。字段顺序固定，entries 按 key
@@ -112,17 +127,22 @@ type Store struct {
 	// 或从 .bak 恢复时都是 false：下一次写入会跳过备份，避免拿坏文件覆盖
 	// 唯一一份好备份。
 	valid bool
+	// recovered 记录本次启动的恢复来源（见 Snapshot.Recovered）。
+	recovered string
 }
 
 /* ---------------- 打开与自愈 ---------------- */
 
-// Open 打开 dir 下的 owns.json。目录不存在会创建；主文件不存在则得到空库。
+// Open 打开 dir 下的 owns.json。目录不存在会创建；主文件不存在则先尝试
+// .bak，只有连备份也不可用时才得到空库。
 //
 // 只有「路径本身不可用」（比如 owns.json 被占成目录、没有读权限、建目录失败）
 // 才返回错误。文件内容损坏一律自愈，绝不返回错误：
-//  1. 主文件解析失败 → 读 <主文件>.bak；
-//  2. .bak 能解析 → 用它的数据继续，主文件留待下一次写入覆盖；
-//  3. .bak 也解析失败或不存在 → 把主文件改名成 owns.json.corrupt-<时间戳>
+//  1. 主文件不存在（首次启动、被用户删掉或移走）→ 读 <主文件>.bak；
+//     恢复成功后立刻把主文件回写一份，避免下次启动又看不到数据；
+//  2. 主文件解析失败 → 读 <主文件>.bak；
+//  3. .bak 能解析 → 用它的数据继续，并立刻回写主文件；
+//  4. .bak 也解析失败或不存在 → 把主文件改名成 owns.json.corrupt-<时间戳>
 //     留档，以空库启动。
 func Open(dir string) (*Store, error) {
 	if dir == "" {
@@ -143,8 +163,10 @@ func Open(dir string) (*Store, error) {
 		if !errors.Is(err, fs.ErrNotExist) {
 			return nil, fmt.Errorf("读取拥有记录 %s 失败：%w", s.path, err)
 		}
-		// 首次启动：没有文件，不创建空文件（留给第一次 Set）。
-		s.stamp = now()
+		// 主文件不在了：可能是首次启动，也可能是用户清理 AppData/换目录时
+		// 删掉或移走了它，而 .bak 还在。不查备份会让磁盘上唯一一份好备份
+		// 永远读不到（v2.0.0 的静默丢数据路径）。
+		s.recoverMissingMain()
 		return s, nil
 	}
 	if info.IsDir() {
@@ -173,20 +195,36 @@ func Open(dir string) (*Store, error) {
 	return s.recover(err), nil
 }
 
+// recoverMissingMain 处理「主文件不存在」：.bak 能解析就采用它并立即回写
+// 主文件；备份也不可用时维持首次启动的空库行为（不创建空文件，留给第一次
+// Set），保持 TestOpenMissingFileStartsEmpty 约定的目录干净。
+func (s *Store) recoverMissingMain() {
+	if !s.restoreFromBackup() {
+		s.stamp = now()
+		return
+	}
+	if err := s.persistRecovered(); err != nil {
+		log.Printf("owns: 主文件 %s 缺失，已从备份恢复 %d 条记录，但回写主文件失败（本次读写仍正常）：%v",
+			s.path, len(s.counts), err)
+		return
+	}
+	log.Printf("owns: 主文件 %s 缺失，已从备份 %s 恢复 %d 条记录，并已回写主文件",
+		s.path, s.path+backupSuffix, len(s.counts))
+}
+
 // recover 在主文件损坏后尝试恢复：先 .bak，再改名留档并以空库启动。
 func (s *Store) recover(parseErr error) *Store {
-	bakPath := s.path + backupSuffix
-	rawBak, err := os.ReadFile(bakPath)
-	if err == nil {
-		doc, bakErr := parseDocument(rawBak)
-		if bakErr == nil {
-			s.apply(doc)
-			log.Printf("owns: 已从备份 %s 恢复 %d 条记录", bakPath, len(s.counts))
+	if s.restoreFromBackup() {
+		// 恢复成功也必须立刻落盘：只装进内存的话，用户不改任何东西就退出，
+		// 下次启动主文件仍然缺失/损坏，这份备份又得重新冒险读一遍。
+		if err := s.persistRecovered(); err != nil {
+			log.Printf("owns: 已从备份 %s 恢复 %d 条记录，但回写主文件 %s 失败（本次读写仍正常）：%v",
+				s.path+backupSuffix, len(s.counts), s.path, err)
 			return s
 		}
-		log.Printf("owns: 备份 %s 也解析失败（%v）", bakPath, bakErr)
-	} else if !errors.Is(err, fs.ErrNotExist) {
-		log.Printf("owns: 读取备份 %s 失败：%v", bakPath, err)
+		log.Printf("owns: 主文件 %s 损坏，已从备份 %s 恢复 %d 条记录，并已回写主文件",
+			s.path, s.path+backupSuffix, len(s.counts))
+		return s
 	}
 
 	// 时间戳取纳秒精度：同一秒内连着损坏两次也不会互相覆盖留档。
@@ -196,8 +234,46 @@ func (s *Store) recover(parseErr error) *Store {
 	} else {
 		log.Printf("owns: 坏文件已改名为 %s，本次以空库启动（原错误：%v）", corruptPath, parseErr)
 	}
+	s.recovered = RecoveredCorrupt
 	s.stamp = now()
 	return s
+}
+
+// restoreFromBackup 尝试把 .bak 装进 Store。成功时返回 true 并标记
+// Snapshot.Recovered="backup"；失败（不存在 / 读不了 / 解析不了）返回 false，
+// 由调用方决定留档并以空库启动。
+func (s *Store) restoreFromBackup() bool {
+	bakPath := s.path + backupSuffix
+	raw, err := os.ReadFile(bakPath)
+	if err != nil {
+		if !errors.Is(err, fs.ErrNotExist) {
+			log.Printf("owns: 读取备份 %s 失败：%v", bakPath, err)
+		}
+		return false
+	}
+	doc, err := parseDocument(raw)
+	if err != nil {
+		log.Printf("owns: 备份 %s 也解析失败（%v）", bakPath, err)
+		return false
+	}
+	s.apply(doc)
+	s.recovered = RecoveredBackup
+	return true
+}
+
+// persistRecovered 把刚恢复的内存状态立即写成主文件，成功后视为磁盘有效。
+//
+// 只允许在 Open 阶段调用（尚未发布给其他 goroutine，不需要加锁）。
+func (s *Store) persistRecovered() error {
+	data, err := s.marshalLocked(s.stamp)
+	if err != nil {
+		return err
+	}
+	if err := writeAtomic(s.path, data); err != nil {
+		return err
+	}
+	s.valid = true
+	return nil
 }
 
 // apply 把解析结果装进 Store（只在 Open 阶段调用，还没有并发）。
@@ -227,7 +303,7 @@ func (s *Store) Snapshot() Snapshot {
 	for key, count := range s.counts {
 		counts[key] = count
 	}
-	return Snapshot{Engine: EngineFile, Path: s.path, Counts: counts}
+	return Snapshot{Engine: EngineFile, Path: s.path, Counts: counts, Recovered: s.recovered}
 }
 
 // Path 返回主文件路径（固定不变，无需加锁）。
@@ -445,6 +521,16 @@ func (s *Store) Import(r io.Reader, mode string) (ImportResult, error) {
 	entries, invalid, err := parseEntries(doc.Entries)
 	if err != nil {
 		return ImportResult{}, fmt.Errorf("解析 entries 失败：%w", err)
+	}
+	// 空文档判定必须看解析后的条目数：{"entries":[]} 是合法 JSON，但没有任何
+	// 记录。replace 空文档会把全部记录清空，而界面把 0/0/0 显示成「已取消导入」，
+	// 于是用户看到「没导入」、磁盘却已经空了（v2.0.0 的第二条丢数据路径）。
+	// merge 空文档同样没有可合并内容，一并拒绝，避免「成功导入 0 条」的误导。
+	if len(entries) == 0 {
+		if mode == modeReplace {
+			return ImportResult{}, errors.New("这份备份里没有任何记录，已拒绝替换")
+		}
+		return ImportResult{}, errors.New("这份备份里没有任何记录，没有需要合并的内容")
 	}
 
 	s.mu.Lock()

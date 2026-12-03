@@ -620,7 +620,8 @@ func (a *API) ExportOwns(ctx context.Context) (string, error) {
 }
 
 // ImportOwns 弹原生打开对话框选一个 JSON 备份，按 mode（merge 或 replace）导入，
-// 返回导入统计；用户取消时返回全 0 的结果且不报错。
+// 返回导入统计；用户取消时返回 Canceled=true 的空结果且不报错，让界面能把
+// 「取消」和「导入了一份空备份」（Store 会报错）区分开。
 //
 // 导入成功写盘后广播 owns:changed。
 func (a *API) ImportOwns(ctx context.Context, mode string) (owns.ImportResult, error) {
@@ -642,7 +643,7 @@ func (a *API) ImportOwns(ctx context.Context, mode string) (owns.ImportResult, e
 		return owns.ImportResult{}, fmt.Errorf("打开文件对话框失败：%w", err)
 	}
 	if len(paths) == 0 {
-		return owns.ImportResult{}, nil // 用户取消，不是错误
+		return owns.ImportResult{Canceled: true}, nil // 用户取消，不是错误
 	}
 
 	f, err := os.Open(paths[0])
