@@ -15,6 +15,7 @@
 import { existsSync } from 'node:fs';
 import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 
@@ -348,6 +349,104 @@ async function main(): Promise<void> {
       !/'\/api'\s*:/.test(viteSrc) && !/changeOrigin/.test(viteSrc),
       'vite.config.ts 里不该再有 proxy 条目',
     );
+  }
+
+  console.log('\n[9] 页内查找（Ctrl+F）');
+  {
+    const findPath = path.join(ROOT, 'src', 'core', 'find.ts');
+    check('src/core/find.ts 存在', existsSync(findPath));
+    const findSrc = existsSync(findPath) ? await readFile(findPath, 'utf8') : '';
+    check(
+      '高亮用 CSS Custom Highlight API，不改 DOM',
+      /CSS/.test(findSrc) && /highlights/.test(findSrc) && /createRange/.test(findSrc),
+      '插 <mark> 会和 Vue 的 patch 打架',
+    );
+    check(
+      '没有在查找实现里改写页面 DOM',
+      !/innerHTML|insertAdjacentHTML|appendChild|replaceChild/.test(findSrc),
+    );
+    check('Ctrl+F 与 F3 已监听', /'f'/.test(findSrc) && /F3/.test(findSrc));
+    check('Esc 在捕获阶段先关查找条', /addEventListener\('keydown', onKeydown, true\)/.test(findSrc));
+
+    const appSrc = await readFile(path.join(ROOT, 'src', 'App.vue'), 'utf8');
+    check('App.vue 装了 useCtrlFFind 并渲染 FindBar', /useCtrlFFind\(\)/.test(appSrc) && /<FindBar \/>/.test(appSrc));
+
+    const findBarSrc = await readFile(path.join(ROOT, 'src', 'components', 'FindBar.vue'), 'utf8');
+    check('查找条自身带 data-find-skip', /data-find-skip/.test(findBarSrc));
+    check('查找条有上一个/下一个', /next\(-1\)/.test(findBarSrc) && /next\(1\)/.test(findBarSrc));
+
+    const styleSrc = await readFile(path.join(ROOT, 'src', 'style.css'), 'utf8');
+    check(
+      '高亮样式齐全（全部 + 当前）',
+      /::highlight\(relicdb-find-all\)/.test(styleSrc) && /::highlight\(relicdb-find-current\)/.test(styleSrc),
+    );
+
+    // 用真模块验匹配逻辑（matchOffsets 是纯函数，不碰 DOM）。
+    // 必须走动态路径 + new Function，否则 tsc 会把 src/ 拖进 node 项目。
+    const load = new Function('p', 'return import(p)') as (p: string) => Promise<{ matchOffsets: (t: string, n: string) => Array<{ at: number; len: number }> }>;
+    const mod = await load(pathToFileURL(findPath).href);
+    const cases: Array<[string, string, number[]]> = [
+      ['迅发电浆炮 Prime 枪托，迅发电浆炮 Prime 蓝图', '迅发电浆炮', [0, 15]],
+      ['Acceltra Prime acceltra PRIME', 'acceltra', [0, 15]],
+      ['Lith A1 / 古纪 A1', 'a1', [5, 13]],
+      ['没有这个词', 'zzz', []],
+      // 空查找词最容易写成死循环（indexOf('') 恒返回 0，步进 0），必须直接返回空
+      ['同一处不重复计', '', []],
+    ];
+    const bad = cases.filter(([text, needle, want]) => {
+      const got = mod.matchOffsets(text, needle).map((m) => m.at);
+      return JSON.stringify(got) !== JSON.stringify(want);
+    });
+    check(
+      'matchOffsets 匹配正确（大小写、中文、编号、空词）',
+      bad.length === 0,
+      bad.map(([t, n]) => `${n} in ${t}`).join('；'),
+    );
+    check('matchOffsets 命中长度等于查找词长度', mod.matchOffsets('aaaa', 'aa').every((m) => m.len === 2));
+  }
+
+  console.log('\n[10] 中英之间必须有且只有一个空格（Prime 物品名）');
+  {
+    const tight = /[\u3400-\u9fff][A-Za-z0-9]|[A-Za-z0-9][\u3400-\u9fff]/;
+    const relics = JSON.parse(await readFile(path.join(ROOT, 'data', 'relics.json'), 'utf8')) as {
+      items: Array<{
+        item: string;
+        itemCN: string | null;
+        parts: Array<{ partCN: string; fullCN: string | null }>;
+      }>;
+      relics: Array<{ drops: Array<{ itemCN: string | null; partCN: string; fullCN: string | null }> }>;
+    };
+    const badItems = relics.items.filter((it) => it.itemCN && tight.test(it.itemCN)).map((it) => `${it.item} → ${it.itemCN}`);
+    check('物品中文名中英之间有空格', badItems.length === 0, badItems.slice(0, 5).join('；'));
+
+    const badParts = relics.items
+      .flatMap((it) => it.parts.map((p) => ({ it: it.item, partCN: p.partCN, fullCN: p.fullCN })))
+      .filter((p) => tight.test(p.partCN) || (p.fullCN !== null && tight.test(p.fullCN)));
+    check(
+      '部件名与全名中英之间有空格',
+      badParts.length === 0,
+      badParts
+        .slice(0, 5)
+        .map((p) => `${p.it} → ${p.fullCN ?? p.partCN}`)
+        .join('；'),
+    );
+
+    const badDrops = relics.relics
+      .flatMap((r) => r.drops)
+      .filter((d) => (d.itemCN !== null && tight.test(d.itemCN)) || tight.test(d.partCN) || (d.fullCN !== null && tight.test(d.fullCN)));
+    check('掉落里的物品/部件中文名同样带空格', badDrops.length === 0, `${badDrops.length} 处`);
+
+    const names = JSON.parse(await readFile(path.join(ROOT, 'data', 'names.json'), 'utf8')) as {
+      items: Record<string, string>;
+    };
+    const badNames = Object.entries(names.items).filter(([, cn]) => tight.test(cn));
+    check('data/names.json 里的中文名同样带空格', badNames.length === 0, badNames.slice(0, 3).map(([en, cn]) => `${en} → ${cn}`).join('；'));
+
+    const pipelines = ['names.go', 'relics.go']
+      .map((f) => path.join(ROOT, 'internal', 'pipeline', f))
+      .filter((p) => existsSync(p));
+    const pipelineSrc = (await Promise.all(pipelines.map((p) => readFile(p, 'utf8')))).join('\n');
+    check('空格由管线统一补齐（spacedCN）', /func spacedCN\(/.test(pipelineSrc) && /spacedCN\(/.test(pipelineSrc));
   }
 
   console.log(`\n结果：${pass} 通过 / ${fail} 失败`);
