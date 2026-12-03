@@ -525,7 +525,7 @@ git commit -m "feat(go): 已拥有存储，原子写与损坏自愈"
 - 产出：事件 `owns:changed`（`mygo.NewEvent[owns.Snapshot]("owns:changed")`），`SetOwn`/`ClearOwns`/`ImportOwns` 成功后 `Broadcast`。
 - 前端 `src/core/owns.ts` 的导出名**全部保持**：`PART_NEED`、`partKey`、`ownCounts`、`ownEngine`、`initOwns`、`flush`、`ownCount`、`setOwn`、`bumpOwn`、`partFilled`、`itemOwned`、`itemComplete`、`ownedEntryCount`、`ownedItemCount`、`exportOwns`、`importOwns`、`clearOwns`、`OwnEntry`、`OwnProgress`、`OwnsBackup`、`ImportResult`。
 - **允许改的两个签名（并同步改调用点）**：
-  - `ownEngine` 的类型从 `'indexedDB' | 'localStorage' | 'memory'` 收窄为 `'file' | 'memory'`（无桥时才 `'memory'`）。
+  - `ownEngine` 的类型从 `'indexedDB' | 'localStorage' | 'memory'` 收窄为 **`'file' | 'unavailable'`**。**不保留任何内存兜底**：无桥（不在桌面版里跑）或 `owns.Open` 失败时一律是 `'unavailable'`，前端必须显示原因并禁用控件 —— 一个只在内存里记的「已拥有」会在重启后静默清空，正是本次要根治的问题。
   - `exportOwns(): Promise<void>`（Go 侧弹原生保存对话框并写文件，前端只负责提示成功/失败）、`importOwns(mode: 'merge' | 'replace'): Promise<ImportResult>`（不再接收原始 JSON 字符串，`<input type="file">` 整个删掉）、`clearOwns(): Promise<void>`。
   - 调用点只有 `OwnPanel.vue`；改完 `grep -rn "importOwns(\|exportOwns(" src` 确认没有第二个形态。
 
@@ -549,7 +549,7 @@ func TestOwnsEngineIsFile(t *testing.T)  // Snapshot().Engine == "file"
 
 - [ ] **步骤 5：重写 `src/core/owns.ts`**
 
-对外 API 不变，内部改为：`initOwns()` → `call<Snapshot>('API.Owns')` 填 `ownCounts`，并 `on('owns:changed', ...)` 更新；`setOwn(item, part, count)` 先乐观更新本地 `Map`（`new Map()` 换引用保响应式），再 `call('API.SetOwn', item, part, count)`，失败则回滚并 `console.error`；`ownEngine` 固定 `'file'`（无桥时 `'memory'`）。`flush()` 保留为空实现（兼容旧调用点）。删掉 IndexedDB/localStorage 全部代码。
+对外 API 不变，内部改为：`initOwns()` → `call<Snapshot>('API.Owns')` 填 `ownCounts`，并 `on('owns:changed', ...)` 更新；`setOwn(item, part, count)` 先乐观更新本地 `Map`（`new Map()` 换引用保响应式），再 `call('API.SetOwn', item, part, count)`，失败则回滚并把错误写进 `ownsError`；`ownEngine` 固定 `'file'`，无桥或 `owns.Open` 失败时为 `'unavailable'`（没有内存兜底）。`flush()` 保留为空实现（兼容旧调用点）。删掉 IndexedDB/localStorage 全部代码。
 
 - [ ] **步骤 6：改 `OwnPanel.vue`**
 
