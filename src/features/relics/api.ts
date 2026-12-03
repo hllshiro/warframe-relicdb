@@ -12,7 +12,7 @@ export function fetchStatus(): Promise<DatasetStatusResponse> {
   return call<DatasetStatusResponse>('API.Status');
 }
 
-/** Prime 物品发布版本索引（data/versions.json，由 `node scripts/build-versions.ts` 生成） */
+/** Prime 物品发布版本索引（data/versions.json，由 internal/pipeline/versions.go 的 BuildVersions 生成） */
 export function fetchVersions(): Promise<VersionsFile> {
   return call<VersionsFile>('API.Versions');
 }

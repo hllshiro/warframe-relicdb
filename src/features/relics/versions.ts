@@ -1,6 +1,6 @@
 /**
  * 按发布版本组织 Prime 物品 —— 纯计算，不依赖 Vue。
- * 版本数据来自 data/versions.json（scripts/build-versions.ts 生成）。
+ * 版本数据来自 data/versions.json（internal/pipeline/versions.go 的 BuildVersions 生成）。
  */
 import type { PrimeItem, RelicDataset, VersionsFile } from '@shared/types.ts';
 
