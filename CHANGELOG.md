@@ -48,8 +48,11 @@
   `shared/types.ts`。
 - `ImportOwns` 用户取消对话框时返回 `canceled: true`，与「备份里没有任何记录」（错误）
   区分开，界面不再把两者混为一谈。
-- 删除死代码：`src/core/owns.ts` 的 `partFilledOf()` / `itemComplete()` 与
+- **删除死代码**：`src/core/owns.ts` 的 `partFilledOf()` / `itemComplete()` 与
   `selftest.Options.SkipGUI`。
+- **清空后不再留下可复活的旧备份**：`Clear()` 写盘成功后会删掉 `.bak`；恢复时只采用
+  「有条目」的备份；主文件损坏但备份可用时，先把坏文件改名为 `owns.json.corrupt-<纳秒>`
+  留档再回写（v2.0.0 只在没有备份的分支留档）。
 - `scripts/render-check.ts` 顺序有误时以非零码退出，`pnpm check:render` 不再永远「成功」。
 
 ### 文档
