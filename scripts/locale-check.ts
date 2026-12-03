@@ -3,6 +3,8 @@
  *  1. 全站文本里不再出现"英文 + 中文"并排的档位（古纪 Lith 这种）
  *  2. 详情抽屉的中英对照表能算出正确的行（中文 ↔ 英文原名）
  *  3. 所有游戏文本都带 data-copy
+ *  4. 设置页是数据更新的唯一入口
+ *  5. 旧架构（HTTP 服务端 / C# 壳 / TS 数据管线）不得回来
  *
  * 用法：node scripts/locale-check.ts [样本数]
  *
@@ -10,6 +12,7 @@
  * 而是直接读源码文件做静态断言 + 用数据复算对照表。动态 import src 模块必须用
  * 动态路径 + new Function 绕开 tsc 的静态分析（同 smoke-test.ts / render-check.ts）。
  */
+import { existsSync } from 'node:fs';
 import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 
@@ -296,6 +299,48 @@ async function main(): Promise<void> {
 
     const drawerSrc = bodies.get(path.join(ROOT, 'src', 'features', 'relics', 'components', 'DetailDrawer.vue')) ?? '';
     check('物品抽屉可改数量', /OwnStep/.test(drawerSrc) && /bumpOwnCount/.test(drawerSrc));
+  }
+
+  console.log('\n[7] 设置页：数据更新只有这一个入口');
+  {
+    const settingsPath = path.join(ROOT, 'src', 'features', 'settings', 'SettingsFeature.vue');
+    let settingsSrc = bodies.get(settingsPath) ?? '';
+    if (!settingsSrc) {
+      settingsSrc = await readFile(settingsPath, 'utf8').catch(() => '');
+      if (settingsSrc) bodies.set(settingsPath, settingsSrc);
+    }
+    check('设置页存在', settingsSrc.length > 0, 'src/features/settings/SettingsFeature.vue');
+    check('设置页经 bridge 调 API.Sync', /'API\.Sync'/.test(settingsSrc));
+    check('设置页能导入中文名快照', /'API\.ImportNames'/.test(settingsSrc));
+    // 中文名是烘进 relics.json 的，导入快照本身不会改遗物数据；文案必须说明生效时机，
+    // 否则用户会以为导入没起作用（见 task-12 deferred minor「ImportNames 不 Reload」）。
+    check('设置页说明中文名导入的生效时机', /下次同步/.test(settingsSrc));
+
+    const featuresSrc = bodies.get(path.join(ROOT, 'src', 'core', 'features.ts')) ?? '';
+    check(
+      'FEATURES 里注册了 settings 且指向设置页',
+      /id:\s*'settings'/.test(featuresSrc) && /features\/settings\/SettingsFeature\.vue/.test(featuresSrc),
+    );
+  }
+
+  console.log('\n[8] 旧架构不得回来（v1 的 HTTP 服务端 / C# 壳 / TS 管线）');
+  {
+    check('src/core/http.ts 已删除', !existsSync(path.join(ROOT, 'src', 'core', 'http.ts')));
+    const srcAll = [...bodies.values()].join('\n');
+    check('前端不再 fetch 数据', !/\bfetch\s*\(/.test(srcAll));
+    check('前端不再打 /api/*', !/\/api\//.test(srcAll));
+    check('前端不再用 IndexedDB', !/indexeddb|idbdatabase|opendb/i.test(srcAll));
+    check('仓库里没有 server/ 目录', !existsSync(path.join(ROOT, 'server')));
+    check('仓库里没有 desktop/ 目录', !existsSync(path.join(ROOT, 'desktop')));
+    const deadScripts = ['sync-relics.ts', 'build-names.ts', 'build-versions.ts', 'dev.ts', 'desktop-check.ts'];
+    const stillThere = deadScripts.filter((n) => existsSync(path.join(ROOT, 'scripts', n)));
+    check('TS 数据管线脚本已删除', stillThere.length === 0, stillThere.join(', '));
+    const viteSrc = await readFile(path.join(ROOT, 'vite.config.ts'), 'utf8');
+    check(
+      'vite 不再代理 /api（数据走 MyGo IPC）',
+      !/'\/api'\s*:/.test(viteSrc) && !/changeOrigin/.test(viteSrc),
+      'vite.config.ts 里不该再有 proxy 条目',
+    );
   }
 
   console.log(`\n结果：${pass} 通过 / ${fail} 失败`);

@@ -143,7 +143,7 @@ async function importNames(): Promise<void> {
       namesMessage.value = '已取消导入，没有写文件。';
       return;
     }
-    namesMessage.value = `已导入中文名快照：${res.entries} 条物品名`;
+    namesMessage.value = `已导入中文名快照：${res.entries} 条物品名。中文名会烘进遗物数据，下次同步遗物掉落时生效。`;
     await loadAll();
   } catch (err) {
     namesError.value = (err as Error).message;
@@ -273,7 +273,7 @@ function formatBytes(n: number): string {
             <span class="v">{{ namesSourceText }}</span>
           </div>
           <p class="set-note">
-            灰机 wiki 会拦截自动抓取，只能手动导入 UserDict 快照。导入一份 names.json 快照后，后续同步会优先使用它；条目太少或没有中文名的快照会被拒绝，避免把中文名冲成空白。
+            灰机 wiki 会拦截自动抓取，只能手动导入 UserDict 快照。导入一份 names.json 快照后，后续同步会优先使用它；条目太少或没有中文名的快照会被拒绝，避免把中文名冲成空白。中文名是烘进遗物数据的，所以导入后要再点一次「同步遗物掉落」才在界面上生效。
           </p>
           <div class="set-actions">
             <button :disabled="namesBusy" @click="importNames">导入中文名快照…</button>
