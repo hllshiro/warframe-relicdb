@@ -38,7 +38,7 @@ const ENV = {
   GOFLAGS: '-modcacherw',
   // 模块缓存在 .tools/ 下，冷环境里第一次拉 mygo 走默认源会超时；与
   // scripts/go-env.ps1 保持同一个代理，允许调用者用 GOPROXY 覆盖。
-  GOPROXY: process.env.GOPROXY ?? 'https://goproxy.cn,https://proxy.golang.org,direct',
+  GOPROXY: process.env.GOPROXY || 'https://goproxy.cn,https://proxy.golang.org,direct',
   // 把工具链的 bin 前置，`go` 与它拉起的工具都能找到
   PATH: [join(GOROOT, 'bin'), process.env.PATH ?? ''].filter(Boolean).join(delimiter),
 };
