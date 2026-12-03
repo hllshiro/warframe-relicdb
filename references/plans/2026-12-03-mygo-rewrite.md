@@ -338,7 +338,7 @@ func TestCorruptUserOverrideIgnored(t *testing.T) // 用户目录是坏 JSON →
 
 字段**严格镜像** `shared/types.ts` 的接口（`Relic`、`RelicDrop`、`RelicDropBrief`、`RelicLocation`、`PrimeItem`、`ItemPart`、`FacetEntry`、`RelicMeta`、`RelicStats`、`RelicFacets`），逐字段加 json tag，tag 名与 TS 字段名逐字一致。类型定义直接抄 TS 文件，不猜。
 
-时间戳比较要小心：`meta.generatedAt` 是**只有日期**的 `"2026-11-29"`，`stats.generatedAt` 是完整 ISO `"2026-12-03T03:14:21.018Z"`。所以实现 `dataset.stampOf(d *Dataset) time.Time`：优先 `stats.generatedAt`，为空再退 `meta.generatedAt`；用一组布局（`time.RFC3339`、`"2006-01-02T15:04:05.000Z"`、`"2006-01-02"`）逐个试解析，都失败返回零值。
+时间戳比较要小心：`meta.generatedAt` 与 `stats.generatedAt` 都是完整 ISO（实测都是 `"2026-12-03T03:14:21.018Z"`），但 `meta.nameSource.generatedAt` 是**只有日期**的 `"2026-11-29"`，别抓错字段。实现 `dataset.stampOf(d *Dataset) time.Time`：优先 `stats.generatedAt`，为空再退 `meta.generatedAt`；用一组布局（`time.RFC3339`、`"2006-01-02T15:04:05.000Z"`、`"2006-01-02"`）逐个试解析，都失败返回零值。
 
 覆盖规则（审查重点 4）：用户目录 `<userData>/data/relics.json` 存在 → 先试解析；解析失败、或时间戳为零、或早于内嵌版本 → 用内嵌并记日志；时间戳相等或更新 → 用用户文件。**任何情况下 `NewStore` 都不因为用户文件坏而返回错误。**
 
