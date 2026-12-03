@@ -1,5 +1,8 @@
 <script setup lang="ts">
-/** 详情抽屉：遗物 ↔ 物品可以互相跳转，带返回栈 */
+/**
+ * 详情抽屉：遗物 ↔ 物品可以互相跳转。
+ * 只显示当前这一个（不记浏览历史，跳过去就是跳过去）。
+ */
 import { computed } from 'vue';
 import { dItem, dRelic } from '@/core/format.ts';
 import { itemOwned, ownCount, partFilled } from '@/core/owns.ts';
@@ -12,8 +15,7 @@ import OwnStep from '@/components/OwnStep.ts';
 import {
   bumpOwnCount,
   closeDrawer,
-  drawerBack,
-  drawerStack,
+  drawerEntry,
   focusLocation,
   itemIndex,
   neededRelicsOf,
@@ -22,7 +24,7 @@ import {
   relicIndex,
 } from '../store.ts';
 
-const entry = computed(() => drawerStack.value[drawerStack.value.length - 1] ?? null);
+const entry = computed(() => drawerEntry.value);
 
 const relic = computed(() =>
   entry.value?.kind === 'relic' ? (relicIndex.value.get(entry.value.key) ?? null) : null,
@@ -36,16 +38,6 @@ const title = computed(() => {
   if (relic.value) return relic.value.nameCN || dRelic(relic.value.name);
   if (item.value) return dItem(item.value.item, item.value.itemCN);
   return '';
-});
-const prevEntry = computed(() =>
-  drawerStack.value.length > 1 ? (drawerStack.value[drawerStack.value.length - 2] ?? null) : null,
-);
-
-const prevTitle = computed(() => {
-  const p = prevEntry.value;
-  if (!p) return '';
-  if (p.kind === 'relic') return relicIndex.value.get(p.key)?.nameCN ?? dRelic(p.key);
-  return dItem(p.key, itemIndex.value.get(p.key)?.itemCN ?? null);
 });
 
 /** 出处按地图分组 */
@@ -169,7 +161,6 @@ const transStats = computed(() => {
 <template>
   <aside v-if="entry" class="drawer">
     <div class="drawer-head">
-      <button v-if="prevEntry" @click="drawerBack">‹ 返回 {{ prevTitle }}</button>
       <span
         :data-copy="title"
         :data-copy-en="item?.item ?? relic?.name ?? ''"

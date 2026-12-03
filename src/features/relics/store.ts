@@ -126,25 +126,28 @@ export function setAllExpanded(on: boolean): void {
   saveExpanded();
 }
 
-/** 详情抽屉：一个可前进后退的栈 */
+/**
+ * 详情抽屉：只保留**当前打开的那一个**。
+ *
+ * 早期版本用栈记了浏览历史、能「‹ 返回」，实际没人用（要对比两个遗物，
+ * 记下来远不如直接搜一次快），反而让抽屉顶部多一个说不清在返回什么的按钮。
+ * 现在打开新的直接替换旧的，关掉就是关掉。
+ */
 export interface DrawerEntry {
   kind: 'relic' | 'item';
   key: string;
 }
-export const drawerStack = ref<DrawerEntry[]>([]);
-export const drawerOpen = computed(() => drawerStack.value.length > 0);
+export const drawerEntry = ref<DrawerEntry | null>(null);
+export const drawerOpen = computed(() => drawerEntry.value !== null);
 
 export function openRelic(key: string): void {
-  drawerStack.value = [...drawerStack.value, { kind: 'relic', key }];
+  drawerEntry.value = { kind: 'relic', key };
 }
 export function openItem(key: string): void {
-  drawerStack.value = [...drawerStack.value, { kind: 'item', key }];
-}
-export function drawerBack(): void {
-  drawerStack.value = drawerStack.value.slice(0, -1);
+  drawerEntry.value = { kind: 'item', key };
 }
 export function closeDrawer(): void {
-  drawerStack.value = [];
+  drawerEntry.value = null;
 }
 
 /* ---------------- 数据加载 ---------------- */
