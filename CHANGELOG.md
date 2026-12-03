@@ -21,6 +21,36 @@
 
 ---
 
+## [2.0.2] - 2026-12-03
+
+**外观补丁**：v2.0.0 换框架后丢了 exe 图标，并多出一条没用的默认菜单栏。
+
+### 修复
+
+- **exe 图标回来了**：v2.0.0 用纯 `go build`，而 Go 不会给 Windows 可执行文件塞图标
+  （资源只能靠主包旁边的 `.syso` 由链接器带进去）。现在构建时用 `go-winres` 生成
+  `rsrc_windows_amd64.syso`，图标本身由 `scripts/gen-icon.ps1` 现画
+  （深色圆角渐变块 + 金色 W，16/24/32/48/64/128/256 共 7 个尺寸），沿用 v1 桌面版的外观，
+  不依赖任何外部素材。
+- **顺带补上 PE 版本信息**：同一个 `.syso` 里带 `VS_VERSIONINFO`，文件属性里能看到
+  版本号、产品名与说明；另外带上 GUI + DPI 感知的 manifest。
+- **去掉默认菜单栏**：`mygo.App.SetMenu(nil)`。上一版把 MyGo 的默认菜单（文件 / 编辑 /
+  视图 / 窗口）挂了出来，界面上多一行占位。
+
+### 变更
+
+- 构建流程多一步 Windows 资源生成：`scripts/build-app.mjs` 在 `go build` 前自动
+  1）缺 `resources/icon.ico` 就跑 `scripts/gen-icon.ps1`；2）缺 `go-winres` 就用
+  `go install github.com/tc-hib/go-winres@v0.3.3` 装进 `.tools/gopath/bin`；
+  3）按 `version.json` 的版本号生成 `rsrc_windows_amd64.syso`（已加入 `.gitignore`）。
+
+### 已知取舍
+
+- 菜单没了，也就没有菜单项提供的 F5 / Ctrl+R 刷新入口（生产构建本来也关着 inspector，
+  F5 早就不生效）。页面要刷新只能重启应用；数据更新走设置页「更新数据」，不依赖刷新。
+
+---
+
 ## [2.0.1] - 2026-12-03
 
 **数据安全补丁**：修掉评审复现的两条静默丢数据路径。「不丢用户数据」是这次换框架的

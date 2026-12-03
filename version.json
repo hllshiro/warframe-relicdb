@@ -1,4 +1,4 @@
 {
-  "version": "2.0.1",
+  "version": "2.0.2",
   "note": "发新版本时只改 version 这一行（语义化版本）。scripts/build-app.mjs 会把它注入 main.appVersion，写进 exe 文件名、--version、--selftest 与设置页「关于」；CHANGELOG.md 里必须有同名条目，且用 scripts/release.ts 打同名 tag。"
 }

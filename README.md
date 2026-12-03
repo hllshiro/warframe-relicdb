@@ -121,9 +121,9 @@ pnpm 不可用时（本机是 Volta error）直接跑脚本，效果一致：`no
 
 ```powershell
 node scripts/build-local.ts                      # 先出 dist/（main.go 有 //go:embed all:dist）
-node scripts/build-app.mjs                       # 产物：release/WarframeRelicDB-v<版本>.exe
-release\WarframeRelicDB-v2.0.1.exe --version     # 打印注入的发版号
-release\WarframeRelicDB-v2.0.1.exe --selftest    # 无界面自检，7 项，末行 RESULT OK pass=7 fail=0 skip=0
+node scripts/build-app.mjs                       # 生成 Windows 图标/版本资源 + 编译 → release/WarframeRelicDB-v<版本>.exe
+release\WarframeRelicDB-v2.0.2.exe --version     # 打印注入的发版号
+release\WarframeRelicDB-v2.0.2.exe --selftest    # 无界面自检，7 项，末行 RESULT OK pass=7 fail=0 skip=0
 ```
 
 > 需要 WebView2 Runtime（Windows 11 自带；Windows 10 及更早的系统要先装
@@ -134,8 +134,8 @@ release\WarframeRelicDB-v2.0.1.exe --selftest    # 无界面自检，7 项，末
 `-ldflags "-s -w -H=windowsgui -X main.appVersion=<version> -X github.com/egoist/mygo.production=1"` 编译。`-H=windowsgui` 让双击启动
 不带控制台黑窗，但从终端启动时 stdout 仍被继承。
 
-**发版号唯一来源**：仓库根 `version.json` 的 `version`。它落在 exe 文件名、`--version`、
-`--selftest` 与设置页「关于」里。
+**发版号唯一来源**：仓库根 `version.json` 的 `version`。它落在 exe 文件名、exe 属性里的
+`FileVersion`（v2.0.2 起由 `go-winres` 写进 PE 资源）、`--version`、`--selftest` 与设置页「关于」里。
 
 `--selftest` 不建窗口、不碰真实用户目录（需要落盘的检查项各自在 `os.TempDir()` 下建临时
 目录、跑完即删），7 项检查覆盖内嵌
@@ -167,7 +167,7 @@ node scripts/app-check.ts
 # 4) 提交改动后发版
 git add -A; git commit -m "fix: ..."
 node scripts/release.ts --check               # 只校验：版本号 / CHANGELOG / tag 冲突 / 工作区
-node scripts/release.ts -m "修复 xxx"          # 校验 → 提交 CHANGELOG → 打 v2.0.1 tag
+node scripts/release.ts -m "修复 xxx"          # 校验 → 提交 CHANGELOG → 打 v<版本> tag
 ```
 
 规则细节：
@@ -187,7 +187,7 @@ node scripts/release.ts -m "修复 xxx"          # 校验 → 提交 CHANGELOG �
 
 ```
 warframe-wiki/
-├─ main.go                  # 入口：embed dist/ 与 data/、窗口、菜单、--selftest/--version/--dev-url
+├─ main.go                  # 入口：embed dist/ 与 data/、窗口（无菜单栏）、--selftest/--version/--dev-url
 ├─ internal/
 │  ├─ app/                  # IPC 后端：Dataset/Status/Versions/Info/Sync/ImportNames + 已拥有
 │  ├─ dataset/              # 内嵌 vs 用户目录数据的读取、状态与 Golden 解析
@@ -223,7 +223,8 @@ warframe-wiki/
 │     └─ settings/          # 设置页：数据状态 / 更新数据 / 中文名快照 / 已拥有 / 关于
 ├─ scripts/                 # 校验、构建与发版（不产出 data/）
 │  ├─ build-local.ts        # 沙箱友好的前端构建（esbuild 垫片）
-│  ├─ build-app.mjs         # ★ go build → release/WarframeRelicDB-v<版本>.exe
+│  ├─ build-app.mjs         # ★ 图标/版本资源 + go build → release/WarframeRelicDB-v<版本>.exe
+│  ├─ gen-icon.ps1          # 画 resources/icon.ico（System.Drawing，7 个尺寸）
 │  ├─ app-check.ts          # 自动挑 release/ 里最新 exe 跑 --selftest
 │  ├─ smoke-test.ts         # 冒烟测试（30 项）
 │  ├─ locale-check.ts       # 中文-only / 点击复制 / 旧架构不得回来（61 项）

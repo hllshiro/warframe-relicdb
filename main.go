@@ -105,13 +105,10 @@ func main() {
 			mygo.App.Quit()
 			return
 		}
-		mygo.App.SetMenu(mygo.NewMenu([]*mygo.MenuItem{
-			{Role: mygo.RoleAppMenu},
-			{Label: "文件", Submenu: []*mygo.MenuItem{{Role: mygo.RoleClose}}},
-			{Role: mygo.RoleEditMenu},
-			{Role: mygo.RoleViewMenu}, // 自带重新加载与缩放，生产环境唯一的刷新入口
-			{Role: mygo.RoleWindowMenu},
-		}))
+		// 不要菜单栏：这一版的界面自带导航，顶上的默认菜单（文件/编辑/视图/窗口）
+		// 只是多出一行占位。代价是没有菜单项提供的 F5 / Ctrl+R 刷新入口，界面里
+		// 也没有「重新加载页面」——数据本身靠设置页的「更新数据」刷新。
+		mygo.App.SetMenu(nil)
 		url := "/"
 		if *devURL != "" {
 			url = *devURL

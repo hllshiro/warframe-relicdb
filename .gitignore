@@ -31,3 +31,6 @@ build/
 
 # ---- Go 应用构建产物（scripts/build-app.mjs 的输出目录）----
 release/
+
+# ---- go-winres 生成的 COFF 资源对象（每次构建按版本/图标重生成）----
+rsrc_windows_*.syso

@@ -112,7 +112,40 @@ function main() {
     );
   }
 
-  // ── 4. 编译 exe ───────────────────────────────────────────────────────────
+  // ── 4. Windows 资源（图标 / 版本信息 / manifest） ────────────────────────
+  // go build 不会给 exe 塞图标：Windows 资源只能靠主包旁边的 .syso 由链接器带进去。
+  // 这里用 go-winres 生成 rsrc_windows_amd64.syso（图标 + VS_VERSIONINFO + manifest），
+  // 图标本身由 scripts/gen-icon.ps1 画出来（System.Drawing，无外部素材）。
+  if (process.platform === 'win32') {
+    const ico = join(ROOT, 'resources', 'icon.ico');
+    if (!existsSync(ico)) {
+      console.log('  · 生成图标：pwsh -NoProfile -File scripts/gen-icon.ps1');
+      run('pwsh', ['-NoProfile', '-File', join(ROOT, 'scripts', 'gen-icon.ps1')]);
+    }
+    const winres = join(GOPATH, 'bin', 'go-winres.exe');
+    if (!existsSync(winres)) {
+      console.log('  · 安装 go-winres（首次构建需要联网）：go install github.com/tc-hib/go-winres@v0.3.3');
+      run(GO_EXE, ['install', 'github.com/tc-hib/go-winres@v0.3.3']);
+    }
+    // 四段版本号：go-winres / PE 要求 x.y.z.w，缺的段补 0。
+    const quad = `${version}.0`.split('.').slice(0, 4).join('.');
+    console.log(`  · 生成 Windows 资源：rsrc_windows_amd64.syso（图标 + 版本 ${quad}）`);
+    run(winres, [
+      'simply',
+      '--arch', 'amd64',
+      '--out', 'rsrc',
+      '--manifest', 'gui',
+      '--icon', ico,
+      '--product-version', quad,
+      '--file-version', quad,
+      '--file-description', 'Warframe 资料站（桌面版）',
+      '--product-name', 'Warframe 资料库',
+      '--copyright', '数据来源 warframe.wiki / 灰机 wiki，非官方站点',
+      '--original-filename', `WarframeRelicDB-v${version}.exe`,
+    ]);
+  }
+
+  // ── 5. 编译 exe ───────────────────────────────────────────────────────────
   mkdirSync(outDirAbs, { recursive: true });
   console.log(`  · go build → ${outFile}`);
   run(GO_EXE, [
@@ -132,7 +165,7 @@ function main() {
     '.',
   ]);
 
-  // ── 5. 报告产物 ───────────────────────────────────────────────────────────
+  // ── 6. 报告产物 ───────────────────────────────────────────────────────────
   const bytes = statSync(outFile).size;
   console.log(`✓ 产物：${outFile}`);
   console.log(`  ${bytes} 字节（${(bytes / 1024 / 1024).toFixed(2)} MB）`);
