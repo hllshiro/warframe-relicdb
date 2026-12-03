@@ -154,6 +154,34 @@ func TestRunWithoutDataFailsAll(t *testing.T) {
 	}
 }
 
+// TestRunWithoutRawDirSkipsSync 断言发行版被复制到没有 data/raw 的地方跑时，
+// 同步检查只是 SKIP 并说明原因，不会被记成产品失败（评审 fix round 1 第 5 条）。
+func TestRunWithoutRawDirSkipsSync(t *testing.T) {
+	var code int
+	out := captureStdout(t, func() {
+		code = Run(Options{
+			TempDir: t.TempDir(),
+			Data:    os.DirFS(realData(t)),
+			RawDir:  filepath.Join(t.TempDir(), "没有这个目录"),
+		})
+	})
+	if code != 0 {
+		t.Fatalf("Run 返回 %d，期望 0；输出：\n%s", code, out)
+	}
+	if !strings.Contains(out, "SKIP  "+checkSync) {
+		t.Fatalf("输出里没有 %s 的 SKIP 行；输出：\n%s", checkSync, out)
+	}
+	if !strings.Contains(out, "找不到 data/raw 离线缓存") {
+		t.Fatalf("SKIP 行没有说明原因；输出：\n%s", out)
+	}
+	if strings.Contains(out, "FAIL") {
+		t.Fatalf("缺离线缓存不应记为失败；输出：\n%s", out)
+	}
+	if !strings.Contains(out, "RESULT OK pass=6 fail=0") {
+		t.Fatalf("末行不是 RESULT OK pass=6 fail=0；输出：\n%s", out)
+	}
+}
+
 func TestReportOK(t *testing.T) {
 	c := &Checker{}
 	captureStdout(t, func() { c.Check("ok", true, "") })

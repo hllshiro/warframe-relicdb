@@ -56,6 +56,17 @@ func (c *Checker) Check(name string, ok bool, detail string) {
 	fmt.Fprintf(os.Stdout, "FAIL  %s — %s\n", name, detail)
 }
 
+// Skip 记录一项「本次环境跑不了」的检查：打印 SKIP，既不计 Pass 也不计 Fail。
+//
+// 分发给用户的 exe 往往不在仓库里运行，没有 data/raw 离线缓存是环境缺失，不是
+// 产品失败；把它记成 FAIL 会让用户以为程序坏了。也不打印 PASS——那等于假装验过。
+func (c *Checker) Skip(name, detail string) {
+	if detail == "" {
+		detail = "本次环境不适用"
+	}
+	fmt.Fprintf(os.Stdout, "SKIP  %s — %s\n", name, detail)
+}
+
 // Report 输出末行汇总：全过时是 RESULT OK，有失败时是 RESULT FAIL。
 func (c *Checker) Report(w io.Writer) {
 	if c.Fail == 0 {
@@ -75,7 +86,8 @@ type Options struct {
 	// 为空时依赖数据的检查项直接判失败，而不是悄悄跳过。
 	Data fs.FS
 	// RawDir 是离线缓存目录（data/raw），给同步检查项用；为空时从工作目录探测
-	// data/raw、../data/raw、../../data/raw。探测不到就判失败并说明原因。
+	// data/raw、../data/raw、../../data/raw。探测不到就跳过该项（打印 SKIP，
+	// 不计失败）：发行版被复制到别处运行时环境就没有这份缓存。
 	RawDir string
 }
 
@@ -170,7 +182,8 @@ func runSyncCheck(c *Checker, tmpDir string, data fs.FS, rawDir string) {
 	}
 	resolved, err := resolveRawDir(rawDir)
 	if err != nil {
-		c.Check(checkSync, false, err.Error())
+		// 环境里没有离线缓存：跳过并说明，不计失败（见 Skip 的注释）。
+		c.Skip(checkSync, "找不到 data/raw 离线缓存，跳过同步检查（不影响产品判定）")
 		return
 	}
 	before, err := fs.ReadFile(data, "relics.json")
