@@ -4,9 +4,10 @@
 // 绑定的名字由 MyGo 生成（*API 去掉指针得服务名 API，方法名原样），所以前端
 // 调用的是 API.Dataset / API.Status / API.Versions / API.Info / API.Sync /
 // API.ImportNames，以及 API.Owns / API.SetOwn / API.ClearOwns /
-// API.ExportOwns / API.ImportOwns；这些名字只出现在前端的 src/core/bridge.ts、
+// API.ExportOwns / API.ImportOwns；这些名字以前端写法出现在
 // src/features/relics/api.ts、src/core/owns.ts 与
-// src/features/settings/SettingsFeature.vue 里。
+// src/features/settings/SettingsFeature.vue 里，统一经 src/core/bridge.ts 转发
+// （bridge.ts 自己只有通用代理，不出现任何具体方法名）。
 package app
 
 import (
@@ -22,7 +23,6 @@ import (
 	"runtime"
 	"sync"
 	"time"
-	"unicode"
 
 	"github.com/egoist/mygo"
 
@@ -84,7 +84,7 @@ var SyncProgress = mygo.NewEvent[Progress]("sync:progress")
 type AppInfo struct {
 	Version   string `json:"version"`
 	GoVersion string `json:"goVersion"`
-	// DataPath 是用户数据目录（<userData>/data，同步产物写在这里）。
+	// DataPath 是用户数据目录（基目录；同步产物写在它下面的 data/ 子目录）。
 	// 空串表示只能用内嵌数据（用户目录不可写）。
 	DataPath string `json:"dataPath"`
 	// OwnsPath 是 owns.json 的路径；空串表示已拥有功能不可用。
@@ -448,6 +448,10 @@ func (a *API) namesIndex() (*pipeline.NameIndex, string, error) {
 }
 
 // namesSource 只判断「下次同步会用哪种中文名基线」，不解析文件，供设置页显示。
+//
+// 用 Stat 而不是解析：Info 每次打开设置页都会调它，解析 1.2MB 快照不值当；
+// 文件损坏时这里也照报「用户快照」——那正是下次同步的输入，同步会解析并
+// 明确报错，用户从报错里得到的信息比这里猜的更准。
 func (a *API) namesSource() string {
 	if a.ds == nil {
 		return namesSourceNone
@@ -480,7 +484,7 @@ func validateNamesSnapshot(path string, data []byte, requireCN bool) (*pipeline.
 	if requireCN {
 		cjk := 0
 		for _, name := range idx.Items {
-			if hasCJK(name) {
+			if pipeline.HasCJK(name) {
 				cjk++
 			}
 		}
@@ -490,16 +494,6 @@ func validateNamesSnapshot(path string, data []byte, requireCN bool) (*pipeline.
 		}
 	}
 	return idx, nil
-}
-
-// hasCJK 判断字符串里有没有中日韩统一表意文字（中文名至少得含一个汉字）。
-func hasCJK(s string) bool {
-	for _, r := range s {
-		if unicode.Is(unicode.Han, r) {
-			return true
-		}
-	}
-	return false
 }
 
 // checkSyncEntryCount 在写盘前卡条目数下限（R22）：数据畸少说明取数或解析出了

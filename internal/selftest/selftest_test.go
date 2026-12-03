@@ -32,6 +32,12 @@ func captureStdout(t *testing.T, fn func()) string {
 	old := os.Stdout
 	os.Stdout = w
 	t.Cleanup(func() { os.Stdout = old })
+	// fn 里 t.Fatalf 会直接 Goexit，下面的关闭代码不会执行；在 cleanup 里再关一次，
+	// 否则读 goroutine 永远堵在 io.Copy 上（重复 Close 只返回 error，忽略即可）。
+	t.Cleanup(func() {
+		_ = w.Close()
+		_ = r.Close()
+	})
 
 	read := make(chan string, 1)
 	go func() {
@@ -64,7 +70,7 @@ func TestCheckerCountsFailures(t *testing.T) {
 	}
 	var sb strings.Builder
 	c.Report(&sb)
-	if !strings.Contains(sb.String(), "RESULT FAIL pass=1 fail=1") {
+	if !strings.Contains(sb.String(), "RESULT FAIL pass=1 fail=1 skip=0") {
 		t.Fatalf("report = %q", sb.String())
 	}
 }
@@ -116,10 +122,18 @@ func TestCheckFailWithoutDetail(t *testing.T) {
 // TestRunWithRealData 断言用真实内嵌数据跑时全部检查项都过、末行是 pass=7。
 // 七项 = 三条 IPC（数据集 / 状态 / 版本）+ 三条「已拥有」落盘检查 + 一条
 // 「离线同步遗物到临时目录」。
+//
+// RawDir 显式传 data/raw（本测试就在仓库里跑，离线缓存一定在），不靠
+// resolveRawDir 从工作目录往上探测——探测失败会静默变成 SKIP，让这条测试
+// 在缺缓存的环境里假绿。
 func TestRunWithRealData(t *testing.T) {
 	var code int
 	out := captureStdout(t, func() {
-		code = Run(Options{TempDir: t.TempDir(), Data: os.DirFS(realData(t))})
+		code = Run(Options{
+			TempDir: t.TempDir(),
+			Data:    os.DirFS(realData(t)),
+			RawDir:  filepath.Join(realData(t), "raw"),
+		})
 	})
 	if code != 0 {
 		t.Fatalf("Run 返回 %d，期望 0；输出：\n%s", code, out)
@@ -129,8 +143,8 @@ func TestRunWithRealData(t *testing.T) {
 			t.Fatalf("输出里没有 %s 的 PASS 行；输出：\n%s", name, out)
 		}
 	}
-	if !strings.Contains(out, "RESULT OK pass=7 fail=0") {
-		t.Fatalf("末行不是 RESULT OK pass=7 fail=0；输出：\n%s", out)
+	if !strings.Contains(out, "RESULT OK pass=7 fail=0 skip=0") {
+		t.Fatalf("末行不是 RESULT OK pass=7 fail=0 skip=0；输出：\n%s", out)
 	}
 }
 
@@ -146,8 +160,9 @@ func TestRunWithoutDataFailsAll(t *testing.T) {
 	if code != 4 {
 		t.Fatalf("Run 返回 %d，期望 4；输出：\n%s", code, out)
 	}
-	if !strings.Contains(out, "RESULT FAIL pass=3 fail=4") {
-		t.Fatalf("末行不是 RESULT FAIL pass=3 fail=4；输出：\n%s", out)
+	// data 为 nil 时同步检查在探测离线缓存之前就判失败，所以 skip 仍是 0。
+	if !strings.Contains(out, "RESULT FAIL pass=3 fail=4 skip=0") {
+		t.Fatalf("末行不是 RESULT FAIL pass=3 fail=4 skip=0；输出：\n%s", out)
 	}
 	if !strings.Contains(out, "FAIL  "+checkSync) {
 		t.Fatalf("输出里没有 %s 的 FAIL 行；输出：\n%s", checkSync, out)
@@ -177,8 +192,8 @@ func TestRunWithoutRawDirSkipsSync(t *testing.T) {
 	if strings.Contains(out, "FAIL") {
 		t.Fatalf("缺离线缓存不应记为失败；输出：\n%s", out)
 	}
-	if !strings.Contains(out, "RESULT OK pass=6 fail=0") {
-		t.Fatalf("末行不是 RESULT OK pass=6 fail=0；输出：\n%s", out)
+	if !strings.Contains(out, "RESULT OK pass=6 fail=0 skip=1") {
+		t.Fatalf("末行不是 RESULT OK pass=6 fail=0 skip=1；输出：\n%s", out)
 	}
 }
 
@@ -187,7 +202,7 @@ func TestReportOK(t *testing.T) {
 	captureStdout(t, func() { c.Check("ok", true, "") })
 	var sb strings.Builder
 	c.Report(&sb)
-	if want := "RESULT OK pass=1 fail=0\n"; sb.String() != want {
+	if want := "RESULT OK pass=1 fail=0 skip=0\n"; sb.String() != want {
 		t.Fatalf("report = %q，期望 %q", sb.String(), want)
 	}
 }

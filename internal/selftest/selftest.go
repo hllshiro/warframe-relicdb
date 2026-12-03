@@ -33,6 +33,9 @@ import (
 // Checker 累计检查结果。Check 逐项打印结论，Report 打印末行汇总。
 type Checker struct {
 	Pass, Fail int
+	// SkipCount 记「本次环境跑不了」的项数。它不计入 Fail，但要在末行如实报出，
+	// 免得看到 pass=6 以为所有项都验过了。
+	SkipCount int
 }
 
 // Check 记录一项检查：通过时打印 PASS，失败时计入 Fail 并打印 FAIL。
@@ -64,16 +67,19 @@ func (c *Checker) Skip(name, detail string) {
 	if detail == "" {
 		detail = "本次环境不适用"
 	}
+	c.SkipCount++
 	fmt.Fprintf(os.Stdout, "SKIP  %s — %s\n", name, detail)
 }
 
 // Report 输出末行汇总：全过时是 RESULT OK，有失败时是 RESULT FAIL。
+//
+// 末行都带 skip=N：跳过项既不是通过也不是失败，不写出来就等于假装验过。
 func (c *Checker) Report(w io.Writer) {
 	if c.Fail == 0 {
-		fmt.Fprintf(w, "RESULT OK pass=%d fail=0\n", c.Pass)
+		fmt.Fprintf(w, "RESULT OK pass=%d fail=0 skip=%d\n", c.Pass, c.SkipCount)
 		return
 	}
-	fmt.Fprintf(w, "RESULT FAIL pass=%d fail=%d\n", c.Pass, c.Fail)
+	fmt.Fprintf(w, "RESULT FAIL pass=%d fail=%d skip=%d\n", c.Pass, c.Fail, c.SkipCount)
 }
 
 // Options 是自检的运行参数，由 main 按启动场景填好。
@@ -183,7 +189,8 @@ func runSyncCheck(c *Checker, tmpDir string, data fs.FS, rawDir string) {
 	resolved, err := resolveRawDir(rawDir)
 	if err != nil {
 		// 环境里没有离线缓存：跳过并说明，不计失败（见 Skip 的注释）。
-		c.Skip(checkSync, "找不到 data/raw 离线缓存，跳过同步检查（不影响产品判定）")
+		// 把 resolveRawDir 的诊断一起打出来，用户才知道该往哪儿放缓存。
+		c.Skip(checkSync, "找不到 data/raw 离线缓存，跳过同步检查（不影响产品判定）："+err.Error())
 		return
 	}
 	before, err := fs.ReadFile(data, "relics.json")
@@ -339,7 +346,7 @@ func checkOwns(c *Checker, tmpDir string) {
 	}
 
 	// 把主文件写坏，再打开：应当从 .bak（值是 1）恢复，而不是报错或当空库。
-	if err := os.WriteFile(filepath.Join(dir, "owns.json"), []byte("{ 坏掉的字节"), 0o644); err != nil {
+	if err := os.WriteFile(st.Path(), []byte("{ 坏掉的字节"), 0o644); err != nil {
 		c.Check(checkOwnsBackup, false, "写坏主文件失败："+err.Error())
 		return
 	}

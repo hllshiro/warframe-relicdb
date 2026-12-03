@@ -122,7 +122,7 @@ type Store struct {
 // 才返回错误。文件内容损坏一律自愈，绝不返回错误：
 //  1. 主文件解析失败 → 读 <主文件>.bak；
 //  2. .bak 能解析 → 用它的数据继续，主文件留待下一次写入覆盖；
-//  3. .bak 也解析失败或不存在 → 把主文件改名成 owns.json.corrupt-<unix>
+//  3. .bak 也解析失败或不存在 → 把主文件改名成 owns.json.corrupt-<时间戳>
 //     留档，以空库启动。
 func Open(dir string) (*Store, error) {
 	if dir == "" {
@@ -189,7 +189,8 @@ func (s *Store) recover(parseErr error) *Store {
 		log.Printf("owns: 读取备份 %s 失败：%v", bakPath, err)
 	}
 
-	corruptPath := fmt.Sprintf("%s.corrupt-%d", s.path, time.Now().Unix())
+	// 时间戳取纳秒精度：同一秒内连着损坏两次也不会互相覆盖留档。
+	corruptPath := fmt.Sprintf("%s.corrupt-%s", s.path, time.Now().UTC().Format("20060102T150405.000000000"))
 	if err := os.Rename(s.path, corruptPath); err != nil {
 		log.Printf("owns: 坏文件改名为 %s 失败：%v；本次以空库启动，下一次写入会覆盖它", corruptPath, err)
 	} else {

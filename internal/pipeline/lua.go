@@ -110,8 +110,6 @@ type moduleScan struct {
 	// `local Foo = {}` 与 `Foo = {...}` 都算；同名多次赋值时以后面的为准
 	// （void-data.lua 的 RelicData 就是先 `local RelicData = {}`、再在 83 行填表）。
 	assignments map[string][]int
-	// hasFunction 表示顶层出现过 function 定义，仅用于报错时提示「疑似代码模块」。
-	hasFunction bool
 }
 
 // lastTableAssignment 返回 before 之前最后一次把 name 赋成表字面量的 `{` 下标。
@@ -171,9 +169,6 @@ func scanModuleTopLevel(src string) moduleScan {
 			name := src[start:i]
 			switch name {
 			case "function":
-				if depth == 0 {
-					sc.hasFunction = true
-				}
 				depth++
 			case "if", "do", "repeat":
 				depth++

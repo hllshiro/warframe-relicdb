@@ -125,7 +125,8 @@ func FetchPage(ctx context.Context, page string) (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("读取 %s 的响应失败：%w", page, err)
 	}
-	head := strings.ToLower(strings.TrimSpace(string(body)))
+	// BOM 排在文档最前面，TrimSpace 不会去掉它，先剥掉才能看见 <!doctype/<html。
+	head := strings.ToLower(strings.TrimSpace(strings.TrimPrefix(string(body), "\uFEFF")))
 	if strings.HasPrefix(head, "<!doctype") || strings.HasPrefix(head, "<html") {
 		return "", fmt.Errorf("拉取 %s 得到的是 HTML 页面（%d 字节），wiki 页面可能不存在或接口变了", page, len(body))
 	}

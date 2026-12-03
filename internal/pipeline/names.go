@@ -163,7 +163,8 @@ var namesPolicy = []string{
 
 // namesDictRow 是 archive/dictcy.json 的一行。
 //
-// Cn 是国服名称，按铁律一律不用；读出来只是为了不改写 fixture 的形状。
+// Cn 是国服名称，按铁律一律不用（不读、不输出）；字段仍写在类型里，是为了让
+// 「快照里有这一列但我们故意不碰」这件事在代码上可见，而不是被 json 静默忽略。
 type namesDictRow struct {
 	En   string `json:"en"`
 	Intl string `json:"intl"`
@@ -261,8 +262,11 @@ func jsString(v any) string {
 	}
 }
 
-// hasCJK 对应 TS 的 /[\u3400-\u9fff]/。
-func hasCJK(s string) bool {
+// HasCJK 判断字符串里有没有汉字，对应 TS 的 /[\u3400-\u9fff]/。
+//
+// 导出给 internal/app 复用：设置页导入中文名快照时的校验要跟这里同一套口径，
+// 否则「pipeline 认为可用的名字」和「导入时接受的名字」会不一致。
+func HasCJK(s string) bool {
 	for _, r := range s {
 		if r >= 0x3400 && r <= 0x9fff {
 			return true
@@ -282,7 +286,7 @@ func usableCN(cn, en string) bool {
 	if normKey(c) == normKey(en) {
 		return false
 	}
-	return hasCJK(c)
+	return HasCJK(c)
 }
 
 // loadNamesFixtures 读取三个快照。
