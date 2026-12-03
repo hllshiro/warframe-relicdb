@@ -256,11 +256,13 @@ async function main(): Promise<void> {
 
     // 格子占位：按版本视图的格子会被同列最高内容拉伸，必须靠定高盒子兜住
     const versionsSrc = bodies.get(path.join(ROOT, 'src', 'features', 'relics', 'views', 'VersionsView.vue')) ?? '';
+    // 格子对齐：数量控件是 18px 小盒子，格子必须 vertical-align: top，
+    // 否则行被出处 chip 拉高后会把它挪到垂直中线，看着像一条孤零零的竖线（v1.2.2 又踩过）。
     const styleSrc = bodies.get(path.join(ROOT, 'src', 'style.css')) ?? '';
     check(
-      '按版本视图数量控件有定高占位',
-      /vp-own-box/.test(versionsSrc) && /\.vp-own-box\s*\{[^}]*height:\s*18px/.test(styleSrc),
-      `versions=${/vp-own-box/.test(versionsSrc)} style=${/\.vp-own-box\s*\{[^}]*height:\s*18px/.test(styleSrc)} styleLen=${styleSrc.length}`,
+      '按版本视图数量控件格子居中不飘',
+      /\.vp-own\s*\{[^}]*vertical-align:\s*top/.test(styleSrc),
+      'src/style.css 的 .vp-own 需要 vertical-align: top',
     );
     check('按版本视图标记已拥有', /✓ 已拥有/.test(versionsSrc) && /isOwned/.test(versionsSrc));
     check('按版本视图可改部件数量', /<OwnStep/.test(versionsSrc) && /bumpOwnCount/.test(versionsSrc));
