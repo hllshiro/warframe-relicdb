@@ -238,7 +238,18 @@ async function main(): Promise<void> {
     check('存在 owns 模块', ownsSrc.length > 0, 'src/core/owns.ts');
     check('部件键为「物品|部件」', /return\s+`\$\{item\}\|\$\{part\}`/.test(ownsSrc));
     check('已拥有 = 数量 ≥ 需求', /PART_NEED/.test(ownsSrc) && /partFilled/.test(ownsSrc));
-    check('IndexedDB 优先、可降级', /indexedDB/.test(ownsSrc) && /localStorage/.test(ownsSrc) && /memory/.test(ownsSrc));
+    // owns 的数据已经搬到 Go 后端（用户目录里的 owns.json），前端只留内存镜像。
+    // 这条断言盯住两件事：浏览器存储与「只存内存」的降级路径不能悄悄回来，
+    // 以及引擎取值只有 file / unavailable 两个。
+    check(
+      '已拥有走 Go 存储，不再用浏览器存储',
+      !/indexeddb|localstorage|idbdatabase|opendb/i.test(ownsSrc) &&
+        /from '\.\/bridge\.ts'/.test(ownsSrc) &&
+        /API\.(Owns|SetOwn|ClearOwns|ExportOwns|ImportOwns)/.test(ownsSrc) &&
+        /'file'/.test(ownsSrc) &&
+        /'unavailable'/.test(ownsSrc),
+      'src/core/owns.ts 只能经 bridge 调 Go（如 API.Owns），引擎只有 file / unavailable',
+    );
 
     const constPath = path.join(ROOT, 'shared', 'constants.ts');
     if (!bodies.has(constPath)) bodies.set(constPath, await readFile(constPath, 'utf8'));
