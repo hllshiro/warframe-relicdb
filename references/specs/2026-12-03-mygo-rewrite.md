@@ -30,7 +30,7 @@ v1.2.5 的形态是 **C# WinForms + WebView2 壳 + 进程内 HTTP 服务 + Vue �
 2. 已拥有数据落在 Go 管理的用户目录文件里，**任何一次写入都立即落盘**，重启、换版本、重装都不丢。
 3. 遗物掉落与版本索引的抓取搬进应用内设置页，联网即可更新，无需重装。
 4. 前端沿用现有 Vue 3 + Vite 代码与全部交互契约（单击复制、Alt+单击 chip、中英对照、中文-only、稀有度铜/银/金）。
-5. 数据管线用 Go 重写，且**输出与现有 `data/*.json` 逐字节等价**（黄金测试门槛）。
+5. 数据管线用 Go 重写，且**输出与现有 `data/*.json` 语义级全字段等价**（黄金测试门槛：解析后比对全部字段，忽略 `generatedAt`）。
 
 **非目标**
 
@@ -188,7 +188,7 @@ export function on<T>(event: string, fn: (v: T) => void): () => void
 3. 首次替换前把旧文件复制为 `owns.json.bak`（仅当内容有变化）。
 4. 广播 `OwnsChanged`。
 
-**读盘**：主文件不存在 → 空库；解析失败 → 尝试 `.bak`，仍失败则把坏文件改名为 `owns.json.corrupt-<时间戳>` 并以空库启动，全程只记日志、不阻塞启动。
+**读盘**：主文件不存在 → 先尝试 `.bak`（能解析且有条目就采用，并立即回写主文件）；`.bak` 也不可用 → 空库。解析失败 → 先尝试 `.bak`：有可用备份就先把它装进内存、把坏主文件改名为 `owns.json.corrupt-<时间戳>` 留档，再回写主文件；无可用备份则改名留档并以空库启动。全程只记日志、不阻塞启动。
 
 **兼容旧格式**：现有导出文件 `{app,kind,version:1,exportedAt,entries:[{key,count,at}]}` 在导入时自动识别（数组 vs 对象）。
 
@@ -262,7 +262,7 @@ mygo.SetFrontend(web)
 ```
 
 ```powershell
-go build -trimpath -tags mygo_noinspector -ldflags "-s -w -X main.appVersion=$v" -o desktop/dist/WarframeRelicDB-v$v.exe .
+go build -trimpath -tags mygo_noinspector -ldflags "-s -w -H=windowsgui -X main.appVersion=$v -X github.com/egoist/mygo.production=1" -o desktop/dist/WarframeRelicDB-v$v.exe .
 ```
 
 可选：`go install github.com/egoist/mygo/cmd/mygo@v0.11.1` 提供 `mygo dev`（热重载）与 `mygo build`（NSIS 安装包）。二者都是**锦上添花**，不是构建链的必要环节——这点很重要，因为沙箱里 CLI 可能跑不动。
