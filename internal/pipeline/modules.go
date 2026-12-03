@@ -160,7 +160,7 @@ type Result struct {
 
 /* ---------------- 原子写 JSON ---------------- */
 
-// writeJSON 原子地写出 JSON 文件：先写 <path>.tmp，Sync 后再 Rename 替换。
+// WriteJSON 原子地写出 JSON 文件：先写 <path>.tmp，Sync 后再 Rename 替换。
 //
 // 输出格式对齐 TS 的 JSON.stringify(v, null, 1)：缩进一个空格、不转义 HTML、
 // 结尾不带换行。Go 的 map 键会按字典序输出，所以字节级未必与 TS 完全一致，
@@ -168,7 +168,7 @@ type Result struct {
 //
 // 任何一步失败都会删掉临时文件并返回中文错误，目标文件保持原样 —— 同步中途
 // 挂掉不能留下半个 relics.json，否则界面会读到一个残缺数据库。
-func writeJSON(path string, v any) error {
+func WriteJSON(path string, v any) error {
 	var buf bytes.Buffer
 	enc := json.NewEncoder(&buf)
 	enc.SetEscapeHTML(false)

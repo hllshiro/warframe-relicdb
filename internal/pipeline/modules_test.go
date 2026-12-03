@@ -27,8 +27,8 @@ func TestWriteJSONAtomicOnFailure(t *testing.T) {
 	if err := os.Mkdir(target, 0o755); err != nil {
 		t.Fatalf("创建目录失败：%v", err)
 	}
-	if err := writeJSON(target, map[string]any{"broken": true}); err == nil {
-		t.Fatal("writeJSON 写入已存在的目录应当失败，实际成功")
+	if err := WriteJSON(target, map[string]any{"broken": true}); err == nil {
+		t.Fatal("WriteJSON 写入已存在的目录应当失败，实际成功")
 	}
 	if _, err := os.Stat(target + ".tmp"); !os.IsNotExist(err) {
 		t.Fatalf("失败的写入残留了临时文件 %s.tmp", target)
@@ -42,8 +42,8 @@ func TestWriteJSONAtomicOnFailure(t *testing.T) {
 	}
 
 	// 失败方式二：值无法序列化（channel），连 .tmp 都不应创建。
-	if err := writeJSON(existing, make(chan int)); err == nil {
-		t.Fatal("writeJSON 序列化 channel 应当失败，实际成功")
+	if err := WriteJSON(existing, make(chan int)); err == nil {
+		t.Fatal("WriteJSON 序列化 channel 应当失败，实际成功")
 	}
 	got, err = os.ReadFile(existing)
 	if err != nil {
@@ -57,7 +57,7 @@ func TestWriteJSONAtomicOnFailure(t *testing.T) {
 	}
 
 	// 成功路径：正常写入、覆盖旧内容，且不留 .tmp。
-	if err := writeJSON(existing, map[string]any{"ok": true, "count": 3}); err != nil {
+	if err := WriteJSON(existing, map[string]any{"ok": true, "count": 3}); err != nil {
 		t.Fatalf("正常写入失败：%v", err)
 	}
 	got, err = os.ReadFile(existing)
