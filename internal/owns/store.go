@@ -218,8 +218,10 @@ func (s *Store) recover(parseErr error) *Store {
 	corruptPath := fmt.Sprintf("%s.corrupt-%s", s.path, time.Now().UTC().Format("20060102T150405.000000000"))
 
 	if s.restoreFromBackup() {
-		// 回写主文件之前先把坏文件改名留档：坏字节可能还能人工打捞，v2.0.0 也
-		// 一直是这么做的。改名失败只记日志并继续回写（保住好数据更重要）。
+		// 回写主文件之前先把坏文件改名留档：坏字节可能还能人工打捞。
+		// v2.0.0 只在「没有可用 .bak」的分支留档，有备份时直接覆盖；这里把
+		// 留档补到两条路径上，代价是恢复成功也会多出一个 .corrupt-* 文件。
+		// 改名失败只记日志并继续回写（保住好数据更重要）。
 		if err := os.Rename(s.path, corruptPath); err != nil {
 			log.Printf("owns: 坏文件改名为 %s 失败（继续回写主文件）：%v", corruptPath, err)
 		} else {
@@ -265,8 +267,11 @@ func (s *Store) restoreFromBackup() bool {
 		return false
 	}
 	// 空备份不是恢复来源：全空的 .bak 只会把主文件覆盖成空文档、还假报
-	// 「从备份恢复」。也正因为这里只采用非空备份，Clear() 删不掉 .bak 时
-	// 也不会把已清空的记录复活。
+	// 「从备份恢复」。
+	//
+	// 注意：这条守卫只挡空备份，挡不住「非空但已过期」的备份 —— 例如 Clear()
+	// 删 .bak 失败时，那份文件里正是清空前的全量快照，本函数会照样采用它。
+	// 那种情况只有等下一次成功写盘把 .bak 刷成空文档之后，才不会复活旧记录。
 	if len(doc.entries) == 0 {
 		log.Printf("owns: 备份 %s 里没有任何记录，忽略它", bakPath)
 		return false

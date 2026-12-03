@@ -636,6 +636,52 @@ func TestRecoverFromBackupWritesMainFile(t *testing.T) {
 	}
 }
 
+// TestEmptyBackupNotAdopted .bak 是「空文档」（合法 JSON、但没有任何条目）时不能
+// 当作恢复来源：采用它会把主文件覆盖成空文档，还假报「从备份恢复」。这种情况要
+// 落到「无可用备份」分支——以空库启动、把坏主文件留档、Recovered=corrupt。
+func TestEmptyBackupNotAdopted(t *testing.T) {
+	s, dir := newStore(t)
+	mustSet(t, s, "Ash Prime", "Blueprint", 1)
+
+	path := s.Path()
+	if err := os.WriteFile(path+backupSuffix, []byte(`{"entries":[]}`), 0o644); err != nil {
+		t.Fatalf("写空备份失败：%v", err)
+	}
+	if err := os.WriteFile(path, []byte("{{{ 坏掉的字节"), 0o644); err != nil {
+		t.Fatalf("写坏主文件失败：%v", err)
+	}
+
+	s2, err := Open(dir)
+	if err != nil {
+		t.Fatalf("空备份 + 损坏主文件时 Open 不应报错：%v", err)
+	}
+	if got := s2.Snapshot().Recovered; got != RecoveredCorrupt {
+		t.Errorf("Snapshot.Recovered = %q，想要 %q（不能是 %q）", got, RecoveredCorrupt, RecoveredBackup)
+	}
+	if got := len(snapshotCounts(t, s2)); got != 0 {
+		t.Errorf("采用空备份后应有 0 条记录，实际 %d", got)
+	}
+
+	// 坏主文件仍然要留档，且内容就是原始坏字节。
+	archived, err := filepath.Glob(path + ".corrupt-*")
+	if err != nil {
+		t.Fatalf("枚举留档文件失败：%v", err)
+	}
+	if len(archived) != 1 {
+		t.Fatalf("应恰好有一个 .corrupt-* 留档，实际 %v", archived)
+	}
+	if raw, err := os.ReadFile(archived[0]); err != nil || string(raw) != "{{{ 坏掉的字节" {
+		t.Errorf("留档文件内容 = %q（错误 %v），想要原始坏字节", raw, err)
+	}
+
+	// 空备份必须原样留在磁盘上，不能被当成恢复来源消费掉。
+	if raw, err := os.ReadFile(path + backupSuffix); err != nil {
+		t.Errorf("空备份应仍在磁盘上，读取失败：%v", err)
+	} else if len(raw) == 0 {
+		t.Errorf("空备份被清空了，想要保持原字节")
+	}
+}
+
 // TestImportRejectsEmptyReplace replace 导入一份 entries 为空的合法文档时，必须
 // 报错且主文件字节不变——旧实现会静默清空全部记录并返回 0/0/0，界面显示
 // 「已取消导入」（v2.0.0 的第二条静默丢数据路径）。
