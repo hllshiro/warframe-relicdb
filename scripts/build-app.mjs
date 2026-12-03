@@ -123,7 +123,10 @@ function main() {
     '-ldflags',
     // -H=windowsgui：Windows GUI 子系统，成品启动时不带控制台黑窗；
     // 从已有控制台（pwsh / cmd / app-check.ts）启动时 stdout 仍被继承，--version / --selftest 照常打印。
-    `-s -w -H=windowsgui -X main.appVersion=${version}`,
+    // -X github.com/egoist/mygo.production=1：MyGo 官方的生产标记（`mygo build` 也这么打），
+    // 关掉 v0.11.1 里的开发态行为（默认开 inspector、读 MYGO_DEV / MYGO_DEV_RELAUNCH 之类），
+    // 与 `-tags mygo_noinspector` 一起让成品是真正的 release 包。
+    `-s -w -H=windowsgui -X main.appVersion=${version} -X github.com/egoist/mygo.production=1`,
     '-o',
     outFile,
     '.',

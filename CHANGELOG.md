@@ -42,12 +42,20 @@
   遗物同步、`owns.json` 写入/重启/损坏恢复），写盘重定向到临时目录。
 - **黄金测试**：管线产出与仓库 `data/*.json` 逐字节比对（忽略 `meta.generatedAt` /
   `meta.generatedBy`），`data/raw/*.lua` 是唯一离线输入。
-- **构建与发版脚本**：`scripts/build-app.mjs`（自己设 Go 环境、
-  `-ldflags "-s -w -H=windowsgui -X main.appVersion=<ver>"`）、`scripts/app-check.ts`
+- **构建与发版脚本**：`scripts/build-app.mjs`（自己设 Go 环境，出包参数
+  `go build -trimpath -tags mygo_noinspector -ldflags "-s -w -H=windowsgui -X main.appVersion=<ver> -X github.com/egoist/mygo.production=1"`，
+  两个生产标记关掉开发态的 inspector 与 `MYGO_DEV*` 环境变量）、`scripts/app-check.ts`
   （自动挑最新 exe 跑自检）、`scripts/setup-go.mjs` / `scripts/go-env.ps1`（仓库内 Go 工具链）。
 
 ### 变更
 
+- **单文件体积从 1.4 MB 量级变成 16,652,800 字节（15.88 MB）**（`release/WarframeRelicDB-v2.0.0.exe`
+  的实测字节数）。变大是因为前端产物、遗物数据、版本索引与中文名词库全部被 `//go:embed`
+  内嵌进这一个 exe，**单文件自包含**：不再需要外部的 WebView2 托管 dll，也不需要旁边的
+  `data/` 目录。拷走一个文件就能用，是这次换壳换来的代价与好处。
+- **构建方式**：两步 `node scripts/build-local.ts` → `node scripts/build-app.mjs`
+  （脚本自己设 Go 环境，并会先跑一遍前端构建），验收统一用 `node scripts/app-check.ts`；
+  不再有 `pnpm run desktop` / `desktop/build-desktop.ps1` 那套 C# 工具链。
 - 前端数据获取从 `fetch('/api/…')` 改为 IPC：`src/core/bridge.ts` 的
   `call()` / `on()`，错误统一成 `CallError`。
 - 已拥有从前端 IndexedDB → localStorage → 内存三级存储改成 Go 文件 + 前端镜像
@@ -64,7 +72,8 @@
 
 - **已拥有数据重启后丢失**。根因在旧桌面壳：每次启动都起一个**随机端口**的本地服务，
   页面 origin 随之变化，`localStorage` / IndexedDB 就换库了 —— 已拥有记在一个再也不会
-  被打开的 origin 下。现在已拥有由 Go 写 `%AppData%\WarframeRelicDB\owns.json`
+  被打开的 origin 下。**这不是浏览器存储本身不可靠**（存储一直好好写进了磁盘），
+  而是应用自己每次启动都换了一个 origin。现在已拥有由 Go 写 `%AppData%\WarframeRelicDB\owns.json`
   （原子替换 + `.bak` 兜底），与端口/origin 无关，重启与升级都不丢。
 - 已拥有损坏留档原来用秒级时间戳，同一秒内两次损坏会互相覆盖 → 改为纳秒时间戳。
 - `API.ImportNames` 导入中文名快照后不会立刻生效（中文名是烘进遗物数据的）→ 设置页两处文案
@@ -91,6 +100,17 @@
 - `pnpm sync` / `sync:offline` / `names` / `versions` / `dev` / `start` / `preview` /
   `desktop` / `desktop:check` 脚本与 `/api` 相关死配置。
 - 前端 IndexedDB / localStorage 的已拥有存储与 `src/core/http.ts`。
+
+### 已知限制
+
+- **中文名词库无法自动抓取**：灰机 wiki 的 `Data:DictCY` 有 Cloudflare 拦截，脚本抓不到，
+  只能手动把快照 JSON 导入（设置页「中文名快照」）。导入后还要再点一次「同步遗物掉落」
+  才在界面上生效（中文名是烘进遗物数据的）。
+- **同步需要联网**：设置页的「同步遗物掉落」「同步版本索引」直接拉 wiki 的 Lua 模块。
+  断网或 wiki 不可达时同步只会失败并报错，没有离线的替代数据源（内嵌基线是只读的，
+  `--selftest` 用 `data/raw/` 离线重跑是唯一的离线通道）。
+- **单实例应用**：`%AppData%\WarframeRelicDB\owns.json` 没有跨进程文件锁，
+  同时开两个实例各自写盘会互相覆盖已拥有记录 —— 请只开一个。
 
 ## [1.2.5] - 2026-12-05
 
