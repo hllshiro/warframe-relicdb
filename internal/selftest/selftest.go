@@ -6,6 +6,9 @@
 // 数据与 IPC 的检查项用真实的内嵌数据跑：800 条遗物、176 件物品、162 条版本索引。
 // 它们只构造 dataset.Store 与 app.NewAPI，不经过 mygo.Bind——绑定只在正常启动时
 // 发生，--selftest 在那之前就 return 了。
+//
+// 「已拥有」的检查项走 Options.TempDir 下的临时目录：它既不写真实用户目录，也
+// 不需要窗口，却能证明写下去的数据重启后还在、主文件损坏时能从 .bak 恢复。
 package selftest
 
 import (
@@ -13,9 +16,11 @@ import (
 	"io"
 	"io/fs"
 	"os"
+	"path/filepath"
 
 	"warframe-relicdb/internal/app"
 	"warframe-relicdb/internal/dataset"
+	"warframe-relicdb/internal/owns"
 )
 
 // Checker 累计检查结果。Check 逐项打印结论，Report 打印末行汇总。
@@ -69,12 +74,17 @@ const (
 	checkDataset  = "IPC API.Dataset"
 	checkStatus   = "IPC API.Status"
 	checkVersions = "IPC API.Versions"
+
+	checkOwnsSet     = "IPC API.SetOwn 写入后 API.Owns 可读"
+	checkOwnsPersist = "已拥有重启后仍在"
+	checkOwnsBackup  = "owns.json 损坏时从 .bak 恢复"
 )
 
 // Run 跑完全部检查项并返回失败数（0 表示全过）。它不建窗口。
 func Run(opts Options) int {
 	c := &Checker{}
 	checkIPC(c, opts.Data)
+	checkOwns(c, opts.TempDir)
 	c.Report(os.Stdout)
 	return c.Fail
 }
@@ -100,7 +110,7 @@ func checkIPC(c *Checker, data fs.FS) {
 		failAll("加载内嵌数据失败：" + err.Error())
 		return
 	}
-	api := app.NewAPI(ds)
+	api := app.NewAPI(ds, nil)
 
 	// API.Dataset：完整数据集，800 条遗物 + 176 件物品。
 	if d, err := api.Dataset(); err != nil {
@@ -129,4 +139,76 @@ func checkIPC(c *Checker, data fs.FS) {
 		c.Check(checkVersions, len(v.Items) == 162,
 			fmt.Sprintf("items=%d", len(v.Items)))
 	}
+}
+
+// checkOwns 验证「已拥有」真的落到文件、重启后还在、主文件损坏时能从 .bak 恢复。
+//
+// 三条检查共享同一份临时存储：第一条失败时后两条也记失败并写明同一原因，不让
+// 人误以为它们没跑。临时目录在函数结束时删掉，真实用户目录一个字节都不碰。
+func checkOwns(c *Checker, tmpDir string) {
+	all := []string{checkOwnsSet, checkOwnsPersist, checkOwnsBackup}
+	failAll := func(reason string) {
+		for _, name := range all {
+			c.Check(name, false, reason)
+		}
+	}
+
+	if tmpDir == "" {
+		failAll("没有传入临时目录")
+		return
+	}
+	dir, err := os.MkdirTemp(tmpDir, "owns-selftest-")
+	if err != nil {
+		failAll("建临时目录失败：" + err.Error())
+		return
+	}
+	defer func() {
+		if err := os.RemoveAll(dir); err != nil {
+			fmt.Fprintf(os.Stderr, "清理临时目录 %s 失败：%v\n", dir, err)
+		}
+	}()
+
+	// 这一组只需要 owns：数据集参数传 nil 是明确的用法，owns 的方法不读数据集。
+	st, err := owns.Open(dir)
+	if err != nil {
+		failAll("打开临时存储失败：" + err.Error())
+		return
+	}
+	api := app.NewAPI(nil, st)
+
+	// 写两次，让 .bak 留下上一次的值（第一次写入时还没有可备份的主文件）。
+	if err := api.SetOwn("Ash Prime", "Blueprint", 1); err != nil {
+		failAll("API.SetOwn 写入失败：" + err.Error())
+		return
+	}
+	if err := api.SetOwn("Ash Prime", "Blueprint", 2); err != nil {
+		failAll("API.SetOwn 第二次写入失败：" + err.Error())
+		return
+	}
+
+	snap := api.Owns()
+	got := snap.Counts["Ash Prime|Blueprint"]
+	c.Check(checkOwnsSet, snap.Engine == owns.EngineFile && got == 2,
+		fmt.Sprintf("engine=%s count=%d", snap.Engine, got))
+
+	// 重新 Open 同一个目录就是「重启」：Store 没有 Close，每次修改都已同步落盘。
+	if again, err := owns.Open(dir); err != nil {
+		c.Check(checkOwnsPersist, false, "重新打开存储失败："+err.Error())
+	} else {
+		n := again.Snapshot().Counts["Ash Prime|Blueprint"]
+		c.Check(checkOwnsPersist, n == 2, fmt.Sprintf("count=%d", n))
+	}
+
+	// 把主文件写坏，再打开：应当从 .bak（值是 1）恢复，而不是报错或当空库。
+	if err := os.WriteFile(filepath.Join(dir, "owns.json"), []byte("{ 坏掉的字节"), 0o644); err != nil {
+		c.Check(checkOwnsBackup, false, "写坏主文件失败："+err.Error())
+		return
+	}
+	recovered, err := owns.Open(dir)
+	if err != nil {
+		c.Check(checkOwnsBackup, false, "损坏后重新打开失败："+err.Error())
+		return
+	}
+	n := recovered.Snapshot().Counts["Ash Prime|Blueprint"]
+	c.Check(checkOwnsBackup, n == 1, fmt.Sprintf("从 .bak 恢复 count=%d", n))
 }

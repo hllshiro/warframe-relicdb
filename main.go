@@ -12,6 +12,7 @@ import (
 
 	"warframe-relicdb/internal/app"
 	"warframe-relicdb/internal/dataset"
+	"warframe-relicdb/internal/owns"
 	"warframe-relicdb/internal/selftest"
 )
 
@@ -79,8 +80,15 @@ func main() {
 	if err != nil {
 		log.Fatalf("加载数据失败：%v", err)
 	}
+	// 「已拥有」记录也存在用户目录里（owns.json），由 Go 负责读写，前端只拿内存镜像。
+	// 打不开时照常启动：数据还能看，只是「已拥有」在界面上显示为不可用。
+	ow, err := owns.Open(userDataDir)
+	if err != nil {
+		log.Printf("已拥有记录不可用（%s 打不开：%v）；本次不保存已拥有数据", userDataDir, err)
+		ow = nil
+	}
 	// 服务名由类型名生成：*app.API → "API"，于是前端调 API.Dataset / API.Status / API.Versions。
-	mygo.Bind(app.NewAPI(ds))
+	mygo.Bind(app.NewAPI(ds, ow))
 
 	mygo.App.WhenReady(func() {
 		mygo.App.SetMenu(mygo.NewMenu([]*mygo.MenuItem{

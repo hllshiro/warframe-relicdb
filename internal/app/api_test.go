@@ -37,7 +37,7 @@ func newRealStore(t *testing.T) *dataset.Store {
 // 不拷贝、不重新加载，所以两次调用拿到的是同一个地址。
 func TestDatasetReturnsSameAsStore(t *testing.T) {
 	ds := newRealStore(t)
-	api := app.NewAPI(ds)
+	api := app.NewAPI(ds, nil)
 
 	got, err := api.Dataset()
 	if err != nil {
@@ -54,7 +54,7 @@ func TestDatasetReturnsSameAsStore(t *testing.T) {
 // TestStatusReportsEmbedded 断言 API.Status 透出内嵌数据的来源与计数。
 // 测试没有用户目录，所以来源必须是 embedded、path 为空串。
 func TestStatusReportsEmbedded(t *testing.T) {
-	api := app.NewAPI(newRealStore(t))
+	api := app.NewAPI(newRealStore(t), nil)
 
 	st, err := api.Status()
 	if err != nil {
@@ -77,7 +77,7 @@ func TestStatusReportsEmbedded(t *testing.T) {
 // TestVersionsNonEmpty 断言 API.Versions 透出真实的版本索引。
 // 条数是 162 不是 176：versions.json 只覆盖 matched 的 162 件物品。
 func TestVersionsNonEmpty(t *testing.T) {
-	api := app.NewAPI(newRealStore(t))
+	api := app.NewAPI(newRealStore(t), nil)
 
 	v, err := api.Versions()
 	if err != nil {
