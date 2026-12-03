@@ -341,31 +341,87 @@ func TestCollectVersionEntriesFallsBackToLink(t *testing.T) {
 	}
 }
 
-// TestCollectVersionEntriesSkipsArrays：TS 的 collect 只认 map，数组值和数组表
-// 一律跳过，这里钉住同样的行为（真实快照里没有这种结构，但移植要等价）。
-func TestCollectVersionEntriesSkipsArrays(t *testing.T) {
-	arrayGroup := map[string]any{
-		"Group": []any{
-			map[string]any{"Introduced": "9.0", "Link": "Foo Bar"},
-		},
-	}
+// TestCollectVersionEntriesTraversesArrays：TS 的 Lua 解析器只产出 LuaTable 对象
+// （数组部分挂在不可枚举的 __arr 上，luaEntries 把它当数字键枚举），所以
+// build-versions.ts 的 Array.isArray 判断不可达，collect 会收集并下探纯数组表；
+// 数组元素没有字符串键名，名字走 Link → Name 回退。这里逐条钉住。
+func TestCollectVersionEntriesTraversesArrays(t *testing.T) {
+	// 数组元素带 Introduced + Name（无 Link）：收集，键来自 Name。
 	out := map[string]versionEntry{}
-	collectVersionEntries(arrayGroup, "近战", out, 0)
-	if len(out) != 0 {
-		t.Errorf("数组值不应被收集，实际 %v", out)
+	collectVersionEntries([]any{
+		map[string]any{"Introduced": "9.0", "Name": "From Name"},
+	}, "近战", out, 0)
+	if got, ok := out["from name"]; !ok || got.version != "9.0" {
+		t.Errorf("数组元素未按 Name 收集：%+v（存在 %v）", got, ok)
 	}
 
+	// 数组元素带 Introduced + Link + Name：键优先取 Link（keyName 为空，顺序
+	// 是 keyName || Link || Name）。
 	out = map[string]versionEntry{}
-	collectVersionEntries([]any{map[string]any{"Introduced": "9.0", "Link": "Foo Bar"}}, "近战", out, 0)
-	if len(out) != 0 {
-		t.Errorf("数组表不应被收集，实际 %v", out)
+	collectVersionEntries([]any{
+		map[string]any{"Introduced": "9.1", "Link": "From Link", "Name": "From Name"},
+	}, "近战", out, 0)
+	if got, ok := out["from link"]; !ok || got.version != "9.1" {
+		t.Errorf("数组元素未优先按 Link 收集：%+v（存在 %v）", got, ok)
+	}
+	if _, bad := out["from name"]; bad {
+		t.Error("Link 存在时不应使用 Name")
 	}
 
+	// 不带 Introduced 的数组元素要被递归：内部带 Introduced 的子孙能被收到。
+	// 子孙挂在字符串键下时，键名照常优先（这里是 "Nested"）。
 	out = map[string]versionEntry{}
-	collectVersionEntries("scalar", "近战", out, 0)
-	if len(out) != 0 {
-		t.Errorf("标量表不应被收集，实际 %v", out)
+	collectVersionEntries([]any{
+		map[string]any{
+			"Nested": map[string]any{"Introduced": "9.2", "Link": "Deep Item"},
+		},
+	}, "近战", out, 0)
+	if got, ok := out["nested"]; !ok || got.version != "9.2" {
+		t.Errorf("数组元素内部条目未被递归收集：%+v（存在 %v）", got, ok)
 	}
+
+	// 数组套数组同样要下探：内层数组元素没有键名，键走 Link。
+	out = map[string]versionEntry{}
+	collectVersionEntries([]any{
+		[]any{
+			map[string]any{"Introduced": "9.2.5", "Link": "Inner Item"},
+		},
+	}, "近战", out, 0)
+	if got, ok := out["inner item"]; !ok || got.version != "9.2.5" {
+		t.Errorf("嵌套数组未被递归收集：%+v（存在 %v）", got, ok)
+	}
+
+	// 空名边界：只有 Introduced、既无 Link 也无 Name 时，TS 会以 normKey("") 写入
+	// 一条空名条目，Go 照做，不额外丢弃。
+	out = map[string]versionEntry{}
+	collectVersionEntries([]any{
+		map[string]any{"Introduced": "9.3"},
+	}, "近战", out, 0)
+	if got, ok := out[""]; !ok || got.version != "9.3" {
+		t.Errorf("无名字的数组条目应落到空键：%+v（存在 %v）", got, ok)
+	}
+
+	// 深度语义与 map 路径一致：第 5 层的条目能收，第 6 层不能。
+	out = map[string]versionEntry{}
+	collectVersionEntries(nestingArray(5), "战甲", out, 0)
+	if len(out) != 1 {
+		t.Errorf("数组第 5 层的条目应被收集，实际收集 %d 条", len(out))
+	}
+	out = map[string]versionEntry{}
+	collectVersionEntries(nestingArray(6), "战甲", out, 0)
+	if len(out) != 0 {
+		t.Errorf("数组第 6 层的条目不应被收集，实际收集 %d 条：%v", len(out), out)
+	}
+}
+
+// nestingArray 构造 levels 层数组包装、最里层一个带 Introduced 的条目；条目位于
+// 第 levels 层（最外层数组算第 0 层）。
+func nestingArray(levels int) any {
+	var node any = map[string]any{"Introduced": "1.0"}
+	for i := 0; i < levels; i++ {
+		node = []any{node}
+	}
+	return node
 }
 
 // nesting 构造 depth 层包装、最里层一个带 Introduced 的条目；条目位于第

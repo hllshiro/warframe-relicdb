@@ -157,30 +157,49 @@ func BuildVersions(raw RawModules, itemNames []string) (*dataset.Versions, error
 /* ---------------- 条目收集 ---------------- */
 
 // collectVersionEntries 递归收集带 Introduced 的条目，逐段对齐
-// scripts/build-versions.ts 的 collect()：有 Introduced 就当条目（名字优先用显式
-// 键名，因为 Prime 战甲的 Link 往往指向非 Prime 页面），否则继续往下，深度上限 4
-// 层下探（也就是第 5 层上的条目还能被看到）。
+// scripts/build-versions.ts:74-92 的 collect()：有 Introduced 就当条目（名字优先用
+// 显式键名，因为 Prime 战甲的 Link 往往指向非 Prime 页面），否则继续往下，深度上限
+// 4 层下探（也就是第 5 层上的条目还能被看到）。
 //
-// 严格照抄 TS 的两个细节：collect 只遍历 map，数组和标量既不是候选条目、也不再
-// 下探；同名条目（归一化后）保留先出现的。与 TS 唯一的实现差异是遍历顺序：TS 用
-// 对象插入顺序，Go 的 ParseModule 只给出 map，这里固定按键字典序遍历。仓库里的六
-// 个快照实测没有任何两个名字归一化后相同（见 TestCollectVersionEntryCounts），
-// 所以顺序不影响结果；固定顺序只是为了万一同名冲突真的出现时行为可复现。
+// 数组也必须遍历：TS 的 Lua 解析器只产出 LuaTable 对象，数组部分挂在不可枚举的
+// __arr 上（scripts/lib/lua-parse.ts:347），luaEntries 又把 __arr 当作数字键枚举
+// （scripts/lib/lua-parse.ts:34-43），所以 build-versions.ts:75/77 的
+// Array.isArray 判断对解析器输出不可达，collect 会收集并下探纯 Lua 数组表。Go 的
+// ParseModule 把纯数组映射成 []any，这里按「数组元素 = 数字键」处理：keyName 恒为
+// 空串，命中 Introduced 时走 Link → Name 回退，否则按同一 depth < 4 规则递归。
+//
+// 条目名取不到时（既无键名也无 Link/Name）TS 仍会写入 normKey("") 的空名条目，
+// 这里照做，不额外丢弃。
+//
+// 与 TS 唯一的实现差异是 map 的遍历顺序：TS 用对象插入顺序，Go 的 ParseModule 只
+// 给出 map，这里固定按键字典序（数组保持原序）。仓库里的六个快照实测没有任何两个
+// 名字归一化后相同（见 TestCollectVersionEntryCounts），所以顺序不影响结果；固定
+// 顺序只是为了万一同名冲突真的出现时行为可复现。
 func collectVersionEntries(tbl any, kind string, out map[string]versionEntry, depth int) {
-	table, ok := tbl.(map[string]any)
-	if !ok {
-		return
-	}
-	keys := make([]string, 0, len(table))
-	for key := range table {
-		keys = append(keys, key)
-	}
-	sort.Strings(keys)
-	for _, key := range keys {
-		fields, isFields := table[key].(map[string]any)
-		if !isFields {
-			continue
+	switch table := tbl.(type) {
+	case map[string]any:
+		keys := make([]string, 0, len(table))
+		for key := range table {
+			keys = append(keys, key)
 		}
+		sort.Strings(keys)
+		for _, key := range keys {
+			collectVersionChild(key, table[key], kind, out, depth)
+		}
+	case []any:
+		// TS 的 luaEntries 把数组部分枚举成数字键（1, 2, …），键名不是字符串，
+		// 所以 collect 里的 keyName 为空串。
+		for _, value := range table {
+			collectVersionChild("", value, kind, out, depth)
+		}
+	}
+}
+
+// collectVersionChild 处理一条候选：先判是不是带 Introduced 的条目，不是再按
+// depth < 4 决定要不要继续往下。顺序与 TS 的 collect 一致（先判条目，后判深度）。
+func collectVersionChild(key string, value any, kind string, out map[string]versionEntry, depth int) {
+	fields, isFields := value.(map[string]any)
+	if isFields {
 		if introduced, ok := fields["Introduced"].(string); ok && introduced != "" {
 			name := key
 			if name == "" {
@@ -194,11 +213,11 @@ func collectVersionEntries(tbl any, kind string, out map[string]versionEntry, de
 			if _, exists := out[norm]; !exists {
 				out[norm] = versionEntry{version: introduced, kind: kind}
 			}
-			continue
+			return
 		}
-		if depth < 4 {
-			collectVersionEntries(fields, kind, out, depth+1)
-		}
+	}
+	if depth < 4 {
+		collectVersionEntries(value, kind, out, depth+1)
 	}
 }
 
