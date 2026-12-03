@@ -458,6 +458,12 @@ git commit -m "feat(go): 只读数据经 IPC 打通，前端去掉 HTTP 客户�
 - 产出：`owns.Open(dir string) (*Store, error)`；`(*Store) Snapshot() Snapshot`、`(*Store) Set(item, part string, count int) (bool, error)`、`(*Store) Clear() error`、`(*Store) Export(w io.Writer) error`、`(*Store) Import(r io.Reader, mode string) (ImportResult, error)`、`(*Store) Path() string`。
 - 类型：`Snapshot{Engine string; Path string; Counts map[string]int}`、`ImportResult{Added, Overwritten, Skipped int}`、`Entry{Key string; Count int; At time.Time}`。
 - 键格式：`item|part`（与前端 `partKey` 一致）。`count <= 0` 视为删除。`mode` 取值 `"merge"` / `"replace"`。
+- **补充裁定（T5 派发前）**：
+  - `Snapshot.Engine` 固定返回 `"file"`。存储已从浏览器数据库改成 Go 写的文件，设置页/T6 的文案要相应说「本地文件」而不是「IndexedDB」。
+  - `Export` 必须写出与前端 `exportOwns()` 完全兼容的形状：`{"app":"warframe-relicdb","kind":"owns","version":1,"exportedAt":"<RFC3339>","entries":[{"key","count","at"}]}`，**`entries` 按 `key` 升序**（保证相同数据导出字节稳定，测试可直接比字符串）。
+  - `Store` 内部用 `sync.RWMutex` 保护 `Counts`；`Snapshot()` 返回**副本**（不能被调用方改到内部状态）。
+  - `Import` 的 `mode` 只接受 `"merge"` / `"replace"`，其他值返回错误（中文，含该值）。
+  - `.bak` 只在**内容确实变化**时覆盖，否则每次 Set 都会把 `.bak` 刷成同一份陈旧主文件。
 
 - [ ] **步骤 1：写失败的测试 `store_test.go`**
 
