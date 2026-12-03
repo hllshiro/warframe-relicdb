@@ -100,8 +100,8 @@ IndexedDB（库 `relicdb` / 仓库 `owns`）优先，不可用时降级 `localSt
 ```powershell
 node scripts/build-local.ts                                          # 先出 dist/
 powershell -ExecutionPolicy Bypass -File desktop\build-desktop.ps1    # 产物：desktop/dist/ 里只有一个 exe
-desktop\dist\WarframeRelicDesktop-v1.0.0.exe --selftest               # 无界面自检，末行 RESULT OK
-desktop\dist\WarframeRelicDesktop-v1.0.0.exe --webview-selftest       # 真起窗口 + 真初始化 WebView2
+desktop\dist\WarframeRelicDesktop-v1.2.0.exe --selftest               # 无界面自检，末行 RESULT OK
+desktop\dist\WarframeRelicDesktop-v1.2.0.exe --webview-selftest       # 真起窗口 + 真初始化 WebView2
 ```
 
 （等价：`pnpm desktop` / `pnpm desktop:check` —— 后者自动找 dist 里带版本号的那个 exe 跑 `--selftest`。）
@@ -111,8 +111,8 @@ desktop\dist\WarframeRelicDesktop-v1.0.0.exe --webview-selftest       # 真起�
 
 | 位置 | 表现 |
 | --- | --- |
-| exe 文件名 | `WarframeRelicDesktop-v1.0.0.exe` |
-| exe 文件属性 | 文件版本 / 产品版本 `1.0.0.0`，描述「Warframe 资料站（桌面版）v1.0.0」 |
+| exe 文件名 | `WarframeRelicDesktop-v1.2.0.exe` |
+| exe 文件属性 | 文件版本 / 产品版本 `1.2.0.0`，描述「Warframe 资料站（桌面版）v1.2.0」 |
 | 运行时 | 窗口标题「Warframe 资料站 1.0.0」、帮助→关于、`/api/health` 的 `version` 字段 |
 
 用系统自带的 .NET Framework csc 编译 WinForms + WebView2 壳，**不需要 .NET SDK / Electron**。

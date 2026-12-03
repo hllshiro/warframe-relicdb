@@ -7,5 +7,5 @@ internal static partial class BuildInfo
     internal const string AppWebRoot = @"E:\AGENT\Warframe\wiki\dist";
     internal const string AppWebRootMode = "full";
     /// <summary>发版号（来自 desktop\version.json），显示在窗口标题与 /api/health</summary>
-    internal const string AppVersion = "1.1.0";
+    internal const string AppVersion = "1.2.0";
 }
