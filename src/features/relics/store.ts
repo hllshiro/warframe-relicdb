@@ -867,7 +867,7 @@ export function setView(next: ViewKey): void {
 
 /* ---------------- 已拥有（部件级数量记录） ---------------- */
 
-/** 当前存储引擎（indexedDB / localStorage / memory） */
+/** 当前存储引擎（file / unavailable，见 `@/core/owns.ts`） */
 export { ownEngine };
 
 /** 已记录的部件条目数 */

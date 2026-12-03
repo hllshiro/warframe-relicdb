@@ -3,6 +3,7 @@
 import { computed, ref } from 'vue';
 import { downloadCSV } from '@/core/csv.ts';
 import { fmtDay } from '@/core/format.ts';
+import { ownsError } from '@/core/owns.ts';
 import OwnPanel from './OwnPanel.vue';
 import { currentRows, filters, filteredItems, filteredParts, filteredRelics, ownedEntryCount, resetFilters, runSync, setAllExpanded, syncing, view } from '../store.ts';
 import { itemCSVRow, partCSVRow, relicCSVRow } from '../columns.ts';
@@ -55,8 +56,15 @@ async function onSync(): Promise<void> {
     <button v-if="view === 'relics'" :disabled="syncing" @click="onSync">
       {{ syncing ? '同步中…' : '重新同步数据' }}
     </button>
-    <button class="ownbtn-open" :class="{ on: filters.owns !== 'all' }" @click="ownOpen = true">
-      已拥有<span v-if="ownedEntryCount()" class="ownbadge">{{ ownedEntryCount() }}</span>
+    <button
+      class="ownbtn-open"
+      :class="{ on: filters.owns !== 'all', err: !!ownsError }"
+      :style="ownsError ? { borderColor: 'rgba(227,93,106,.4)', color: 'var(--danger)' } : undefined"
+      :title="ownsError ? `已拥有数据不可用：${ownsError}` : '管理已拥有的部件记录'"
+      @click="ownOpen = true"
+    >
+      已拥有<span v-if="ownedEntryCount()" class="ownbadge">{{ ownedEntryCount() }}</span
+      ><span v-if="ownsError" class="ownbadge" style="color: var(--danger); margin-left: 4px">!</span>
     </button>
     <button @click="exportCSV">导出 CSV</button>
     <span class="count-badge">{{ count }} 条</span>

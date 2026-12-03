@@ -1,15 +1,20 @@
 /**
- * 「已拥有」记录：本机持久化 + 汇总
+ * 「已拥有」记录：数据在 Go 后端，前端只留内存镜像
  * ------------------------------------------------------------------
  * 为什么不在服务器上存：`data/relics.json` 是同步脚本的产物，写进去会被
- * 下一次同步覆盖，所以拥有记录只能存在浏览器里。
+ * 下一次同步覆盖。也不该再存在浏览器里——WebView 的存储在换 profile、清缓存、
+ * 换机器时都会没，这正是这次要根治的病。
  *
- * 存在哪个引擎：
- *  1. 优先 IndexedDB（`relicdb` 库 / `owns` 仓库），桌面版 WebView2 的
- *     userDataFolder 固定，重开还在。
- *  2. IndexedDB 不可用（隐私模式、被策略禁用、或非浏览器环境）时退回
- *     localStorage，**不报错**，界面上只在「已拥有」面板里显示当前引擎。
- *  3. 两个都不可用就只在内存里活到刷新为止。
+ * 真正的落点是用户目录下的 `owns.json`，由 Go 侧 `internal/owns` 负责原子写入
+ * 与 .bak 备份。本文件只做三件事：
+ *  1. 用 `API.Owns` 读一次全量，之后靠 `owns:changed` 事件跟着 Go 走；
+ *  2. 写入时先改内存镜像（点 `+` 要立刻有反应），再 `API.SetOwn` 落盘，失败回滚；
+ *  3. 导出 / 导入交给 Go 开原生对话框，前端只报结果。
+ *
+ * 两条引擎规则：
+ *  - `file`：一切正常，记录存在用户目录里；
+ *  - `unavailable`：页面没跑在桌面版里，或用户目录不可写。这时界面必须说明原因
+ *    并停止写入，绝不能把它显示成「一条都没记」。
  *
  * 记录粒度是「部件」，键与部件表行键一致：`${item}|${part}`。
  * 物品整体是否凑齐不落库，每次从它的部件汇总算出来（见 `itemOwned`），
@@ -17,256 +22,183 @@
  */
 import { ref } from 'vue';
 import type { PrimeItem } from '@shared/types.ts';
+import { call, on } from './bridge.ts';
 
-/** 一条拥有记录 */
+/** 一条拥有记录（Go 侧 owns.Entry 的形状，导出文档里用的就是它） */
 export interface OwnEntry {
   /** `${item}|${part}` */
   key: string;
   /** 拥有数量（正整数） */
   count: number;
-  /** 最后一次改动时间（ISO 字符串） */
+  /** 最后一次改动时间（Go 写出的 RFC3339 字符串） */
   at: string;
 }
 
-/** 当前存储引擎 */
-export type OwnsEngine = 'indexedDB' | 'localStorage' | 'memory';
-
-/** localStorage 的键名（IndexedDB 不可用时的降级路径） */
-const LS_KEY = 'relicdb.owns';
-const DB_NAME = 'relicdb';
-const DB_VERSION = 1;
-const STORE_NAME = 'owns';
+/**
+ * 存储引擎：
+ *  - `file`：记录的真正落点是用户目录里的 owns.json；
+ *  - `unavailable`：没有 Go 后端可调，或用户目录不可写。
+ *
+ * 故意不提供「只存内存」这种引擎：只在内存里记的记录重开就没了，
+ * 那正是这套改动要消灭的东西，给它留个名字等于允许它回来。
+ */
+export type OwnsEngine = 'file' | 'unavailable';
 
 /** 部件需求数量（Prime 部件一次掉落给 1 个，需求也是 1；Forma 蓝图等另算） */
 export const PART_NEED = 1;
+
+/** 引擎不可用时给用户看的固定原因（与 Go 侧 errOwnsUnavailable 一字不差） */
+const UNAVAILABLE_REASON = '已拥有功能不可用：用户目录不可写，数据不会保存。路径见设置页。';
+
+/** 部件键：必须和 `PartsView.vue` 的 rowKey、`PartRow` 的唯一键一致 */
+export function partKey(item: string, part: string): string {
+  return `${item}|${part}`;
+}
+
+/* ---------------- 内存镜像 ---------------- */
+
+/** 全部记录，键 → 数量。视图直接读它（响应式）。 */
+export const ownCounts = ref<Map<string, number>>(new Map());
+
+/** 当前引擎；`ownsReady` 为真之后它才有结论 */
+export const ownEngine = ref<OwnsEngine>('unavailable');
+
+/** 是否已经问过 Go 存储状态：之前不要下「不可用」的结论 */
+export const ownsReady = ref(false);
+
+/** owns.json 的绝对路径（不可用时为空串），面板里如实显示 */
+export const ownsPath = ref('');
+
+/** 最近一次调 Go 失败的原因；空串表示一切正常 */
+export const ownsError = ref('');
+
+/** 最近一次导出的文件路径；空串表示没导出（用户取消了保存对话框） */
+export const ownsExportPath = ref('');
+
+/** Go 侧 owns.Snapshot 的载荷 */
+interface Snapshot {
+  engine: string;
+  path: string;
+  counts: Record<string, number> | null;
+}
+
+/** Go 侧 owns.ImportResult 的载荷 */
+interface GoImportResult {
+  added: number;
+  overwritten: number;
+  skipped: number;
+}
+
+/** 是否已经初始化过（重复调用 initOwns 只有第一次真正干活） */
+let ready = false;
+
+/** 取消 `owns:changed` 订阅 */
+let unwatch: (() => void) | null = null;
+
+/** 改内存镜像：换一个新 Map，保证 ref 的响应式一定会触发 */
+function applyLocal(key: string, count: number): void {
+  const next = new Map(ownCounts.value);
+  if (count > 0) next.set(key, count);
+  else next.delete(key);
+  ownCounts.value = next;
+}
+
+/** 记下失败原因，同时留在控制台，方便开发时追 */
+function reportError(err: unknown): void {
+  const text = err instanceof Error ? err.message : String(err);
+  ownsError.value = text || '已拥有功能调用失败（原因未知）';
+  console.error('owns:', err);
+}
+
+/** 把 Go 的快照装进内存镜像：文件引擎时它就是唯一真相 */
+function applySnapshot(snap: Snapshot): void {
+  const next = new Map<string, number>();
+  for (const [key, count] of Object.entries(snap.counts ?? {})) {
+    if (typeof count === 'number' && count > 0) next.set(key, count);
+  }
+  ownCounts.value = next;
+  ownsPath.value = snap.path ?? '';
+  if (snap.engine === 'file') {
+    ownEngine.value = 'file';
+    ownsError.value = '';
+  } else {
+    ownEngine.value = 'unavailable';
+    if (!ownsError.value) ownsError.value = UNAVAILABLE_REASON;
+  }
+  ownsReady.value = true;
+}
+
+/** 向 Go 要一次全量（初始化与写失败后的重新对齐都用它） */
+async function fetchSnapshot(): Promise<void> {
+  applySnapshot(await call<Snapshot>('API.Owns'));
+}
+
+/**
+ * 初始化：从 Go 后端读一次全量，并订阅后续变更。
+ *
+ * 没有桥（页面在普通浏览器里跑）时 `call` 会抛错，这里接住并写成
+ * `unavailable` + 原因，而不是让页面白屏。
+ */
+export async function initOwns(): Promise<void> {
+  if (ready) return;
+  ready = true;
+  try {
+    await fetchSnapshot();
+  } catch (err) {
+    ownEngine.value = 'unavailable';
+    ownsReady.value = true;
+    reportError(err);
+    return;
+  }
+  if (!unwatch) unwatch = on<Snapshot>('owns:changed', applySnapshot);
+}
+
+/**
+ * 旧接口：以前用它把写缓冲刷进浏览器数据库。现在每次改动都直达 Go，没有缓冲。
+ * 保留空实现是因为 store.ts 的初始化流程还在 await 它。
+ */
+export function flush(): Promise<void> {
+  return Promise.resolve();
+}
+
+/* ---------------- 读写 API ---------------- */
 
 /** 部件是否已凑齐（数量达到需求） */
 export function partFilledOf(item: string, part: string): boolean {
   return ownCount(item, part) >= PART_NEED;
 }
 
-/** 部件键：必须和 `PartsView.vue` 的 rowKey、`PartRow` 的唯一键一致 */
-export function partKey(item: string, part: string): string {
-  return `${item}|${part}`;
-}
-/* ---------------- 内存镜像 ---------------- */
-
-/** 全部记录，键 → 数量。视图直接读它（响应式）。 */
-export const ownCounts = ref<Map<string, number>>(new Map());
-
-/** 当前引擎（初始化后才有值） */
-export const ownEngine = ref<OwnsEngine>('memory');
-
-/** 是否已经尝试过读取（避免重复初始化） */
-let ready = false;
-
-/* ---------------- IndexedDB ---------------- */
-
-function hasIndexedDB(): boolean {
-  try {
-    return typeof indexedDB !== 'undefined' && indexedDB !== null;
-  } catch {
-    return false;
-  }
-}
-
-function openDB(): Promise<IDBDatabase> {
-  return new Promise((resolve, reject) => {
-    const req = indexedDB.open(DB_NAME, DB_VERSION);
-    req.onupgradeneeded = () => {
-      const db = req.result;
-      if (!db.objectStoreNames.contains(STORE_NAME)) {
-        db.createObjectStore(STORE_NAME, { keyPath: 'key' });
-      }
-    };
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error ?? new Error('IndexedDB 打开失败'));
-    req.onblocked = () => reject(new Error('IndexedDB 被其他窗口占用'));
-  });
-}
-
-function idbAll(db: IDBDatabase): Promise<OwnEntry[]> {
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(STORE_NAME, 'readonly');
-    const req = tx.objectStore(STORE_NAME).getAll();
-    req.onsuccess = () => resolve((req.result ?? []) as OwnEntry[]);
-    req.onerror = () => reject(req.error ?? new Error('IndexedDB 读取失败'));
-  });
-}
-
-function idbPut(db: IDBDatabase, entries: OwnEntry[]): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(STORE_NAME, 'readwrite');
-    const store = tx.objectStore(STORE_NAME);
-    for (const e of entries) store.put(e);
-    tx.oncomplete = () => resolve();
-    tx.onerror = () => reject(tx.error ?? new Error('IndexedDB 写入失败'));
-    tx.onabort = () => reject(tx.error ?? new Error('IndexedDB 写入中断'));
-  });
-}
-
-function idbDelete(db: IDBDatabase, keys: string[]): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(STORE_NAME, 'readwrite');
-    const store = tx.objectStore(STORE_NAME);
-    for (const k of keys) store.delete(k);
-    tx.oncomplete = () => resolve();
-    tx.onerror = () => reject(tx.error ?? new Error('IndexedDB 删除失败'));
-  });
-}
-
-function idbClear(db: IDBDatabase): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(STORE_NAME, 'readwrite');
-    tx.objectStore(STORE_NAME).clear();
-    tx.oncomplete = () => resolve();
-    tx.onerror = () => reject(tx.error ?? new Error('IndexedDB 清空失败'));
-  });
-}
-
-/* ---------------- localStorage 降级 ---------------- */
-
-function lsRead(): OwnEntry[] {
-  try {
-    const raw = localStorage.getItem(LS_KEY);
-    if (!raw) return [];
-    const arr = JSON.parse(raw) as unknown;
-    return Array.isArray(arr) ? (arr as OwnEntry[]).filter(isEntry) : [];
-  } catch {
-    return [];
-  }
-}
-
-function lsWrite(entries: OwnEntry[]): void {
-  try {
-    localStorage.setItem(LS_KEY, JSON.stringify(entries));
-  } catch {
-    /* 忽略：隐私模式下不可写 */
-  }
-}
-
-function isEntry(x: unknown): x is OwnEntry {
-  if (x == null || typeof x !== 'object') return false;
-  const e = x as Partial<OwnEntry>;
-  return typeof e.key === 'string' && typeof e.count === 'number' && e.count > 0;
-}
-
-/* ---------------- 统一读写 ---------------- */
-
-let db: IDBDatabase | null = null;
-
-/** 写入缓冲：连续点 `+` 时合并成一次事务 */
-const pending = new Map<string, OwnEntry>();
-const pendingDeletes = new Set<string>();
-let flushTimer: ReturnType<typeof setTimeout> | null = null;
-
-function scheduleFlush(): void {
-  if (flushTimer != null) return;
-  flushTimer = setTimeout(() => {
-    flushTimer = null;
-    void flush();
-  }, 200);
-}
-
-/** 立刻把缓冲写下去（导入 / 清空前必须调用） */
-export async function flush(): Promise<void> {
-  if (flushTimer != null) {
-    clearTimeout(flushTimer);
-    flushTimer = null;
-  }
-  const puts = [...pending.values()];
-  const dels = [...pendingDeletes];
-  pending.clear();
-  pendingDeletes.clear();
-  if (!puts.length && !dels.length) return;
-
-  if (ownEngine.value === 'indexedDB' && db) {
-    try {
-      if (puts.length) await idbPut(db, puts);
-      if (dels.length) await idbDelete(db, dels);
-      return;
-    } catch {
-      /* 落盘失败就退回 localStorage，至少别丢 */
-      ownEngine.value = 'localStorage';
-    }
-  }
-  if (ownEngine.value === 'localStorage') {
-    const map = new Map(lsRead().map((e) => [e.key, e]));
-    for (const e of puts) map.set(e.key, e);
-    for (const k of dels) map.delete(k);
-    lsWrite([...map.values()]);
-  }
-}
-
-/** 初始化：读一次全部记录进内存。可以重复调用，只有第一次真正干活。 */
-export async function initOwns(): Promise<void> {
-  if (ready) return;
-  ready = true;
-
-  if (hasIndexedDB()) {
-    try {
-      db = await openDB();
-      const all = await idbAll(db);
-      ownCounts.value = new Map(all.filter(isEntry).map((e) => [e.key, e.count]));
-      ownEngine.value = 'indexedDB';
-      migrateFromLocalStorage();
-      return;
-    } catch {
-      db = null;
-    }
-  }
-
-  const ls = lsRead();
-  ownCounts.value = new Map(ls.map((e) => [e.key, e.count]));
-  if (typeof localStorage !== 'undefined') ownEngine.value = 'localStorage';
-  else ownEngine.value = 'memory';
-}
-
-/**
- * IndexedDB 可用时，把以前降级写在 localStorage 里的记录并进来。
- * 只在 IndexedDB 里没有这个键时合并，不覆盖已经记过的数量。
- */
-function migrateFromLocalStorage(): void {
-  const ls = lsRead();
-  if (!ls.length) return;
-  for (const e of ls) {
-    if (!ownCounts.value.has(e.key)) {
-      ownCounts.value.set(e.key, e.count);
-      pending.set(e.key, e);
-    }
-  }
-  if (pending.size) scheduleFlush();
-  lsWrite([]);
-}
-
-/* ---------------- 读写 API ---------------- */
-
 /** 取一个部件的拥有数量（0 表示没记过） */
 export function ownCount(item: string, part: string): number {
   return ownCounts.value.get(partKey(item, part)) ?? 0;
 }
 
-/** 直接设数量；<= 0 就是删掉这条记录 */
+/**
+ * 设一个部件的拥有数量；<= 0 就是删掉这条记录。
+ *
+ * 先改内存镜像再调 Go：连点 `+` 时界面必须跟手。Go 落盘失败就回滚到调用前的
+ * 数量并把原因写进 `ownsError`；成功时 Go 会广播 `owns:changed`，镜像以它为准。
+ */
 export function setOwn(item: string, part: string, count: number): void {
+  if (ownEngine.value === 'unavailable' && ownsReady.value) return;
+
   const key = partKey(item, part);
-  const n = Math.max(0, Math.floor(count));
-  if (n === 0) {
-    if (!ownCounts.value.has(key)) return;
-    const next = new Map(ownCounts.value);
-    next.delete(key);
-    ownCounts.value = next;
-    pending.delete(key);
-    pendingDeletes.add(key);
-  } else {
-    if (ownCounts.value.get(key) === n) return;
-    const next = new Map(ownCounts.value);
-    next.set(key, n);
-    ownCounts.value = next;
-    const entry: OwnEntry = { key, count: n, at: new Date().toISOString() };
-    pending.set(key, entry);
-    pendingDeletes.delete(key);
-  }
-  scheduleFlush();
+  const prev = ownCounts.value.get(key) ?? 0;
+  const next = Math.max(0, Math.floor(count));
+  if (next === prev) return;
+
+  applyLocal(key, next);
+  void call('API.SetOwn', item, part, next).then(
+    () => {
+      ownsError.value = '';
+    },
+    (err: unknown) => {
+      applyLocal(key, prev);
+      reportError(err);
+      // 这一次没写进去，但别的写入可能已经落盘：再向 Go 要一次真值。
+      void fetchSnapshot().catch(() => {});
+    },
+  );
 }
 
 /** 加一 / 减一（减到 0 就删记录） */
@@ -316,9 +248,9 @@ export function ownedItemCount(): number {
   return items.size;
 }
 
-/* ---------------- 导入 / 导出 ---------------- */
+/* ---------------- 导入 / 导出 / 清空 ---------------- */
 
-/** 导出文件的结构 */
+/** 导出文档的结构（Go 侧 owns.document 的形状；前端不再自己拼字节） */
 export interface OwnsBackup {
   app: 'warframe-relicdb';
   kind: 'owns';
@@ -327,12 +259,18 @@ export interface OwnsBackup {
   entries: OwnEntry[];
 }
 
-export function exportOwns(): OwnsBackup {
-  const at = new Date().toISOString();
-  const entries: OwnEntry[] = [...ownCounts.value.entries()]
-    .filter(([, c]) => c > 0)
-    .map(([key, count]) => ({ key, count, at }));
-  return { app: 'warframe-relicdb', kind: 'owns', version: 1, exportedAt: at, entries };
+/**
+ * 导出备份：Go 弹原生保存对话框并原子写文件，前端只负责提示。
+ * 用户取消时 `ownsExportPath` 保持空串，界面上别说「已导出」。
+ */
+export async function exportOwns(): Promise<void> {
+  ownsExportPath.value = '';
+  try {
+    ownsExportPath.value = (await call<string>('API.ExportOwns')) ?? '';
+    ownsError.value = '';
+  } catch (err) {
+    reportError(err);
+  }
 }
 
 /** 导入结果 */
@@ -345,70 +283,34 @@ export interface ImportResult {
 }
 
 /**
- * 导入备份。
+ * 导入备份：Go 弹原生打开对话框、解析文件并写入，前端只报结果。
  * @param mode `merge` 只补缺（默认）；`replace` 先清空再写入
  */
-export async function importOwns(raw: string, mode: 'merge' | 'replace' = 'merge'): Promise<ImportResult> {
-  let parsed: unknown;
+export async function importOwns(mode: 'merge' | 'replace' = 'merge'): Promise<ImportResult> {
   try {
-    parsed = JSON.parse(raw);
-  } catch {
-    return { ok: false, added: 0, overwritten: 0, skipped: 0, error: '不是合法的 JSON 文件' };
+    const res = await call<GoImportResult>('API.ImportOwns', mode);
+    ownsError.value = '';
+    return {
+      ok: true,
+      added: res.added ?? 0,
+      overwritten: res.overwritten ?? 0,
+      skipped: res.skipped ?? 0,
+    };
+  } catch (err) {
+    reportError(err);
+    return { ok: false, added: 0, overwritten: 0, skipped: 0, error: ownsError.value };
   }
-  const data = parsed as Partial<OwnsBackup>;
-  const list = Array.isArray(data?.entries) ? data.entries : Array.isArray(parsed) ? parsed : null;
-  if (!list) {
-    return { ok: false, added: 0, overwritten: 0, skipped: 0, error: '文件里没有 entries 数组' };
-  }
-
-  await flush();
-  if (mode === 'replace') await clearOwns();
-
-  const next = new Map(ownCounts.value);
-  const writes: OwnEntry[] = [];
-  let added = 0;
-  let overwritten = 0;
-  let skipped = 0;
-  const now = new Date().toISOString();
-
-  for (const item of list as unknown[]) {
-    if (!isEntry(item) || !item.key.includes('|')) {
-      skipped += 1;
-      continue;
-    }
-    const old = next.get(item.key);
-    if (mode === 'merge' && old != null && old >= item.count) {
-      skipped += 1;
-      continue;
-    }
-    if (old == null) added += 1;
-    else overwritten += 1;
-    next.set(item.key, item.count);
-    writes.push({ key: item.key, count: item.count, at: item.at || now });
-  }
-
-  ownCounts.value = next;
-  for (const e of writes) pending.set(e.key, e);
-  await flush();
-  return { ok: true, added, overwritten, skipped };
 }
 
-/** 清空全部记录 */
+/** 清空全部记录（Go 里是先写空文档，再广播，界面以广播为准） */
 export async function clearOwns(): Promise<void> {
-  if (flushTimer != null) {
-    clearTimeout(flushTimer);
-    flushTimer = null;
-  }
-  pending.clear();
-  pendingDeletes.clear();
+  const backup = ownCounts.value;
   ownCounts.value = new Map();
-  if (ownEngine.value === 'indexedDB' && db) {
-    try {
-      await idbClear(db);
-      return;
-    } catch {
-      ownEngine.value = 'localStorage';
-    }
+  try {
+    await call('API.ClearOwns');
+    ownsError.value = '';
+  } catch (err) {
+    ownCounts.value = backup;
+    reportError(err);
   }
-  if (ownEngine.value === 'localStorage') lsWrite([]);
 }
