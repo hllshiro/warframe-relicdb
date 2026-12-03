@@ -1,7 +1,8 @@
 # Warframe 资料站
 
-Vite + Vue 3 + TypeScript 构建的 Warframe 资料站。前后端都在同一个仓库里，**直接用 Node 运行**
-（Node 22.6+ 原生支持 TypeScript 类型擦除，生产环境不需要构建后端）。
+Go + [MyGo](https://github.com/egoist/mygo) + Vite + Vue 3 + TypeScript 构建的 Warframe 资料站。
+**后端、数据管线、窗口壳都在同一个 Go 进程里**，产物是**一个 exe**；前端与 Go 之间走进程内
+IPC，没有 HTTP 服务、不监听端口。
 
 当前包含一个功能模块：
 
@@ -15,45 +16,61 @@ Vite + Vue 3 + TypeScript 构建的 Warframe 资料站。前后端都在同一�
 所有游戏文本**单击即复制**，`Ctrl+单击` 复制英文原名（见下文「点击复制与中英对照」）。
 
 **已拥有**：每个部件可以单独记拥有数量（`− 数量 +`），物品的部件全齐才显示「✓ 已凑齐」；
-筛选面板的「拥有情况」可选 `全部 / 仅已拥有 / 隐藏已拥有`。记录存在本机，
-工具栏「已拥有」面板可导出/导入 JSON 备份（见下文「已拥有」）。
+筛选面板的「拥有情况」可选 `全部 / 仅已拥有 / 隐藏已拥有`。记录由 Go 存在本机
+（`%AppData%\WarframeRelicDB\owns.json`），工具栏「已拥有」面板可导出/导入 JSON 备份。
 
 架构预留了多模块扩展：再加功能只要在 `src/core/features.ts` 注册一项、新建
-`src/features/<id>/` 目录，导航、路由、静态服务都会自动跟着变。
+`src/features/<id>/` 目录，导航与路由会自动跟着变。
 
 ---
 
 ## 快速开始
 
-```bash
-pnpm install          # 安装依赖
-pnpm dev              # 开发：Vite(4173) + API(4173)，打开 http://127.0.0.1:4173/
-pnpm build            # 构建前端到 dist/
-pnpm start            # 生产：Node 服务器，打开 http://127.0.0.1:4173/
+```powershell
+pnpm install                                 # 前端依赖
+
+# 开发（两个终端）
+pnpm dev:web                                 # 终端 1：Vite，http://127.0.0.1:4173/
+. scripts\go-env.ps1; go run . -dev-url http://localhost:4173
+                                             # 终端 2：Go 进程 + 窗口，前端直连 Vite
+
+# 构建
+node scripts/build-local.ts                  # 前端 → dist/
+node scripts/build-app.mjs                   # → release/WarframeRelicDB-v<版本>.exe
+node scripts/app-check.ts                    # 自动挑最新 exe 跑 --selftest，末行 RESULT OK
 ```
 
-局域网访问：`pnpm start` 默认监听 `0.0.0.0:4173`，同网段设备用 `http://<本机IP>:4173/` 即可。`pnpm dev` 时 Vite 也用 4173（strictPort，不自动顺延），与生产服务不能同时开。
+`-dev-url` 是必须的：前端的桥（`window.mygo`）由 Go 进程注入，**只开 Vite 打开浏览器**会看到
+「不在应用内运行」的报错——这是刻意的，没有降级路径。
 
 ### 数据同步
 
-```bash
-pnpm sync             # 在线拉取 wiki.warframe.com 的 Module:Void/data 等 → 重写 data/relics.json
-pnpm sync:offline     # 用 data/raw/*.lua 缓存重新解析（不联网）
-pnpm names            # 用 data/fixtures/*.json 重新生成 data/names.json（中文名字典）
-pnpm versions         # 在线拉取各数据模块的 Introduced 字段 → 重写 data/versions.json（按版本视图用）
-```
+数据更新**在应用内**完成（设置页「更新数据」），不需要 Node.js：
 
-网页上的「重新同步数据」按钮 = `POST /api/sync`，效果等同 `pnpm sync`。
-**纯 nginx 静态托管时没有 `/api/sync`**，那种部署方式必须手动跑 `pnpm sync`。
+| 动作 | 行为 |
+| --- | --- |
+| 同步遗物掉落 | 拉 wiki 三个 Lua 模块 → 重跑管线 → 写 `<userData>/data/relics.json` → 重新加载 |
+| 同步版本索引 | 拉六个数据模块的 `Introduced` → 写 `<userData>/data/versions.json` |
+| 导入中文名快照 | 选 JSON → 校验（≥ 500 条、≥ 50 条中文名）→ 写 `<userData>/data/names.json` |
+
+`<userData>` = `%AppData%\WarframeRelicDB`。中文名是**烘进**遗物数据的，所以导入快照之后
+还要再点一次「同步遗物掉落」才在界面上生效（设置页写了这句提示）。
+
+要更新**仓库里的内嵌基线** `data/*.json`：同步后把 `%AppData%\WarframeRelicDB\data\*.json`
+拷回仓库 `data/`，再跑 `go test ./...` 与 `pnpm smoke`（黄金测试会比对管线产出）。
 
 ### 校验
 
-```bash
-pnpm typecheck        # vue-tsc（前端）+ tsc（server/scripts）
-pnpm smoke            # 冒烟测试：数据契约 + 中文名策略 + facets + 版本索引 + API + offline 同步
-pnpm check:locale     # 中文-only 改造核对：无英文残留 + data-copy 覆盖 + 中英对照表复算
-pnpm check:versions   # 按版本视图的分类顺序核对（战甲 → 主手 → 副手 → 近战 → 其他）
+```powershell
+pnpm typecheck       # vue-tsc（前端）+ tsc（scripts / shared）
+pnpm smoke           # 冒烟测试：数据契约 + 中文名策略 + facets + 版本索引 + 分类排序（30 项）
+pnpm check:locale    # 中文-only / 点击复制 / 旧架构不得回来 / 设置页唯一入口（61 项）
+pnpm check:versions  # 按版本视图的分类顺序核对（59/59 个 tab）
+. scripts\go-env.ps1; go vet ./...; go test ./...    # Go 静态检查 + 单元/黄金测试（6 个包）
 ```
+
+`go test` 需要 `dist/index.html`（`main.go` 有 `//go:embed all:dist`），裸克隆后先跑一次
+`node scripts/build-local.ts`。
 
 ### 点击复制与中英对照
 
@@ -85,44 +102,40 @@ pnpm check:versions   # 按版本视图的分类顺序核对（战甲 → 主手
 | 物品详情抽屉 | 每个部件旁直接加减，标题旁显示「已凑齐 2/4 个部件」 |
 | 按版本视图 | 每个部件前都有 `− 1 +`，卡片头显示 `2/4` 或 `✓ 已凑齐`，版本头显示「已凑齐 N/M」；右上有「已拥有」面板入口 |
 | 筛选面板「拥有情况」 | `全部` / `仅已拥有` / `隐藏已拥有`（默认全部） |
-| 工具栏「已拥有」面板 | 导出/导入 JSON 备份、清空、查看当前存储引擎 |
+| 工具栏「已拥有」面板 | 导出/导入 JSON 备份、清空、查看数据文件路径 |
 
 判定规则：**该物品所有部件的数量都 ≥ 1 才算「已凑齐」**（`PART_NEED = 1`）。
 遗物视图判断的是「它掉落的物品是否都已凑齐」，部件视图看该部件，物品视图看整件物品。
 按版本视图是**标记用得最多的场景**，所以每个部件前都直接放了数量控件，不受筛选影响。
 
-记录保存在本机，不进 `data/*.json`（那份文件每次同步都会被重写）：
-IndexedDB（库 `relicdb` / 仓库 `owns`）优先，不可用时降级 `localStorage['relicdb.owns']`，
-再不行仅内存——面板第一行会如实显示当前用的是哪个。换机器或清缓存前记得导出备份。
+记录由 Go 写 `%AppData%\WarframeRelicDB\owns.json`（临时文件 + rename 原子替换，`.bak` 兜底，
+损坏时改名留档而不是删除）。点 `+` 时前端先改内存镜像（要立刻有反应）再调 `API.SetOwn`，
+失败回滚；Go 成功后广播 `owns:changed`，前端以它为准。换机器或重装前记得导出备份。
 
-### 桌面版（Windows exe，单文件 + 发版号）
+### 应用与打包
 
 ```powershell
-node scripts/build-local.ts                                          # 先出 dist/
-powershell -ExecutionPolicy Bypass -File desktop\build-desktop.ps1    # 产物：desktop/dist/ 里只有一个 exe
-desktop\dist\WarframeRelicDesktop-v1.2.0.exe --selftest               # 无界面自检，末行 RESULT OK
-desktop\dist\WarframeRelicDesktop-v1.2.0.exe --webview-selftest       # 真起窗口 + 真初始化 WebView2
+node scripts/build-local.ts                      # 先出 dist/（main.go 有 //go:embed all:dist）
+node scripts/build-app.mjs                       # 产物：release/WarframeRelicDB-v<版本>.exe
+release\WarframeRelicDB-v2.0.0.exe --version     # 打印注入的发版号
+release\WarframeRelicDB-v2.0.0.exe --selftest    # 无界面自检，7 项，末行 RESULT OK pass=7 fail=0 skip=0
 ```
 
-（等价：`pnpm desktop` / `pnpm desktop:check` —— 后者自动找 dist 里带版本号的那个 exe 跑 `--selftest`。）
+`build-app.mjs` 自己设好 `GOROOT/GOPATH/GOCACHE/GOPROXY/CGO_ENABLED=0`（Go 装在仓库内
+`.tools/go`，不在 PATH 里），用
+`-ldflags "-s -w -H=windowsgui -X main.appVersion=<version>"` 编译。`-H=windowsgui` 让双击启动
+不带控制台黑窗，但从终端启动时 stdout 仍被继承。
 
-**发版号**只有一个来源：`desktop/version.json` 的 `version`。发新版本时改这一行再构建即可；
-也可以用 `-Version 1.2.0` 临时覆盖某一次构建。版本号会落到三处：
+**发版号唯一来源**：仓库根 `version.json` 的 `version`。它落在 exe 文件名、`--version`、
+`--selftest` 与设置页「关于」里。
 
-| 位置 | 表现 |
-| --- | --- |
-| exe 文件名 | `WarframeRelicDesktop-v1.2.0.exe` |
-| exe 文件属性 | 文件版本 / 产品版本 `1.2.0.0`，描述「Warframe 资料站（桌面版）v1.2.0」 |
-| 运行时 | 窗口标题「Warframe 资料站 1.0.0」、帮助→关于、`/api/health` 的 `version` 字段 |
+`--selftest` 会把用户数据目录重定向到临时目录（跑完即删，不碰真实数据），7 项检查覆盖内嵌
+数据集/状态/版本索引、用 `data/raw/` 离线重跑一次遗物同步（条目数不减、`Revision` +1、中文名仍在、
+内嵌字节不变）、`owns.json` 的写入/重启/损坏恢复。找不到 `data/raw` 时同步那项输出 `SKIP`
+（`RESULT OK pass=6 fail=0 skip=1`），不算失败。
 
-用系统自带的 .NET Framework csc 编译 WinForms + WebView2 壳，**不需要 .NET SDK / Electron**。
-产物是**单个约 1.4 MB 的 exe**：站点、数据、WebView2 两个托管 dll、原生 loader、图标全部内嵌，**拷走这一个文件就能用**；
-目标机器只需装有 WebView2 Runtime。首次运行会把站点解到 `%LOCALAPPDATA%\WarframeRelicDesktop\bundle-<指纹>\`（不可写时退到 `%TEMP%`）。
-壳内自带 `127.0.0.1` 随机端口的只读服务（静态资源 + `index.html` 回退 + `/api/health|status|relics|versions`），
-`/api/sync` 固定返回 501 —— 数据更新要在有 Node.js 的机器上同步后重新构建。详见 [桌面版文档](references/05-桌面版.md)。
-
-> 桌面版是**唯一的分发形态**：网页版服务（`node server/index.ts`，4173 端口）已停用，不再对外起服务。
-> 本地开发仍可用 `pnpm dev` 临时拉起 Vite + API 调试。
+> 应用是**唯一的分发形态**。旧的 C# WebView2 壳、`node server/index.ts` HTTP 服务与全部
+> TS 数据管线已在 2.0.0 删除（历史见 [CHANGELOG](CHANGELOG.md) 的 `## [2.0.0]`）。
 
 ### 发版流程（CHANGELOG + tag 是硬要求）
 
@@ -130,30 +143,33 @@ desktop\dist\WarframeRelicDesktop-v1.2.0.exe --webview-selftest       # 真起�
 
 ```powershell
 # 1) 改发版号（唯一来源）
-notepad desktop\version.json          # "version": "1.0.1"
+notepad version.json                  # "version": "2.0.1"
 
 # 2) 在 CHANGELOG.md 顶部写一节
-#    ## [1.0.1] - 2026-12-01
+#    ## [2.0.1] - 2026-12-05
 #    ### 修复
 #    - ...
 
 # 3) 重新构建
 node scripts/build-local.ts
-powershell -ExecutionPolicy Bypass -File desktop\build-desktop.ps1
+node scripts/build-app.mjs
+node scripts/app-check.ts
 
 # 4) 提交改动后发版
 git add -A; git commit -m "fix: ..."
 node scripts/release.ts --check               # 只校验：版本号 / CHANGELOG / tag 冲突 / 工作区
-node scripts/release.ts -m "修复 xxx"          # 校验 → 提交 CHANGELOG → 打 v1.0.1 tag
+node scripts/release.ts -m "修复 xxx"          # 校验 → 提交 CHANGELOG → 打 v2.0.1 tag
 ```
 
 规则细节：
 
-- **版本号只有一个来源**：`desktop/version.json`。exe 名、PE 文件属性、窗口标题、`--selftest`、`/api/health` 都从它来。
-- **CHANGELOG 必须有对应章节**：`## [x.y.z]` 要能在 `CHANGELOG.md` 里找到，且正文必须有 `### 新增/变更/修复/移除` 之类的小节、不少于 40 字符。
-- **tag 名就是 `v<版本>`**，annotated tag；已存在会拒绝，防止悄悄覆盖。
-- **工作区必须干净**（只允许未跟踪文件），避免把半成品打进 tag。
-- 沙箱等禁止 Node spawn 的环境里，`release.ts` 会做完文件级校验并提示你手动执行 `git tag -a v<版本> -m "..."`。
+- **版本号只有一个来源**：根 `version.json`。`release.ts`、`build-app.mjs` 都读它。
+- **CHANGELOG 必须有对应章节**：`## [x.y.z]` 要能在 `CHANGELOG.md` 里找到，且正文必须有
+  `### 新增/变更/修复/移除` 之类的小节、不少于 40 字符。
+- **tag 名就是 `v<版本>`**，annotated tag；已存在会拒绝。
+- **工作区必须干净**（只允许未跟踪文件）。
+- 沙箱等禁止 Node spawn 的环境里，`release.ts` 会做完文件级校验并提示手动执行
+  `git tag -a v<版本> -m "..."`。
 - 完整历史见 [CHANGELOG.md](CHANGELOG.md)。
 
 ---
@@ -162,11 +178,19 @@ node scripts/release.ts -m "修复 xxx"          # 校验 → 提交 CHANGELOG �
 
 ```
 warframe-wiki/
+├─ main.go                  # 入口：embed dist/ 与 data/、窗口、菜单、--selftest/--version/--dev-url
+├─ internal/
+│  ├─ app/                  # IPC 后端：Dataset/Status/Versions/Info/Sync/ImportNames + 已拥有
+│  ├─ dataset/              # 内嵌 vs 用户目录数据的读取、状态与 Golden 解析
+│  ├─ owns/                 # 已拥有存储（原子写 + .bak + 损坏留档）
+│  ├─ pipeline/             # 三条数据管线 + Lua 解析 + wiki 模块抓取 + 黄金测试
+│  └─ selftest/             # --selftest 的 7 项检查
 ├─ index.html               # Vite 入口
-├─ vite.config.ts           # 别名 @ → src、@shared → shared；/api 代理到 4173
-├─ tsconfig*.json           # app(DOM) / node(服务端与脚本) 两套配置
+├─ vite.config.ts           # 别名 @ → src、@shared → shared；端口 4173 只服务前端开发
+├─ tsconfig*.json           # app(DOM) / node(scripts 与 shared) 两套配置
+├─ version.json             # ★ 发版号唯一来源
 ├─ shared/                  # 前后端共享：类型与常量（唯一真相源）
-│  ├─ types.ts              # RelicDataset / Relic / PrimeItem / API 响应类型
+│  ├─ types.ts              # RelicDataset / Relic / PrimeItem / IPC 响应类型
 │  └─ constants.ts          # 档位、稀有度、部件中文名、localStorage 键
 ├─ src/
 │  ├─ main.ts               # createApp + router
@@ -175,62 +199,41 @@ warframe-wiki/
 │  ├─ style.css             # 全局样式（暗色主题）
 │  ├─ core/                 # 与业务无关的基础设施
 │  │  ├─ features.ts        # ★ 功能注册表：新增模块从这里开始
-│  │  ├─ http.ts            # getJSON / postJSON
-│  │  ├─ lang.ts            # 显示语言（已固定为中文，仅保留类型兼容）
+│  │  ├─ bridge.ts          # ★ 与 Go 的唯一通道（call / on / isCallError）
 │  │  ├─ copy.ts            # ★ 点击复制：全局 data-copy 委托监听 + toast
-│  │  ├─ owns.ts            # ★ 已拥有：部件级数量记录（IndexedDB → localStorage → 内存）
+│  │  ├─ owns.ts            # ★ 已拥有：镜像 Go 的 owns.json，写入走 API.SetOwn
 │  │  ├─ format.ts          # dItem / dFull / dPlanet / 概率与日期格式化
 │  │  ├─ sort.ts            # 遗物自然排序（档位 → 字母 → 数字）
 │  │  └─ csv.ts             # CSV / JSON 导出（带 BOM）
-│  ├─ components/           # 通用组件
-│  │  ├─ DataTable.ts       # 可排序表格（吸顶首列、行点击、空状态）
-│  │  ├─ cells.ts           # 单元格片段：档位/稀有度/出处/掉落/遗物 chip（均带 data-copy）+ 数量控件
-│  │  ├─ OwnStep.ts         # 部件数量控件的组件包装（抽屉里用）
-│  │  ├─ LocList.ts         # 出处列表（最多 3 条 + 更多）
-│  │  ├─ DropChips.ts       # 掉落物 chips
-│  │  └─ RelicChipList.ts   # 遗物 chips
-│  └─ features/relics/      # 遗物数据库模块
-│     ├─ RelicsFeature.vue  # 模块外壳（页头 + 表格 + 状态栏 + 抽屉）
-│     ├─ api.ts             # 四个接口调用（数据集 / 状态 / 同步 / 版本）
-│     ├─ store.ts           # ★ 全部状态与筛选逻辑（响应式，无 Pinia）
-│     ├─ columns.ts         # 三个视图的列定义 + CSV 行映射
-│     ├─ versions.ts        # 按版本视图的纯计算：版本分组 → 物品 → 零件
-│     ├─ components/        # ViewTabs / ToolbarBar / FilterPanel / FilterRow
-│     │                     # ChipBar / ActivePills / AppFooter / DetailDrawer / OwnPanel
-│     └─ views/             # RelicsView / PartsView / ItemsView / VersionsView
-├─ server/                  # 生产服务器（node:http，零依赖）
-│  ├─ index.ts              # 路由分发 + 静态资源 + SPA 回退 + 优雅退出
-│  ├─ http.ts               # sendJSON / gzip / 静态文件 / 防目录穿越
-│  ├─ store.ts              # 数据集缓存（按 mtime+size 失效）
-│  ├─ config.ts             # 路径与 PORT/HOST
-│  ├─ api/relics.ts         # /api/health /status /relics /sync
-│  └─ api/versions.ts       # /api/versions（按版本视图的版本索引）
-├─ scripts/                 # 数据管线（node 直跑 .ts）
-│  ├─ sync-relics.ts        # 拉取 wiki 模块 → 解析 → 合并出处 → 写 relics.json
-│  ├─ build-names.ts        # 灰机 UserDict（优先）+ DictCY + 页面重定向 → names.json
-│  ├─ build-versions.ts     # wiki 各数据模块 Introduced 字段 → versions.json
-│  ├─ dev.ts                # 并行启动 Vite 与 API
-│  ├─ smoke-test.ts         # 冒烟测试
-│  ├─ locale-check.ts       # 中文-only / 点击复制 / 中英对照 / 已拥有 静态校验（41 项）
+│  ├─ components/           # DataTable / cells / OwnStep / LocList / DropChips / RelicChipList
+│  └─ features/
+│     ├─ relics/            # RelicsFeature.vue / api.ts / store.ts / columns.ts / versions.ts
+│     │  ├─ components/     # ViewTabs / ToolbarBar / FilterPanel / FilterRow / ChipBar
+│     │  │                  # ActivePills / AppFooter / DetailDrawer / OwnPanel
+│     │  └─ views/          # RelicsView / PartsView / ItemsView / VersionsView
+│     └─ settings/          # 设置页：数据状态 / 更新数据 / 中文名快照 / 已拥有 / 关于
+├─ scripts/                 # 校验、构建与发版（不产出 data/）
+│  ├─ build-local.ts        # 沙箱友好的前端构建（esbuild 垫片）
+│  ├─ build-app.mjs         # ★ go build → release/WarframeRelicDB-v<版本>.exe
+│  ├─ app-check.ts          # 自动挑 release/ 里最新 exe 跑 --selftest
+│  ├─ smoke-test.ts         # 冒烟测试（30 项）
+│  ├─ locale-check.ts       # 中文-only / 点击复制 / 旧架构不得回来（61 项）
 │  ├─ render-check.ts       # 按版本视图的分类顺序核对（59 个 tab）
-│  ├─ desktop-check.ts      # 自动挑 dist 里带版本号的 exe 跑 --selftest
 │  ├─ release.ts            # ★ 发版：校验 version + CHANGELOG → 提交 → 打 tag
-│  └─ lib/{lua-parse,paths}.ts
-├─ data/
-│  ├─ relics.json           # 生成物：前端与 API 的唯一数据源（约 3.1MB / gzip 后 ~500KB）
-│  ├─ names.json            # 生成物：官方中文名字典
-│  ├─ versions.json         # 生成物：Prime 物品 → 发布版本索引
-│  ├─ raw/*.lua             # wiki 模块原文缓存（offline 同步用）
-│  └─ fixtures/*.json       # 灰机抓取结果的快照（userdict / dictcy / redirects）
-├─ desktop/                 # WebView2 桌面壳（WinForms + 进程内只读服务）
-│  ├─ src/                  # Program / MainForm / LocalServer / EmbeddedAssets / WebView2Bootstrap / KeysPreview / NativeMethods
-│  ├─ tools/DesktopTools.cs # 构建期：生成图标、建快捷方式、读回版本信息
-│  ├─ build-desktop.ps1     # 一键构建（打资源包 + csc 内嵌 + rcedit）
-│  ├─ version.json          # ★ 发版号唯一来源
-│  ├─ vendors/              # 构建依赖缓存（WebView2 SDK / rcedit，已 gitignore）
-│  └─ dist/                 # 产物：只有 WarframeRelicDesktop-v<版本>.exe（单文件，已 gitignore）
-├─ CHANGELOG.md             # ★ 每次发版都必须新增一节
-└─ docs/                    # 调研笔记、历史脚本与数据
+│  ├─ setup-go.mjs          # 下载仓库内 Go 工具链到 .tools/
+│  ├─ go-env.ps1            # 把 .tools/go 塞进当前 PowerShell 的 PATH
+│  ├─ esbuild-local-shim.mjs
+│  └─ lib/paths.ts          # 校验脚本用的三个数据文件路径
+├─ data/                    # 内嵌基线（进 exe）
+│  ├─ relics.json           # 前端唯一数据源（约 3.1MB）
+│  ├─ names.json            # 官方中文名字典（导入校验的基线）
+│  ├─ versions.json         # Prime 物品 → 发布版本索引
+│  ├─ raw/*.lua             # wiki 模块原文（黄金测试与 --selftest 的离线输入，白名单提交）
+│  └─ fixtures/*.json       # 灰机抓取结果的快照（userdict / redirects）
+├─ archive/dictcy.json      # 灰机官方对照表（归档，不进产物）
+├─ release/                 # exe 产物（gitignore）
+├─ .tools/                  # 仓库内 Go SDK 与缓存（gitignore）
+└─ CHANGELOG.md             # ★ 每次发版都必须新增一节
 ```
 
 ---
@@ -249,22 +252,29 @@ warframe-wiki/
 }
 ```
 
-3. 需要后端接口时在 `server/api/` 加处理函数，并在 `server/index.ts` 的 `route()` 里挂上。
+3. 需要后端就在 `internal/app/api.go` 给 `*API` 加方法（Go 方法名就是 IPC 方法名），
+   前端用 `src/core/bridge.ts` 的 `call()` 包一层；跨进程推送用 `mygo.NewEvent[T]` + `on()`。
 4. 需要在顶部导航出现：`FEATURES.length > 1` 时 `App.vue` 会自动渲染 `.featnav`。
 
 ---
 
-## API
+## IPC（没有 HTTP API）
 
-| 方法 | 路径 | 说明 |
-| --- | --- | --- |
-| GET | `/api/health` | 存活检查，返回 uptime 与 node 版本 |
-| GET | `/api/status` | 数据集状态：路径、字节数、修改时间、年龄、stats |
-| GET | `/api/relics` | 完整数据集（gzip 后约 500KB） |
-| POST | `/api/sync` | 触发在线同步；并发时返回 409 |
-| GET | `/api/versions` | Prime 物品的发布版本索引；缺 `data/versions.json` 时返回 404 并提示 `pnpm versions` |
+页面与后端在同一个进程里，通过 `src/core/bridge.ts` 的 `call(method, …args)` 调用
+`window.mygo.call`。方法名是「Go 类型名.方法名」：
 
-所有 `/api/*` 响应都带 `cache-control: no-store`。
+| 方法 | 说明 |
+| --- | --- |
+| `API.Dataset` / `API.Status` / `API.Versions` | 数据集 / 状态 / 版本索引 |
+| `API.Info` | 版本、Go 版本、数据目录、已拥有文件、条数、中文名来源 |
+| `API.Sync` | 同步 `relics` 或 `versions`（进度走 `sync:progress` 事件） |
+| `API.ImportNames` | 弹文件框导入中文名快照 |
+| `API.Owns` / `API.SetOwn` / `API.ClearOwns` | 已拥有 读 / 写 / 清 |
+| `API.ExportOwns` / `API.ImportOwns` | 已拥有 导出 / 导入（`replace` / `merge`） |
+
+事件：`sync:progress`（`{ target, stage, done, total }`）、`owns:changed`（`owns.Snapshot`）。
+Go 返回 error 时 Promise 以 `CallError` reject。完整签名与用户数据目录见
+[应用与构建](references/05-应用与构建.md)。
 
 ---
 
@@ -278,53 +288,58 @@ warframe-wiki/
   2. 物品 ← 灰机 wiki `Data:DictCY.tabx` 的「**国际服名称**」列（词库没有时兜底）；
   3. 地图 / 任务类型 ← 灰机 wiki 页面重定向（英文页名 → 中文页名）。
 - **规则（严格）**：只使用既有中文名。查不到就留 `null`，界面只显示英文；
-  不推导、不拼接、不使用国服译名。当前 176 个物品里 **116 个有中文名**
-  （116 个来自社区词库，对照表是其中的子集）。
+  不推导、不拼接、不使用国服译名。当前 176 个物品里 **116 个有中文名**。
   未收录清单见 `data/relics.json` 的 `meta.cnCoverage.missing`
   （60 个 = 55 个战甲国际服不翻译 + 8 个安魂符号 + `Forma`）。
-- **只有中文显示**：界面不再提供原文模式或中英并列；英文原名通过详情抽屉的
-  中英对照表与 `Ctrl+单击` 复制查看（见「点击复制与中英对照」）。
+- **只有中文显示**：英文原名通过详情抽屉的中英对照表与 `Ctrl+单击` 复制查看。
 
 ---
 
 ## 环境要求
 
-- Node >= 22.6（生产直接用 `node server/index.ts` 跑，无需 tsc 编译）
-- pnpm >= 10
+- **Go 1.27.3+**：不用自己装，`node scripts/setup-go.mjs` 会把工具链放进仓库 `.tools/go`；
+  手动跑 go 命令前先 `. scripts\go-env.ps1`
+- **Node >= 22.6**（脚本与 `build-local.ts` 直接跑 `.ts`）
+- **pnpm >= 10**
 - 国内网络下若 `pnpm install` 下载失败，先配置镜像：
   `pnpm config set registry https://registry.npmmirror.com`
+- Go 模块走 `https://goproxy.cn` 打头（`go-env.ps1` 与 `build-app.mjs` 都设了），可用 `GOPROXY` 覆盖
 
 > 注意：本仓库的 `.npmrc` 设了 `node-linker=hoisted`。pnpm 默认的符号链接布局在部分 Windows
 > 环境下会让 `vue-tsc` 找不到 `@volar/*` 依赖，扁平布局可以规避。
 
 ---
 
-## 与旧版（v1）的关系
+## 与旧版（v1 / v1.2.x）的关系
 
-改造前的单文件版本（`index.html` 一个文件里塞下全部 HTML/CSS/JS + `sync.mjs` + `serve.mjs`）
-已整体删除，不再维护（v1 的历史见 [版本历史](references/06-验证与发版.md#4-版本历史)）。
+- **v1**：单个 `index.html`（62 KB）里塞下全部 HTML/CSS/JS + `sync.mjs` + `serve.mjs`，
+  已整体删除。
+- **v1.2.x**：Vite + Vue 3 前端 + Node HTTP 服务 + C# WebView2 桌面壳 + TS 数据管线。
+  这些在 **2.0.0** 全部删除，换成 Go 后端 + MyGo 壳 + Go 管线；`data/*.json` 的字段契约
+  与前端交互**没有变**（黄金测试与 `locale-check` 锁住了这一点）。
 
-新版的筛选逻辑（行首类别名与 `+N 个` 同一套展开逻辑、COLLAPSED_LIMIT=18、
-localStorage 键 `relicdb.expand` / `relicdb.sort`）与旧版完全一致，视觉样式也沿用，
-所以迁移后操作手感不变（旧版的 `relicdb.lang` 语言开关已随中文-only 改造移除，残留值会被忽略）。
+历史见 [版本历史](references/06-验证与发版.md#5-版本历史) 与 [CHANGELOG](CHANGELOG.md)。
 
 ## 已知限制
 
-- `vite build` 需要 esbuild 子进程；在受限沙箱（禁止 spawn）里会报 `Error: spawn EPERM`，
-  需要普通终端权限运行。
+- 在纯浏览器里打开前端（不经 `-dev-url`）会用不了：桥由 Go 注入，`call()` 直接 reject，
+  `data/` 也不在前端产物里。
 - 中文名只能靠灰机 wiki 的快照：`data/fixtures/userdict.json`（社区词库，优先）与
   `archive/dictcy.json`（官方对照表，兜底，**归档不进产物**）。
   该站对 node/python 直连返回 Cloudflare 403，刷新快照需人工用浏览器抓取。
   `userdict.json` 的抓取方式：`api.php?action=parse&contentmodel=wikitext&prop=text`
   + `{{Ch|英文名}}` 逐名求值（见 [灰机 wiki 抓取方法](references/03-灰机wiki抓取方法.md)，
   避开 350KB 原文抓不全的问题）。
-
+- 仓库内嵌基线 `data/*.json` 没有一条命令能直接重新生成：管线只写
+  `%AppData%\WarframeRelicDB\data\`，更新基线要手工拷回（见「数据同步」）。
+- 已拥有是单实例约定，没有跨进程文件锁。
+- 移动端未适配（布局按 ≥1400px 宽设计）。
 
 ---
 
 ## 按版本视图的数据来源
 
-`data/versions.json` 由 `scripts/build-versions.ts` 生成：抓取 WARFRAME Wiki 下列数据模块的
+`data/versions.json` 由 `internal/pipeline/versions.go` 生成：抓取 WARFRAME Wiki 下列数据模块的
 `Introduced` 字段（`api.php?action=parse&page=<页名>&prop=wikitext`）：
 
 | 模块 | 覆盖 |
@@ -354,6 +369,6 @@ localStorage 键 `relicdb.expand` / `relicdb.sort`）与旧版完全一致，视
 | [数据来源与管线](references/01-数据来源与管线.md) | 三条数据线、取源顺序、中文名铁律、fixtures 快照 |
 | [数据结构](references/02-数据结构.md) | `relics.json` / `names.json` / `versions.json` 的完整字段契约与词表 |
 | [灰机 wiki 抓取方法](references/03-灰机wiki抓取方法.md) | 中文名怎么抓、两个 URL 编码坑 |
-| [架构与交互契约](references/04-架构与交互契约.md) | 功能注册、状态管理、必须保留的交互、服务端、踩坑记录 |
-| [桌面版](references/05-桌面版.md) | 单文件 exe 构建、发版号、内嵌原理、壳内服务、快捷键 |
+| [架构与交互契约](references/04-架构与交互契约.md) | 功能注册、状态管理、必须保留的交互、IPC 方法表、踩坑记录 |
+| [应用与构建](references/05-应用与构建.md) | 单 exe 构建、发版号注入、用户数据目录、自检、打包坑表 |
 | [验证与发版](references/06-验证与发版.md) | 校验脚本覆盖范围、发版流程、git 约定、待办、版本历史 |

@@ -7,18 +7,83 @@
 
 **发版规则（必须遵守）**
 
-1. 发版前把 `desktop/version.json` 的 `version` 改成新版本号。
+1. 发版前把仓库根 `version.json` 的 `version` 改成新版本号。
 2. 在本文档顶部新增一节 `## [x.y.z] - YYYY-MM-DD`，写清 `新增 / 变更 / 修复 / 移除`。
-3. 重新构建桌面版 exe（`powershell -ExecutionPolicy Bypass -File desktop\build-desktop.ps1`）。
+3. 重新构建应用（`node scripts/build-local.ts` → `node scripts/build-app.mjs` → `node scripts/app-check.ts`）。
 4. 提交后打同名 tag：`node scripts/release.ts -m "一句话说明"`。
    - 脚本会校验 version.json 与 CHANGELOG 顶部条目是否一致、工作区是否干净、
      CHANGELOG 里是否真的有这一节的正文，然后提交 CHANGELOG 并创建 `v<版本>` tag。
    - tag 已存在会被拒绝，不会悄悄覆盖。
 5. 想只检查不写：`node scripts/release.ts --check`。
 
-版本号与 exe 的关系：`v1.2.0` → `WarframeRelicDesktop-v1.2.0.exe`，文件属性里是 `1.2.0.0`。
+版本号与产物的关系：`v2.0.0` → `release/WarframeRelicDB-v2.0.0.exe`（`main.appVersion` 由
+`-ldflags` 注入）。v1.2.x 及更早的产物名是 `WarframeRelicDesktop-v<版本>.exe`。
 
 ---
+
+## [2.0.0] - 2026-12-03
+
+**架构重写**：后端、数据管线与窗口壳全部从「Node HTTP 服务 + C# WebView2 壳」换成
+**单个 Go 进程**（[MyGo](https://github.com/egoist/mygo) 提供窗口与 IPC）。接口契约、
+`data/*.json` 的字段、界面交互都没有变。
+
+### 新增
+
+- **Go 后端**（`internal/`）：`app`（IPC 方法）、`dataset`（内嵌 vs 用户目录数据）、
+  `owns`（已拥有存储）、`pipeline`（三条数据管线 + Lua 解析 + 模块抓取）、`selftest`。
+- **MyGo 单文件应用**：`main.go` 用 `//go:embed all:dist` 与 `//go:embed data/*.json`
+  把前端与数据烘进 exe，`mygo.SetFrontend` 直接伺服，页面与 Go 走 `window.mygo.call`。
+  **不再有 HTTP 服务，也不监听任何端口。**
+- **设置页**：数据状态 / 更新数据（遗物掉落、版本索引）/ 中文名快照 / 已拥有 / 关于。
+  数据更新和中文名导入都在应用内完成，不需要 Node.js。
+- **已拥有改由 Go 持久化**：`%AppData%\WarframeRelicDB\owns.json`，临时文件 + rename 原子
+  替换，`.bak` 兜底，损坏时改名 `owns.json.corrupt-<时间戳>` 留档而不是删除。
+- **`--selftest`**：7 项无界面自检（内嵌数据集/状态/版本索引、用 `data/raw/` 离线重跑一次
+  遗物同步、`owns.json` 写入/重启/损坏恢复），写盘重定向到临时目录。
+- **黄金测试**：管线产出与仓库 `data/*.json` 逐字节比对（忽略 `meta.generatedAt` /
+  `meta.generatedBy`），`data/raw/*.lua` 是唯一离线输入。
+- **构建与发版脚本**：`scripts/build-app.mjs`（自己设 Go 环境、
+  `-ldflags "-s -w -H=windowsgui -X main.appVersion=<ver>"`）、`scripts/app-check.ts`
+  （自动挑最新 exe 跑自检）、`scripts/setup-go.mjs` / `scripts/go-env.ps1`（仓库内 Go 工具链）。
+
+### 变更
+
+- 前端数据获取从 `fetch('/api/…')` 改为 IPC：`src/core/bridge.ts` 的
+  `call()` / `on()`，错误统一成 `CallError`。
+- 已拥有从前端 IndexedDB → localStorage → 内存三级存储改成 Go 文件 + 前端镜像
+  （先改镜像保证手感，写入失败回滚，`owns:changed` 事件为准）。
+- 发版号唯一来源从 `desktop/version.json` 改成**仓库根 `version.json`**。
+- 数据基线的更新方式：不再有命令行管线，改为应用内同步后把
+  `%AppData%\WarframeRelicDB\data\*.json` 拷回仓库。
+- `vite.config.ts` 去掉 `/api` 代理，4173 只服务前端开发（`-dev-url` 用）。
+- `scripts/locale-check.ts` 从 48 项扩到 **61 项**，新增「设置页是数据更新的唯一入口」
+  与「旧架构不得回来（无 `http.ts` / `fetch(` / `/api` / IndexedDB / `server/` / `desktop/` /
+  已删的 TS 管线 / vite 代理）」两组断言。
+
+### 修复
+
+- 已拥有损坏留档原来用秒级时间戳，同一秒内两次损坏会互相覆盖 → 改为纳秒时间戳。
+- `API.ImportNames` 导入中文名快照后不会立刻生效（中文名是烘进遗物数据的）→ 设置页两处文案
+  写明「下次同步遗物掉落时生效」，并用 `locale-check` 锁住这句话。
+- `--selftest` 的 `RESULT` 行补上 `skip=N`，SKIP 文案补上「试过的路径」，便于排障。
+- `hasCJK` 原来在 `internal/app` 与 `internal/pipeline` 各有一份、判定范围还不一致
+  （`unicode.Han` vs `U+3400–U+9FFF`）→ 统一导出 `pipeline.HasCJK`。
+- 自检写坏 `owns.json` 时用字面量拼路径 → 改用 `owns.Store.Path()`。
+- wiki 模块抓取的 HTML 拦截判断没 trim BOM → 先 trim 再判断。
+- 删除 Lua 解析器里的死字段 `moduleScan.hasFunction`。
+
+### 移除
+
+- `server/`：Node HTTP 服务端（`index.ts` / `http.ts` / `store.ts` / `config.ts` /
+  `api/relics.ts` / `api/versions.ts`）。
+- `desktop/`：C# WebView2 壳（`Program` / `MainForm` / `LocalServer` / `EmbeddedAssets` /
+  `WebView2Bootstrap` / `NativeMethods` / `BuildInfo` / `KeysPreview` / `DesktopTools` /
+  `build-desktop.ps1` / `download.cjs`）与磁盘上的 `vendors/`、`dist/`、`assets/` 缓存。
+- TS 数据管线：`scripts/sync-relics.ts`、`scripts/build-names.ts`、`scripts/build-versions.ts`、
+  `scripts/dev.ts`、`scripts/desktop-check.ts`、`scripts/lib/lua-parse.ts`。
+- `pnpm sync` / `sync:offline` / `names` / `versions` / `dev` / `start` / `preview` /
+  `desktop` / `desktop:check` 脚本与 `/api` 相关死配置。
+- 前端 IndexedDB / localStorage 的已拥有存储与 `src/core/http.ts`。
 
 ## [1.2.5] - 2026-12-05
 

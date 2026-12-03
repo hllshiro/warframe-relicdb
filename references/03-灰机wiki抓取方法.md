@@ -74,7 +74,7 @@ action=parse&page=Data%3ADictCY.tabx&prop=wikitext
 **为什么仍然保留它**：它是唯一的官方对照表，未来如果要补中文名缺口（比如找官方对
 某个 Prime 物品的定名）这是最权威的入口。所以它放在 **`archive/dictcy.json`**——
 **提交进 git，但不进入任何产物**（不进 `dist/`，也不进 exe 的 `warframe.bundle.zip`）。
-它只在构建期被 `build-names.ts` 读取。详见 [archive/README](../archive/README.md)。
+它只在构建期被 `internal/pipeline/names.go`（`BuildNames`）读取。详见 [archive/README](../archive/README.md)。
 
 ### 快照格式（`archive/dictcy.json`）
 
@@ -116,12 +116,14 @@ api.php?action=query&titles=<英文页名, 用 | 分隔>&redirects=1&format=json
 ## 4. 抓完之后
 
 ```powershell
-pnpm names          # fixtures → data/names.json
-pnpm sync:offline   # 用新字典重算 data/relics.json（必须跑，否则 relics.json 还是旧名字）
-pnpm check:locale   # 断言中文名策略没被破坏
+# 新快照要变成仓库基线，只有一条路：先在应用内「导入中文名快照」再同步一次遗物，
+# 然后把 %AppData%\WarframeRelicDB\data\*.json 拷回 data/。
+node scripts/locale-check.ts   # 断言中文名策略没被破坏
+node scripts/smoke-test.ts     # 断言 relics.json 的 *CN 字段与 names.json 一致
+go test ./...                  # 黄金测试：管线产出与仓库基线逐字节等价
 ```
 
-服务端按 `mtime + size` 缓存数据集，**刷新页面即生效，不用重启服务**。
+改完仓库里的 `data/*.json` 后重跑 `go test ./...`（黄金测试逐字节比对管线产出）与 `node scripts/smoke-test.ts`。应用内同步写的是 `%AppData%\WarframeRelicDB\data\`，改仓库基线要手工拷回（见 [数据来源与管线](01-数据来源与管线.md) 第 5 节）。
 
 ---
 
