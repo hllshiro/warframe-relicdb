@@ -1,9 +1,9 @@
-// Package dataset 加载遗物数据库，并决定用哪一份数据。
+// Package dataset 加载遗物数据库与版本索引，并决定用哪一份数据。
 //
 // 数据来源有两个：编译进程序的内嵌副本（embedded），以及用户数据目录里的
-// 覆盖文件（user）。规则是「用户文件存在、能解析、且时间戳不早于内嵌数据」
-// 才用用户文件；其余情况一律回退到内嵌数据。用户文件损坏绝不让启动失败，
-// 只记一条中文日志。
+// 覆盖文件（user）。relics.json 与 versions.json 用同一套规则：「用户文件存在、
+// 能解析、且时间戳不早于内嵌数据」才用用户文件；其余情况一律回退到内嵌数据。
+// 用户文件损坏绝不让启动失败，只记一条中文日志。
 //
 // 类型逐字段镜像 shared/types.ts 的数据契约，json tag 与 TS 字段名一致；
 // 前端契约变化时两边必须同步改。
@@ -217,6 +217,7 @@ type Store struct {
 	mu       sync.RWMutex
 	dataset  *Dataset
 	status   Status
+	versions *Versions
 	revision int
 }
 
@@ -280,8 +281,11 @@ func (s *Store) ReadEmbedded(name string) ([]byte, error) {
 	return data, nil
 }
 
-// Reload 重新走一遍加载与覆盖规则。只有内嵌数据读不出来才会返回错误；
-// 用户文件的问题一律回退内嵌并记日志。
+// Reload 重新走一遍加载与覆盖规则，同时重载遗物数据与版本索引。
+//
+// 内嵌 relics.json 读不出来时返回错误且不改变现有数据；内嵌 versions.json 读
+// 失败时遗物数据照常生效、上一份版本索引保留（不因一次坏读把可用数据丢掉），
+// 但同时返回错误让调用方如实告诉用户「重新加载失败」。
 func (s *Store) Reload() error {
 	return s.reload()
 }
@@ -291,6 +295,8 @@ func (s *Store) reload() error {
 	if err != nil {
 		return err
 	}
+	// 先读完内嵌版本索引：它读失败不能连累遗物数据生效。
+	embeddedVersions, versionsErr := readVersions(s.embedded, versionsFile)
 
 	ds := embedded
 	source := sourceEmbedded
@@ -303,13 +309,30 @@ func (s *Store) reload() error {
 		}
 	}
 
+	var versions *Versions
+	if versionsErr == nil {
+		versions = embeddedVersions
+		if s.userDataDir != "" {
+			userPath := filepath.Join(s.userDataDir, userDataSubdir, versionsFile)
+			if userVersions, useUser := loadUserVersions(userPath, embeddedVersions); useUser {
+				versions = userVersions
+			}
+		}
+	}
+
 	status := statusOf(ds, source, path)
 
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.dataset = ds
 	s.status = status
+	if versions != nil {
+		s.versions = versions
+	}
 	s.revision++
+	if versionsErr != nil {
+		return fmt.Errorf("重新加载版本索引失败（遗物数据已生效）：%w", versionsErr)
+	}
 	return nil
 }
 
