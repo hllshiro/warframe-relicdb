@@ -33,7 +33,11 @@ var moduleFiles = map[string]string{
 	ModuleMissions:   "missions-data.lua",
 }
 
-// RawModules 是三个 wiki 模块的原文：模块名 → Lua 源码。
+// RawModules 是若干 wiki 模块的原文：模块名（或页面标题）→ Lua 源码。
+//
+// 遗物管线的键是模块短名（Void/DropTables/Missions），版本管线（见
+// LoadVersionModules）的键是页面标题（Module:Weapons/data/primary），因为后者的
+// 页面名拼不出来。
 type RawModules map[string]string
 
 // LoadRaw 从 rawDir 读三个模块原文，并用 ParseModule 验证它们确实是可解析的
@@ -82,12 +86,25 @@ var moduleHTTPClient = &http.Client{Timeout: 30 * time.Second}
 // FetchModule 抓取一个 wiki 模块的原文。
 //
 // name 既可以是模块短名（"Void" → Module:Void/data），也可以是完整页面名
-// （"Module:Void/data"）。返回 HTML 一律视为失败：wiki 在页面不存在或改接口时
-// 会返回 200 + HTML，若不拦住，ParseModule 报出来的错会离真正原因很远。
+// （"Module:Void/data"）。真正的抓取交给 FetchPage。
 func FetchModule(ctx context.Context, name string) (string, error) {
 	page := name
 	if !strings.HasPrefix(page, wikiModulePrefix) {
 		page = wikiModulePrefix + page + wikiModuleSuffix
+	}
+	return FetchPage(ctx, page)
+}
+
+// FetchPage 取任意 wiki 页面的 raw wikitext（页面标题要写全，如
+// Module:Weapons/data/primary）。
+//
+// 加它是为了版本索引管线（R16）：`Module:<name>/data` 这套拼接规则表达不了带
+// 子路径的武器模块页面，而版本管线要读 Module:Weapons/data/primary 这类页面。
+// 返回 HTML 一律视为失败：wiki 在页面不存在或改接口时会返回 200 + HTML，若不拦
+// 住，ParseModule 报出来的错会离真正原因很远。
+func FetchPage(ctx context.Context, page string) (string, error) {
+	if strings.TrimSpace(page) == "" {
+		return "", fmt.Errorf("页面标题为空，无法抓取 wiki 页面")
 	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet,
 		wikiRawEndpoint+url.QueryEscape(page)+"&action=raw", nil)
