@@ -260,6 +260,26 @@ func (s *Store) Revision() int {
 	return s.revision
 }
 
+// UserDataDir 返回构造时传入的用户数据目录；空串表示只用内嵌数据。
+//
+// 同步流程要靠它决定写到哪里（<userDataDir>/data/relics.json），设置页也要
+// 把它显示给用户。返回值在构造后不变，不需要加锁。
+func (s *Store) UserDataDir() string {
+	return s.userDataDir
+}
+
+// ReadEmbedded 读取内嵌数据目录下的一份文件（根是 data/），例如 names.json。
+//
+// 中文名基线要跟着程序走，不能依赖用户目录里有没有导入过快照；API.Sync 用
+// 这个入口拿内嵌的 data/names.json。用户目录里的 names.json 由调用方自己先查。
+func (s *Store) ReadEmbedded(name string) ([]byte, error) {
+	data, err := fs.ReadFile(s.embedded, name)
+	if err != nil {
+		return nil, fmt.Errorf("读取内嵌数据 %s 失败：%w", name, err)
+	}
+	return data, nil
+}
+
 // Reload 重新走一遍加载与覆盖规则。只有内嵌数据读不出来才会返回错误；
 // 用户文件的问题一律回退内嵌并记日志。
 func (s *Store) Reload() error {

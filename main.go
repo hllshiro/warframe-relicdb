@@ -29,7 +29,7 @@ var distFS embed.FS
 // embedDataFS 是编译进程序的数据库（与 data/ 下的文件同一份）。
 // 它是构建产物的一部分，所以运行时不需要 data/ 目录在旁边。
 //
-//go:embed data/relics.json data/versions.json
+//go:embed data/relics.json data/versions.json data/names.json
 var embedDataFS embed.FS
 
 var (
@@ -88,7 +88,7 @@ func main() {
 		ow = nil
 	}
 	// 服务名由类型名生成：*app.API → "API"，于是前端调 API.Dataset / API.Status / API.Versions。
-	mygo.Bind(app.NewAPI(ds, ow))
+	mygo.Bind(app.NewAPI(ds, ow, app.WithVersion(appVersion)))
 
 	mygo.App.WhenReady(func() {
 		mygo.App.SetMenu(mygo.NewMenu([]*mygo.MenuItem{
