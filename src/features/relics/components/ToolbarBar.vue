@@ -1,11 +1,11 @@
 <script setup lang="ts">
-/** 工具条：搜索、批量展开/折叠、重置、重新同步、已拥有、导出 CSV */
+/** 工具条：搜索、批量展开/折叠、重置、同步入口、已拥有、导出 CSV */
 import { computed, ref } from 'vue';
 import { downloadCSV } from '@/core/csv.ts';
 import { fmtDay } from '@/core/format.ts';
 import { ownsError } from '@/core/owns.ts';
 import OwnPanel from './OwnPanel.vue';
-import { currentRows, filters, filteredItems, filteredParts, filteredRelics, ownedEntryCount, resetFilters, runSync, setAllExpanded, syncing, view } from '../store.ts';
+import { currentRows, filters, filteredItems, filteredParts, filteredRelics, ownedEntryCount, resetFilters, setAllExpanded, view } from '../store.ts';
 import { itemCSVRow, partCSVRow, relicCSVRow } from '../columns.ts';
 
 const RELIC_HEADER = [
@@ -32,11 +32,6 @@ function exportCSV(): void {
     downloadCSV(`warframe-relics-${day}.csv`, RELIC_HEADER, filteredRelics.value.map(relicCSVRow));
   }
 }
-
-async function onSync(): Promise<void> {
-  const ok = await runSync();
-  if (!ok) window.alert('同步失败，详情见控制台或服务端日志。');
-}
 </script>
 
 <template>
@@ -53,9 +48,7 @@ async function onSync(): Promise<void> {
     <button @click="setAllExpanded(false)">折叠筛选</button>
     <button @click="resetFilters">重置筛选</button>
     <span class="sep"></span>
-    <button v-if="view === 'relics'" :disabled="syncing" @click="onSync">
-      {{ syncing ? '同步中…' : '重新同步数据' }}
-    </button>
+    <router-link v-if="view === 'relics'" class="btnlike" to="/settings">同步数据</router-link>
     <button
       class="ownbtn-open"
       :class="{ on: filters.owns !== 'all', err: !!ownsError }"

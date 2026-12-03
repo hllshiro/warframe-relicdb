@@ -39,7 +39,8 @@ import {
   ownEngine,
   partFilled,
   setOwn,
-} from '@/core/owns.ts';import { fetchDataset, fetchStatus, triggerSync, fetchVersions } from './api.ts';
+} from '@/core/owns.ts';
+import { fetchDataset, fetchStatus, fetchVersions } from './api.ts';
 import { buildVersionGroups, type VersionGroup } from './versions.ts';
 
 /* ---------------- 状态 ---------------- */
@@ -84,8 +85,6 @@ export const dataset = ref<RelicDataset | null>(null);
 export const loading = ref(false);
 export const loadError = ref<string | null>(null);
 export const status = ref<DatasetStatusResponse | null>(null);
-export const syncing = ref(false);
-export const syncLogs = ref<string[]>([]);
 
 export const view = ref<ViewKey>('relics');
 export const filters = reactive<FilterState>(emptyFilters());
@@ -197,25 +196,6 @@ export async function loadVersions(force = false): Promise<void> {
 export const versionGroups = computed<VersionGroup[]>(() =>
   dataset.value && versions.value ? buildVersionGroups(dataset.value, versions.value) : [],
 );
-
-export async function runSync(): Promise<boolean> {
-  if (syncing.value) return false;
-  syncing.value = true;
-  syncLogs.value = [];
-  try {
-    const res = await triggerSync();
-    syncLogs.value = res.logs ?? [];
-    if (!res.ok) throw new Error(res.error ?? '同步失败（服务端未返回原因）');
-    await loadDataset();
-    await refreshStatus();
-    return true;
-  } catch (err) {
-    syncLogs.value = [...syncLogs.value, `✗ ${(err as Error).message}`];
-    return false;
-  } finally {
-    syncing.value = false;
-  }
-}
 
 /* ---------------- 派生索引 ---------------- */
 

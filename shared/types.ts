@@ -182,21 +182,46 @@ export interface HealthResponse {
 }
 
 export interface DatasetStatusResponse {
-  ok: true;
-  exists: boolean;
+  /** `embedded` = 应用内嵌数据；`user` = 用户目录里的同步产物 */
+  source: 'embedded' | 'user';
+  /** 用户数据文件路径；用内嵌数据时为空串（此时没有文件可显示） */
   path: string;
-  bytes: number;
-  mtime: string | null;
-  ageSec: number | null;
-  stats: RelicStats | null;
-}
-
-export interface SyncResponse {
-  ok: boolean;
   relics: number;
   items: number;
-  logs: string[];
-  error?: string;
+  vaulted: number;
+  obtainable: number;
+  generatedAt: string;
+}
+
+/** API.Sync / API.ImportNames 的返回（与 Go 的 pipeline.Result 同形） */
+export interface SyncResult {
+  target: string;
+  entries: number;
+  bytes: number;
+  durationMs: number;
+}
+
+/** sync:progress 事件的载荷（与 Go 的 app.Progress 同形） */
+export interface SyncProgress {
+  target: 'relics' | 'versions';
+  stage: string;
+  done: number;
+  total: number;
+}
+
+/** API.Info 的返回（与 Go 的 app.AppInfo 同形） */
+export interface AppInfo {
+  version: string;
+  goVersion: string;
+  /** 用户数据目录；空串表示用户目录不可写，只能用内嵌数据 */
+  dataPath: string;
+  /** owns.json 的路径；空串表示已拥有功能不可用 */
+  ownsPath: string;
+  relicCount: number;
+  itemCount: number;
+  generatedAt: string;
+  /** 下次同步会用的中文名基线来源 */
+  namesSource: 'user' | 'embedded' | 'none';
 }
 
 /* ---------------- Prime 物品发布版本 ---------------- */
