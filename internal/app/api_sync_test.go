@@ -7,6 +7,8 @@ package app
 import (
 	"context"
 	"encoding/json"
+	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -326,15 +328,44 @@ func TestCheckSyncEntryCount(t *testing.T) {
 	}
 }
 
+// englishOnlyNames 生成一份「条目数达标、但值全是英文」的中文名快照，
+// 用来钉住「选错文件」这条：光看条目数挡不住全英文的壳子。
+func englishOnlyNames(n int) []byte {
+	items := make(map[string]string, n)
+	for i := 0; i < n; i++ {
+		key := fmt.Sprintf("Item %04d", i)
+		items[key] = key
+	}
+	doc := map[string]any{"items": items}
+	out, err := json.Marshal(doc)
+	if err != nil {
+		panic(err)
+	}
+	return out
+}
+
 // TestImportNamesValidation 不弹对话框，直接测导入前的快照校验：
-// 缺 items / 条目太少 / 不是 JSON 都要拒绝，且错误信息点名原因。
+// 缺 items / 条目太少 / 不是 JSON / 值全英文都要拒绝，且错误信息点名原因；
+// 内嵌基线豁免中文名检查。
 func TestImportNamesValidation(t *testing.T) {
 	real, err := os.ReadFile(filepath.Join(repoData(t), "names.json"))
 	if err != nil {
 		t.Fatalf("读仓库 names.json 失败：%v", err)
 	}
-	if _, err := validateNamesSnapshot("names.json", real); err != nil {
-		t.Fatalf("真实快照被拒绝：%v", err)
+	if _, err := validateNamesSnapshot("names.json", real, true); err != nil {
+		t.Fatalf("真实快照（用户导入路径）被拒绝：%v", err)
+	}
+	if _, err := validateNamesSnapshot("内嵌 names.json", real, false); err != nil {
+		t.Fatalf("真实快照（内嵌基线路径）被拒绝：%v", err)
+	}
+	english := englishOnlyNames(600)
+	if _, err := validateNamesSnapshot("内嵌 names.json", english, false); err != nil {
+		t.Fatalf("内嵌基线应豁免中文名检查，实际被拒绝：%v", err)
+	}
+	if _, err := validateNamesSnapshot("names.json", english, true); err == nil {
+		t.Fatal("全英文快照：用户导入路径应当拒绝，实际通过")
+	} else if !strings.Contains(err.Error(), "没有中文名") || !strings.Contains(err.Error(), "可能选错了文件") {
+		t.Fatalf("全英文快照的错误 = %q，期望说明没有中文名、可能选错了文件", err)
 	}
 	for _, c := range []struct {
 		name string
@@ -345,10 +376,78 @@ func TestImportNamesValidation(t *testing.T) {
 		{"条目太少", `{"items":{"Ash Prime":"阿什"}}`, "至少"},
 		{"没有 items", `{"meta":{}}`, "至少"},
 	} {
-		if _, err := validateNamesSnapshot("names.json", []byte(c.data)); err == nil {
+		if _, err := validateNamesSnapshot("names.json", []byte(c.data), true); err == nil {
 			t.Fatalf("%s：应当拒绝，实际通过", c.name)
 		} else if !strings.Contains(err.Error(), c.want) {
 			t.Fatalf("%s：错误 = %q，期望含 %q", c.name, err, c.want)
 		}
+	}
+}
+
+// TestSyncValidatesNamesBeforeFetch 钉住调用顺序：用户快照坏了要在联网前就报错，
+// 不能先下载几 MB 模块才说「快照无效」（评审 fix round 1 第 4 条）。
+func TestSyncValidatesNamesBeforeFetch(t *testing.T) {
+	api, _, userDir := newOfflineSyncAPI(t)
+	dir := filepath.Join(userDir, "data")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatalf("创建用户数据目录失败：%v", err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "names.json"), []byte("{{{ 这不是 JSON"), 0o644); err != nil {
+		t.Fatalf("写入坏的中文名快照失败：%v", err)
+	}
+	called := false
+	api.fetchRaw = func(context.Context, string) (pipeline.RawModules, error) {
+		called = true
+		return nil, errors.New("不应在中文名校验失败后取数")
+	}
+
+	_, err := api.Sync(context.Background(), "relics")
+	if err == nil {
+		t.Fatal("用户中文名快照损坏时 Sync 应报错，实际成功")
+	}
+	if !strings.Contains(err.Error(), "中文名快照") {
+		t.Fatalf("错误 = %q，期望点名中文名快照", err)
+	}
+	if called {
+		t.Fatal("中文名快照无效时不应先取数（应先校验再联网）")
+	}
+}
+
+// TestSyncVersionsImmediatelyVisible 钉住 R39：同步写出的 versions.json 必须
+// 立刻被 API.Versions 用上，而不是写完之后永远读内嵌。
+func TestSyncVersionsImmediatelyVisible(t *testing.T) {
+	api, _, userDir := newOfflineSyncAPI(t)
+	before, err := api.Versions()
+	if err != nil {
+		t.Fatalf("同步前 Versions 失败：%v", err)
+	}
+	beforeStamp := before.Meta.GeneratedAt
+
+	res, err := api.Sync(context.Background(), "versions")
+	if err != nil {
+		t.Fatalf("Sync(versions) 失败：%v", err)
+	}
+	after, err := api.Versions()
+	if err != nil {
+		t.Fatalf("同步后 Versions 失败：%v", err)
+	}
+	if after.Meta.GeneratedAt == beforeStamp {
+		t.Fatalf("同步后版本索引没生效：GeneratedAt 仍是内嵌的 %q", beforeStamp)
+	}
+	if len(after.Items) != res.Entries {
+		t.Fatalf("同步后 Items = %d 条，期望等于同步结果 %d 条", len(after.Items), res.Entries)
+	}
+
+	// 内存里的结果要与刚落盘的用户文件一致，不能只是「变了」。
+	raw, err := os.ReadFile(filepath.Join(userDir, "data", "versions.json"))
+	if err != nil {
+		t.Fatalf("读用户 versions.json 失败：%v", err)
+	}
+	var onDisk dataset.Versions
+	if err := json.Unmarshal(raw, &onDisk); err != nil {
+		t.Fatalf("解析用户 versions.json 失败：%v", err)
+	}
+	if onDisk.Meta.GeneratedAt != after.Meta.GeneratedAt {
+		t.Fatalf("内存 GeneratedAt = %q，落盘 = %q，两者应一致", after.Meta.GeneratedAt, onDisk.Meta.GeneratedAt)
 	}
 }

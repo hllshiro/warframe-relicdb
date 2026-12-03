@@ -22,6 +22,7 @@ import (
 	"runtime"
 	"sync"
 	"time"
+	"unicode"
 
 	"github.com/egoist/mygo"
 
@@ -48,9 +49,12 @@ const (
 	syncTargetRelics   = "relics"
 	syncTargetVersions = "versions"
 
-	minRelicEntries     = 500
-	minVersionItems     = 150
-	minNameEntries      = 500
+	minRelicEntries = 500
+	minVersionItems = 150
+	minNameEntries  = 500
+	// minCJKNameEntries 是「这份快照真的有中文名」的下限：条目数达标但值全英文，
+	// 说明用户选错了文件（例如选成了英文对照表），照样会冲掉现有中文名。
+	minCJKNameEntries   = 50
 	namesFile           = "names.json"
 	namesSourceUser     = "user"
 	namesSourceEmbedded = "embedded"
@@ -162,7 +166,8 @@ func (a *API) Status() (dataset.Status, error) {
 	return a.ds.Status(), nil
 }
 
-// Versions 返回 Prime 物品的发布版本索引（内嵌 versions.json，用户目录不覆盖）。
+// Versions 返回 Prime 物品的发布版本索引：优先用户目录里更新的 versions.json，
+// 与遗物数据同一套覆盖规则（见 dataset.Store）。
 func (a *API) Versions() (*dataset.Versions, error) {
 	return a.ds.Versions()
 }
@@ -209,6 +214,18 @@ func (a *API) Sync(ctx context.Context, target string) (pipeline.Result, error) 
 	a.syncMu.Lock()
 	defer a.syncMu.Unlock()
 
+	// R21：中文名基线必须在联网/读缓存之前校验——用户快照损坏或选错文件时，
+	// 应该立刻报错，而不是先下载几 MB 模块再失败。
+	var names *pipeline.NameIndex
+	if target == syncTargetRelics {
+		emitProgress(target, "检查中文名基线", 0, 0)
+		idx, _, err := a.namesIndex()
+		if err != nil {
+			return pipeline.Result{}, err
+		}
+		names = idx
+	}
+
 	fetch := a.fetchRaw
 	if fetch == nil {
 		fetch = a.defaultFetchRaw
@@ -224,12 +241,6 @@ func (a *API) Sync(ctx context.Context, target string) (pipeline.Result, error) 
 	case syncTargetRelics:
 		emitProgress(target, "整理遗物出处", 0, 0)
 		locIndex, err := pipeline.BuildLocationIndex(raw)
-		if err != nil {
-			return pipeline.Result{}, err
-		}
-		// R21：中文名是必需输入。拿不到基线时宁可不写盘，也不能产出全英文的
-		// relics.json——它会被当作「更新」覆盖掉内嵌的好数据。
-		names, _, err := a.namesIndex()
 		if err != nil {
 			return pipeline.Result{}, err
 		}
@@ -315,7 +326,7 @@ func (a *API) ImportNames(ctx context.Context) (pipeline.Result, error) {
 	if err != nil {
 		return pipeline.Result{}, fmt.Errorf("读取中文名快照 %s 失败：%w", paths[0], err)
 	}
-	idx, err := validateNamesSnapshot(paths[0], data)
+	idx, err := validateNamesSnapshot(paths[0], data, true)
 	if err != nil {
 		return pipeline.Result{}, err
 	}
@@ -415,7 +426,7 @@ func (a *API) namesIndex() (*pipeline.NameIndex, string, error) {
 			if readErr != nil {
 				return nil, namesSourceUser, fmt.Errorf("读取用户中文名快照 %s 失败：%w", path, readErr)
 			}
-			idx, valErr := validateNamesSnapshot(path, data)
+			idx, valErr := validateNamesSnapshot(path, data, true)
 			if valErr != nil {
 				return nil, namesSourceUser, valErr
 			}
@@ -429,7 +440,7 @@ func (a *API) namesIndex() (*pipeline.NameIndex, string, error) {
 	if err != nil {
 		return nil, namesSourceNone, fmt.Errorf("缺少中文名基线，已取消同步以免冲掉中文名：%w", err)
 	}
-	idx, err := validateNamesSnapshot("内嵌 "+namesFile, data)
+	idx, err := validateNamesSnapshot("内嵌 "+namesFile, data, false)
 	if err != nil {
 		return nil, namesSourceEmbedded, err
 	}
@@ -453,8 +464,11 @@ func (a *API) namesSource() string {
 }
 
 // validateNamesSnapshot 解析并校验一份中文名快照。导入与同步共用同一套规则：
-// 必须是能解析的 JSON、必须真有物品名、条目数不能少到像份残片。
-func validateNamesSnapshot(path string, data []byte) (*pipeline.NameIndex, error) {
+// 必须是能解析的 JSON、必须真有物品名、条目数不能少到像份残片；用户提供的快照
+// （requireCN 为 true）还必须真有中文名——条目数达标但值全是英文，说明选错了
+// 文件，写下去同样会把现有中文名冲掉。内嵌基线是产品自带、已被黄金测试钉住，
+// 因此豁免中文名检查。
+func validateNamesSnapshot(path string, data []byte, requireCN bool) (*pipeline.NameIndex, error) {
 	idx, err := pipeline.ParseNames(data)
 	if err != nil {
 		return nil, fmt.Errorf("%s 不是可用的中文名快照：%w", path, err)
@@ -463,7 +477,29 @@ func validateNamesSnapshot(path string, data []byte) (*pipeline.NameIndex, error
 		return nil, fmt.Errorf("中文名快照 %s 只有 %d 条物品名（至少 %d 条），已取消导入以免冲掉现有中文名",
 			path, len(idx.Items), minNameEntries)
 	}
+	if requireCN {
+		cjk := 0
+		for _, name := range idx.Items {
+			if hasCJK(name) {
+				cjk++
+			}
+		}
+		if cjk < minCJKNameEntries {
+			return nil, fmt.Errorf("中文名快照 %s 里只有 %d 条中文名（至少 %d 条）：这份快照里没有中文名，可能选错了文件",
+				path, cjk, minCJKNameEntries)
+		}
+	}
 	return idx, nil
+}
+
+// hasCJK 判断字符串里有没有中日韩统一表意文字（中文名至少得含一个汉字）。
+func hasCJK(s string) bool {
+	for _, r := range s {
+		if unicode.Is(unicode.Han, r) {
+			return true
+		}
+	}
+	return false
 }
 
 // checkSyncEntryCount 在写盘前卡条目数下限（R22）：数据畸少说明取数或解析出了
