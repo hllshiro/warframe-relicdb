@@ -275,7 +275,7 @@ warframe-wiki/
 | `API.Sync` | 同步 `relics` 或 `versions`（进度走 `sync:progress` 事件） |
 | `API.ImportNames` | 弹文件框导入中文名快照 |
 | `API.Owns` / `API.SetOwn` / `API.ClearOwns` | 已拥有 读 / 写 / 清 |
-| `API.ExportOwns` / `API.ImportOwns` | 已拥有 导出 / 导入（`replace` / `merge`） |
+| `API.ExportOwns` / `API.ImportOwns` | 已拥有 导出 / 导入（导入支持 `replace` 整份替换、`merge` 并入） |
 
 事件：`sync:progress`（`{ target, stage, done, total }`）、`owns:changed`（`owns.Snapshot`）。
 Go 返回 error 时 Promise 以 `CallError` reject。完整签名与用户数据目录见
