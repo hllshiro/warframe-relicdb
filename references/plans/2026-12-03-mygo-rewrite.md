@@ -515,13 +515,18 @@ git commit -m "feat(go): 已拥有存储，原子写与损坏自愈"
 ### Task 6: owns 的 IPC 与前端持久化改造
 
 **文件：**
-- 修改：`internal/app/api.go`、`internal/selftest/selftest.go`、`main.go`、`src/core/owns.ts`、`src/features/relics/components/OwnPanel.vue`、`src/features/relics/store.ts`、`src/features/relics/RelicsFeature.vue`
+- 修改：`internal/app/api.go`、`internal/selftest/selftest.go`、`main.go`、`src/core/owns.ts`、`src/features/relics/components/OwnPanel.vue`、`src/features/relics/store.ts`、`src/features/relics/RelicsFeature.vue`（**仅当类型检查报错时**）
 - 测试：`internal/app/api_owns_test.go`
 
 **接口：**
-- 产出：`API.Owns() owns.Snapshot`、`API.SetOwn(item, part string, count int) error`、`API.ClearOwns() error`、`API.ExportOwns(ctx context.Context) (string, error)`、`API.ImportOwns(ctx context.Context) (owns.ImportResult, error)`。
-- 产出：事件 `owns:changed`（`mygo.NewEvent[owns.Snapshot]("owns:changed")`），`SetOwn`/`Clear`/`Import` 成功后 `Broadcast`。
+- **构造签名要扩（R1 的第二步）**：`app.NewAPI(ds *dataset.Store, ow *owns.Store) *API`，`main.go` 里 `owns.Open(userDataDir)` 后一并传入。
+- 产出：`API.Owns() owns.Snapshot`、`API.SetOwn(item, part string, count int) error`、`API.ClearOwns() error`、`API.ExportOwns(ctx context.Context) (string, error)`、`API.ImportOwns(ctx context.Context, mode string) (owns.ImportResult, error)`。
+- 产出：事件 `owns:changed`（`mygo.NewEvent[owns.Snapshot]("owns:changed")`），`SetOwn`/`ClearOwns`/`ImportOwns` 成功后 `Broadcast`。
 - 前端 `src/core/owns.ts` 的导出名**全部保持**：`PART_NEED`、`partKey`、`ownCounts`、`ownEngine`、`initOwns`、`flush`、`ownCount`、`setOwn`、`bumpOwn`、`partFilled`、`itemOwned`、`itemComplete`、`ownedEntryCount`、`ownedItemCount`、`exportOwns`、`importOwns`、`clearOwns`、`OwnEntry`、`OwnProgress`、`OwnsBackup`、`ImportResult`。
+- **允许改的两个签名（并同步改调用点）**：
+  - `ownEngine` 的类型从 `'indexedDB' | 'localStorage' | 'memory'` 收窄为 `'file' | 'memory'`（无桥时才 `'memory'`）。
+  - `exportOwns(): Promise<void>`（Go 侧弹原生保存对话框并写文件，前端只负责提示成功/失败）、`importOwns(mode: 'merge' | 'replace'): Promise<ImportResult>`（不再接收原始 JSON 字符串，`<input type="file">` 整个删掉）、`clearOwns(): Promise<void>`。
+  - 调用点只有 `OwnPanel.vue`；改完 `grep -rn "importOwns(\|exportOwns(" src` 确认没有第二个形态。
 
 - [ ] **步骤 1：写失败的测试 `internal/app/api_owns_test.go`**
 
@@ -563,9 +568,9 @@ node scripts/app-check.ts
 
 预期 exit 0 / `RESULT OK`。
 
-- [ ] **步骤 9：请用户验收数据持久化**
+- [ ] **步骤 9：提交并报告，不要请用户验收**
 
-让用户标记几个部件，**关掉 exe 再打开**，确认数量还在。这是本次重构的核心验收点。
+数据持久化的目视验收（标记几个部件 → 关掉 exe → 重开确认数量还在）是**控制方在 M2 检查点**统一安排的，沙箱里跑不了 GUI。实现者把「需要人工验收的确切步骤」写进报告，自己不要请用户点按钮。
 
 - [ ] **步骤 10：提交**
 
