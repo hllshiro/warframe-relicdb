@@ -10,6 +10,7 @@ import (
 	"regexp"
 	"strings"
 	"time"
+	"unicode"
 
 	"warframe-relicdb/internal/dataset"
 )
@@ -18,7 +19,7 @@ import (
 
 // NameIndex 是中文名索引：归一化英文键 → 中文名。
 //
-// 对应 scripts/sync-relics.ts 里的 NM。键在载入时就已归一化（见 normKey），
+// 语义对应 v1 `scripts/sync-relics.ts` 里的 NM（该文件已随 2.0.0 删除）。键在载入时就已归一化（见 normKey），
 // 查不到就返回 nil —— 绝不回退英文、绝不推导，这是项目铁律里「没有中文就留
 // null」的落地。
 type NameIndex struct {
@@ -262,11 +263,27 @@ func jsString(v any) string {
 	}
 }
 
-// HasCJK 判断字符串里有没有汉字，对应 TS 的 /[\u3400-\u9fff]/。
+// HasCJK 判断字符串里有没有汉字（`unicode.Han`）。
 //
 // 导出给 internal/app 复用：设置页导入中文名快照时的校验要跟这里同一套口径，
 // 否则「pipeline 认为可用的名字」和「导入时接受的名字」会不一致。
+//
+// 注意口径差异：`unicode.Han` 比 `usableCN` 用的 TS 正则 `/[\u3400-\u9FFF]/` 略宽
+// （还包括兼容汉字 U+F900–U+FAFF 与扩展 B 等平面）。这里有意取宽口径 —— 导入校验
+// 只拦「一个汉字都没有」的脏数据，宽一点不会误收，窄了会误拒。`usableCN` 的收录
+// 行为仍走 `hasCJKRange`，与 TS 逐字对齐，不受影响。
 func HasCJK(s string) bool {
+	for _, r := range s {
+		if unicode.Is(unicode.Han, r) {
+			return true
+		}
+	}
+	return false
+}
+
+// hasCJKRange 是 v1 `usableCN` 用的 /[\u3400-\u9FFF]/，不与 HasCJK 扩宽口径混用：
+// 中文名收录决定 data/names.json 与 data/relics.json 的字节，必须与 TS 保持一致。
+func hasCJKRange(s string) bool {
 	for _, r := range s {
 		if r >= 0x3400 && r <= 0x9fff {
 			return true
@@ -286,7 +303,7 @@ func usableCN(cn, en string) bool {
 	if normKey(c) == normKey(en) {
 		return false
 	}
-	return HasCJK(c)
+	return hasCJKRange(c)
 }
 
 // loadNamesFixtures 读取三个快照。
@@ -349,7 +366,7 @@ func loadNamesUserDict(fsys fs.FS) (*namesUserDictFixture, error) {
 	return &fixture, nil
 }
 
-// BuildNames 构建 data/names.json（对应 scripts/build-names.ts 的 buildNames）。
+// BuildNames 构建 data/names.json（语义对应 v1 `build-names.ts` 的 buildNames，TS 版已删除）。
 //
 // fsys 的根是仓库根：它同时读 archive/dictcy.json 与 data/fixtures/ 下的两个
 // 快照（R18）。不联网、不写盘；写盘由 Task 11 的离线流程负责。

@@ -229,7 +229,7 @@ func TestBackupNotPollutedByCorruptMainFile(t *testing.T) {
 }
 
 // TestCorruptWithoutBackup 主文件坏且没有 .bak：以空库启动、不报错，
-// 并把坏文件改名成 owns.json.corrupt-<unix> 留档（绝不悄悄覆盖成空库）。
+// 并把坏文件改名成 owns.json.corrupt-<时间戳> 留档（绝不悄悄覆盖成空库）。
 func TestCorruptWithoutBackup(t *testing.T) {
 	dir := t.TempDir()
 	s0, err := Open(dir)

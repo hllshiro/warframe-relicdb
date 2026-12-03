@@ -10,7 +10,7 @@ import (
 
 // ParseModule 解析 wiki 的 Lua 数据模块，返回模块顶层的数据表。
 //
-// 取值约定（对齐 scripts/lib/lua-parse.ts 里的 LuaValue）：
+// 取值约定（对齐 v1 `scripts/lib/lua-parse.ts` 的 LuaValue，该文件已随 2.0.0 删除）：
 //   - 字符串 → string；
 //   - 数字 → float64（对应 TS 的 number，不保留整数类型，下游 JSON 形状依赖这一点）；
 //   - true/false → bool；nil 直接省略（等价于 TS 里被 JSON.stringify 丢掉的 undefined）；
@@ -307,6 +307,9 @@ func (p *luaParser) value() (any, error) {
 		if err != nil {
 			return nil, err
 		}
+		// 有意偏离 TS（不是待修 bug）：v1 的 lua-parse.ts 用 Number() 隐式强转，
+		// 字符串 "3" 也能参与算术；Go 要求两边都是 float64，否则报错。wiki 模块里
+		// 的算术只用于数字常量，报错能更早暴露解析偏差，代价是遇到怪写法会失败。
 		a, ok := v.(float64)
 		if !ok {
 			return nil, p.err("算术运算 %c 的左边不是数字", op)
@@ -491,6 +494,9 @@ func (p *luaParser) table() (any, error) {
 			}
 			ks, ok := tableKeyString(key)
 			if !ok {
+				// 有意偏离 TS（不是待修 bug）：v1 的 lua-parse.ts 在同样的位置用
+				// String(key) 兜底，布尔/表键会被隐式转成 "true"/"[object Object]"；
+				// Go 直接报错。wiki 模块里不存在这种键，报错能更早暴露解析偏差。
 				return nil, p.err("不支持的表键类型（只支持字符串和数字键）")
 			}
 			if v != nil {

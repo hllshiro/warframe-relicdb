@@ -38,7 +38,7 @@ type versionModule struct {
 }
 
 // versionModules 的顺序即管线处理顺序，也是 meta.sources 的顺序 —— 与
-// scripts/build-versions.ts 的 MODULES 数组逐项对齐，不要重排。
+// v1 `scripts/build-versions.ts` 的 MODULES 数组（已随 2.0.0 删除）逐项对齐，不要重排。
 var versionModules = []versionModule{
 	{page: ModWarframes, file: "Warframes.lua", kind: "战甲"},
 	{page: ModPrimaries, file: "Weapons-data-primary.lua", kind: "主武器"},
@@ -157,13 +157,13 @@ func BuildVersions(raw RawModules, itemNames []string) (*dataset.Versions, error
 /* ---------------- 条目收集 ---------------- */
 
 // collectVersionEntries 递归收集带 Introduced 的条目，逐段对齐
-// scripts/build-versions.ts:74-92 的 collect()：有 Introduced 就当条目（名字优先用
+// v1 `scripts/build-versions.ts:74-92` 的 collect()（TS 版已删除）：有 Introduced 就当条目（名字优先用
 // 显式键名，因为 Prime 战甲的 Link 往往指向非 Prime 页面），否则继续往下，深度上限
 // 4 层下探（也就是第 5 层上的条目还能被看到）。
 //
-// 数组也必须遍历：TS 的 Lua 解析器只产出 LuaTable 对象，数组部分挂在不可枚举的
-// __arr 上（scripts/lib/lua-parse.ts:347），luaEntries 又把 __arr 当作数字键枚举
-// （scripts/lib/lua-parse.ts:34-43），所以 build-versions.ts:75/77 的
+// 数组也必须遍历：v1 的 TS 解析器（已删除）只产出 LuaTable 对象，数组部分挂在不可枚举的
+// __arr 上（`scripts/lib/lua-parse.ts:347`），luaEntries 又把 __arr 当作数字键枚举
+// （`scripts/lib/lua-parse.ts:34-43`），所以 `build-versions.ts:75/77` 的
 // Array.isArray 判断对解析器输出不可达，collect 会收集并下探纯 Lua 数组表。Go 的
 // ParseModule 把纯数组映射成 []any，这里按「数组元素 = 数字键」处理：keyName 恒为
 // 空串，命中 Introduced 时走 Link → Name 回退，否则按同一 depth < 4 规则递归。
@@ -256,7 +256,7 @@ type versionRankKey struct {
 // 最多三段，后面的尾巴忽略。
 var versionRankRe = regexp.MustCompile(`^(\d+)(?:\.(\d+))?(?:\.(\d+))?`)
 
-// versionRank 把版本号拆成排序键（移植自 build-versions.ts 的同名函数）。
+// versionRank 把版本号拆成排序键（移植自 v1 `build-versions.ts` 的同名函数，TS 版已删除）。
 func versionRank(v string) versionRankKey {
 	m := versionRankRe.FindStringSubmatch(v)
 	if m == nil {

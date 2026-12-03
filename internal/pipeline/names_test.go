@@ -478,10 +478,36 @@ func TestUsableCN(t *testing.T) {
 		{"\u3400", "Ash Prime", true},
 		{"\u9fff", "Ash Prime", true},
 		{"\u3000", "Ash Prime", false},
+		// 兼容汉字（U+F900）不在 TS 正则 /[\u3400-\u9FFF]/ 里，usableCN 必须继续拒绝，
+		// 否则会改变 data/names.json 的字节。宽口径只给导出的 HasCJK（导入校验）用。
+		{"\uf900", "Ash Prime", false},
 	}
 	for _, c := range cases {
 		if got := usableCN(c.cn, c.en); got != c.want {
 			t.Errorf("usableCN(%q, %q) = %v，期望 %v", c.cn, c.en, got, c.want)
+		}
+	}
+}
+
+// TestHasCJK 钉住导出给 internal/app 的宽口径（unicode.Han）。
+func TestHasCJK(t *testing.T) {
+	cases := []struct {
+		in   string
+		want bool
+	}{
+		{"后纪 A21", true},
+		{"\u3400", true},     // 扩展 A 起点
+		{"\u9fff", true},     // 基本区终点
+		{"\uf900", true},     // 兼容汉字：比 usableCN 宽的部分
+		{"\U00020000", true}, // 扩展 B 起点
+		{"Forma", false},
+		{"", false},
+		{"\u3000", false}, // 全角空格
+		{"。", false},      // 中文标点不是汉字
+	}
+	for _, c := range cases {
+		if got := HasCJK(c.in); got != c.want {
+			t.Errorf("HasCJK(%q) = %v，期望 %v", c.in, got, c.want)
 		}
 	}
 }

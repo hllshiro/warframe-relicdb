@@ -332,7 +332,14 @@ async function main(): Promise<void> {
     check('前端不再用 IndexedDB', !/indexeddb|idbdatabase|opendb/i.test(srcAll));
     check('仓库里没有 server/ 目录', !existsSync(path.join(ROOT, 'server')));
     check('仓库里没有 desktop/ 目录', !existsSync(path.join(ROOT, 'desktop')));
-    const deadScripts = ['sync-relics.ts', 'build-names.ts', 'build-versions.ts', 'dev.ts', 'desktop-check.ts'];
+    const deadScripts = [
+      'sync-relics.ts',
+      'build-names.ts',
+      'build-versions.ts',
+      'dev.ts',
+      'desktop-check.ts',
+      'lib/lua-parse.ts',
+    ];
     const stillThere = deadScripts.filter((n) => existsSync(path.join(ROOT, 'scripts', n)));
     check('TS 数据管线脚本已删除', stillThere.length === 0, stillThere.join(', '));
     const viteSrc = await readFile(path.join(ROOT, 'vite.config.ts'), 'utf8');

@@ -119,7 +119,7 @@ var secondary = newSet(
 	"Marelok", "Bolto", "Afentis", "Steflos",
 )
 
-// classify 推断物品分类，逐条对应 scripts/sync-relics.ts 的 classify()。
+// classify 推断物品分类，逐条对应 v1 的 classify()（TS 实现已随 2.0.0 删除）。
 func classify(item string) string {
 	if item == "Forma" {
 		return "Forma"

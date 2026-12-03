@@ -136,7 +136,7 @@ func TestBuildVersionsParityNumbers(t *testing.T) {
 		t.Errorf("unmatched 首项 = %q，期望 %q", built.Meta.Unmatched[0], "Ayatan Amber Star")
 	}
 
-	// byVersion 前 5 项与后 3 项（数字来自 scripts/build-versions.ts 的实际输出）。
+	// byVersion 前 5 项与后 3 项（数字来自 v1 `scripts/build-versions.ts` 的实际输出，该脚本已删除）。
 	wantFirst := []dataset.VersionCount{
 		{Version: "44", Count: 3},
 		{Version: "43", Count: 3},
@@ -343,7 +343,7 @@ func TestCollectVersionEntriesFallsBackToLink(t *testing.T) {
 
 // TestCollectVersionEntriesTraversesArrays：TS 的 Lua 解析器只产出 LuaTable 对象
 // （数组部分挂在不可枚举的 __arr 上，luaEntries 把它当数字键枚举），所以
-// build-versions.ts 的 Array.isArray 判断不可达，collect 会收集并下探纯数组表；
+// v1 `build-versions.ts` 的 Array.isArray 判断不可达（TS 版已删除），collect 会收集并下探纯数组表；
 // 数组元素没有字符串键名，名字走 Link → Name 回退。这里逐条钉住。
 func TestCollectVersionEntriesTraversesArrays(t *testing.T) {
 	// 数组元素带 Introduced + Name（无 Link）：收集，键来自 Name。
