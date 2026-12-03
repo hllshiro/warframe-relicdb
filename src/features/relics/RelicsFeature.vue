@@ -117,10 +117,10 @@ onBeforeUnmount(() => {
     </header>
 
     <main>
-      <div v-if="loading && !stats" class="empty">
+      <div v-if="loading && !stats" class="empty-block">
         <b>正在加载数据…</b>首次加载约 3 MB（gzip 后小很多），稍等片刻
       </div>
-      <div v-else-if="loadError" class="empty">
+      <div v-else-if="loadError" class="empty-block">
         <b>加载失败</b>{{ loadError }}
         <div style="margin-top: 10px">
           <button @click="loadDataset">重试</button>

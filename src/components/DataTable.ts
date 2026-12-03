@@ -77,7 +77,7 @@ export const DataTable = defineComponent({
                 {},
                 h(
                   'td',
-                  { colspan: props.columns.length, class: 'empty' },
+                  { colspan: props.columns.length, class: 'empty-block' },
                   '没有匹配的记录，试试放宽筛选条件',
                 ),
               ),

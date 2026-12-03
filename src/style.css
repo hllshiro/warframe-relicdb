@@ -216,8 +216,13 @@
     display: flex; gap: 16px; flex-wrap: wrap; align-items: center;
   }
   footer b { color: var(--text); }
-  .empty { padding: 60px 20px; text-align: center; color: var(--muted); }
-  .empty b { color: var(--text); display: block; margin-bottom: 6px; font-size: 15px; }
+  /* 空列表提示块。必须写全类名 `.empty-block`：
+     早先这里叫 `.empty`，与数量控件的空状态 `.ownstep.empty` 撞了同一个类名，
+     于是「数量为 0 的 +」被套上 `padding: 60px 20px` + 居中，
+     看起来就是一个巨大的加号格子，连查三版才找到（v1.2.0~v1.2.4）。
+     规则：状态修饰类不要用通用词（empty / active / on），要么加前缀，要么写全。 */
+  .empty-block { padding: 60px 20px; text-align: center; color: var(--muted); }
+  .empty-block b { color: var(--text); display: block; margin-bottom: 6px; font-size: 15px; }
 
   .hidden { display: none !important; }
 

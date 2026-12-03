@@ -91,7 +91,7 @@ onMounted(() => {
 
 <template>
   <div class="verview">
-    <div v-if="versionsError" class="empty">
+    <div v-if="versionsError" class="empty-block">
       <b>版本数据不可用</b>
       <div style="margin-top: 6px">{{ versionsError }}</div>
       <div style="margin-top: 10px">
@@ -99,7 +99,7 @@ onMounted(() => {
       </div>
     </div>
 
-    <div v-else-if="!groups.length" class="empty">
+    <div v-else-if="!groups.length" class="empty-block">
       <b>正在加载版本数据…</b>
     </div>
 

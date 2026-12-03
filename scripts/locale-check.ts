@@ -271,6 +271,13 @@ async function main(): Promise<void> {
       !/\.vp-[a-z-]+[^{]*\{[^}]*padding[^;}]*!important/.test(styleSrc),
       'src/style.css 里 .vp-* 规则不要用 padding !important',
     );
+    // 类名碰撞：空列表提示块曾叫 `.empty`，和数量控件的空状态 `.ownstep.empty` 同名，
+    // 于是那个 16px 的 `+` 被套上 `padding: 60px 20px`，看着就是个巨大的加号格子。
+    check(
+      '空列表提示块用专用类名 .empty-block（不与 .ownstep.empty 撞名）',
+      /\.empty-block\s*\{/.test(styleSrc) && !/^\s*\.empty\s*\{/m.test(styleSrc),
+      'src/style.css 不能有裸 .empty 规则',
+    );
     check('按版本视图标记已拥有', /✓ 已拥有/.test(versionsSrc) && /isOwned/.test(versionsSrc));
     check('按版本视图可改部件数量', /<OwnStep/.test(versionsSrc) && /bumpOwnCount/.test(versionsSrc));
     check('按版本视图有已拥有面板入口', /<OwnPanel/.test(versionsSrc) && /ownedEntryCount/.test(versionsSrc));
