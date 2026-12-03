@@ -135,6 +135,22 @@ namespace Warframe.Desktop
             {
                 var userData = ResolveUserDataFolder();
                 Directory.CreateDirectory(userData);
+
+                // 换过位置的旧数据目录：提示用户，别让人以为记录丢了
+                try
+                {
+                    var orphan = FindOrphanUserDataFolder(userData);
+                    if (orphan != null)
+                    {
+                        Program.Log("note: 另一处 userDataFolder（旧版本遗留）里有记录，未自动合并: " + orphan);
+                        Program.Log("note: 需要迁移就在旧版本里用「已拥有」面板导出 JSON，再到本版本导入。");
+                    }
+                }
+                catch (Exception)
+                {
+                    // 只是提示，失败无所谓
+                }
+
                 Program.Log("webview2 userDataFolder: " + userData);
 
                 var options = new CoreWebView2EnvironmentOptions("--disable-features=msWebOOUI,msPdfOOUI");
@@ -183,49 +199,53 @@ namespace Warframe.Desktop
         }
 
         /// <summary>
-        /// WebView2 的数据目录（缓存 / cookie / GPU shader）。
-        /// 优先 %LOCALAPPDATA%，不可写时退到 %TEMP%，再退到 exe 同级：
-        /// 受限账户、漫游配置、只读容器里 %LOCALAPPDATA% 可能写不了，不能让整个程序起不来。
+        /// WebView2 的数据目录（缓存 / cookie / IndexedDB / GPU shader）。
+        ///
+        /// **必须和 EmbeddedAssets 用同一个根**：已拥有记录存在 IndexedDB 里，
+        /// IndexedDB 就在这个目录下。两边曾经各自探测「哪里能写」，
+        /// 探测结果一旦不一致（换成别的 exe、可写性变了），
+        /// 数据目录就会漂走，用户看到的就是「新 exe 读不到旧记录」。
+        /// 现在统一由 EmbeddedAssets.UserDataRoot() 给出固定根，
+        /// 目录已经能建出来就认为可用；真不可写时 WebView2 自己会报错，
+        /// Program.Log 里能看到具体原因，不会再静默换地方。
         /// </summary>
         private static string ResolveUserDataFolder()
         {
-            var candidates = new System.Collections.Generic.List<string>(3);
+            var appName = "WarframeRelicDesktop";
+            return Path.Combine(EmbeddedAssets.UserDataRoot(), appName);
+        }
 
-            var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-            if (!string.IsNullOrEmpty(local)) candidates.Add(Path.Combine(local, "WarframeRelicDesktop"));
+        /// <summary>
+        /// 找出「另一处」userDataFolder（旧版本遗留）。
+        /// 只用于写日志提示，不做自动搬运 —— 搬 IndexedDB 目录风险远大于收益，
+        /// 真要迁数据请在界面「已拥有」面板里导出 / 导入 JSON。
+        /// </summary>
+        private static string FindOrphanUserDataFolder(string current)
+        {
+            var candidates = new System.Collections.Generic.List<string>(2);
+            var appName = "WarframeRelicDesktop";
 
             var temp = Path.GetTempPath();
-            if (!string.IsNullOrEmpty(temp)) candidates.Add(Path.Combine(temp, "WarframeRelicDesktop"));
+            if (!string.IsNullOrEmpty(temp)) candidates.Add(Path.Combine(temp, appName));
 
             try
             {
                 var exeDir = Path.GetDirectoryName(typeof(MainForm).Assembly.Location);
-                if (!string.IsNullOrEmpty(exeDir)) candidates.Add(Path.Combine(exeDir, "WarframeRelicDesktop.userdata"));
+                if (!string.IsNullOrEmpty(exeDir)) candidates.Add(Path.Combine(exeDir, appName + ".userdata"));
             }
             catch (Exception)
             {
-                // Assembly.Location 在某些托管环境下会抛，忽略
+                // 忽略
             }
 
             foreach (var candidate in candidates)
             {
-                try
-                {
-                    Directory.CreateDirectory(candidate);
-                    // 真写一下，确认不是「能建目录不能写文件」
-                    var probe = Path.Combine(candidate, ".writable");
-                    File.WriteAllText(probe, "1");
-                    File.Delete(probe);
-                    return candidate;
-                }
-                catch (Exception)
-                {
-                    // 换下一个
-                }
+                if (string.Equals(candidate, current, StringComparison.OrdinalIgnoreCase)) continue;
+                // 有 EBWebView 才算真的被用过
+                if (Directory.Exists(Path.Combine(candidate, "EBWebView"))) return candidate;
             }
 
-            // 全都不行就用 %TEMP% 兜底，让 WebView2 自己去报错
-            return Path.Combine(Path.GetTempPath(), "WarframeRelicDesktop");
+            return null;
         }
 
         private void OnNewWindowRequested(object sender, CoreWebView2NewWindowRequestedEventArgs e)

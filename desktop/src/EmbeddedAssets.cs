@@ -86,12 +86,10 @@ namespace Warframe.Desktop
         }
 
         /// <summary>可写候选目录，按优先级从高到低</summary>
-        private static System.Collections.Generic.IEnumerable<string> BaseDirectories(string appName)
+        internal static System.Collections.Generic.IEnumerable<string> BaseDirectories(string appName)
         {
-            var list = new System.Collections.Generic.List<string>(3);
-
-            var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-            if (!string.IsNullOrEmpty(local)) list.Add(Path.Combine(local, appName));
+            var list = new System.Collections.Generic.List<string>(4);
+            list.Add(Path.Combine(UserDataRoot(), appName));
 
             var temp = Path.GetTempPath();
             if (!string.IsNullOrEmpty(temp)) list.Add(Path.Combine(temp, appName));
@@ -158,6 +156,26 @@ namespace Warframe.Desktop
                     }
                 }
             }
+        }
+
+        /// <summary>
+        /// 本程序数据的唯一根目录。
+        ///
+        /// 这里必须是一个**固定**路径，不能跟着「哪里能写」漂：
+        /// WebView2 的 IndexedDB（已拥有记录就存在里面）挂在 userDataFolder 下，
+        /// 而 userDataFolder 就是 &lt;这个根&gt;\EBWebView。早先
+        /// EmbeddedAssets 与 MainForm 各自独立挑目录，一旦两边的可写性判断不同
+        /// （比如先跑的是什么、杀软有没有拦），数据目录就会漂到别处，
+        /// 表现出来就是「换了个 exe 版本，记录没了」。
+        /// 现在两边都从这里取，保证无论怎么回退都指向同一处。
+        /// </summary>
+        internal static string UserDataRoot()
+        {
+            var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            if (!string.IsNullOrEmpty(local)) return local;
+
+            // 理论上 LocalApplicationData 不会为空；真为空才退 %TEMP%
+            return Path.GetTempPath();
         }
     }
 }

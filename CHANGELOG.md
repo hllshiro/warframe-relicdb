@@ -20,6 +20,34 @@
 
 ---
 
+## [1.2.1] - 2026-12-03
+
+修两个 v1.2.0 里没解决干净的问题：数量为 0 时加号仍然偏大；换 exe 版本后已拥有记录读不到。
+
+### 修复
+
+- **数量为 0 时的加号仍然偏大**：v1.2.0 只是用更高特异性的选择器把全局
+  `button { padding: 6px 10px; font-size: 13px }` 压回去，属于「赌别处不再冒规则」。
+  现在 `ownStepper()` 的 `+` / `−` 改成 `span[role=button]`（带 `tabindex` 与
+  Enter/Space 键盘处理），**根本命中不了 `button` 选择器**；`.ownstep` 容器定死
+  `height: 18px`，子元素定死 16×16，尺寸不再依赖任何覆盖顺序。
+- **换 exe 版本后已拥有记录读不到**：记录存在 WebView2 的 IndexedDB 里，而
+  IndexedDB 挂在 userDataFolder 下。原先 `EmbeddedAssets`（解包目录）与
+  `MainForm`（WebView2 数据目录）**各自独立探测「%LOCALAPPDATA% → %TEMP% → exe 同级」
+  哪处能写**，两边的可写性判断一旦不一致，数据目录就会漂走。
+  现在统一由 `EmbeddedAssets.UserDataRoot()` 给出固定根，两边都从它取，
+  不会再出现「程序自己把数据搬到别处」。
+  另外启动时若发现另一处残留的 userDataFolder（含 `EBWebView`），会写进
+  `startup.log` 提示，并说明迁移办法（旧版本导出 JSON → 新版本导入）。
+
+### 说明
+
+- 已落在旧目录里的记录**不会自动搬**：搬 IndexedDB 目录的风险远大于收益，
+  跨版本迁移请走「已拥有」面板的导出 / 导入 JSON。
+- `desktop/tools/DesktopTools.cs` 的 `set-version` 仍可用于核对 PE 属性。
+
+---
+
 ## [1.2.0] - 2026-12-03
 
 已拥有功能：按部件记录数量，物品凑齐才算「已拥有」，可按它筛选。

@@ -138,25 +138,34 @@
   .srcs .s.a { color: #bcd8ff; }
 
   /* ---- 已拥有：数量控件与进度 ---- */
-  /* 注意：全局给 button 设了 padding 6px 10px / 13px，数量控件必须显式压回去，
-     否则「数量为 0 时只剩一个 +」会渲染成一个很大的方按钮。 */
+  /* 尺寸铁律：.ownstep 的宽高由这里钉死，里面的 +/− 是 span 不是 button，
+     命中不了全局 `button { padding: 6px 10px; font-size: 13px }`。
+     曾经用 button + 压样式修过一次，只要别处再冒出一条 button 规则就会被撑大，
+     所以这里改成「不依赖被压」的写法：容器定高 18px，子元素一律 16×16。 */
   .ownstep {
-    display: inline-flex; align-items: center; gap: 1px; vertical-align: middle;
+    display: inline-flex; align-items: center; justify-content: center; gap: 1px;
+    vertical-align: middle; box-sizing: border-box;
+    height: 18px; min-height: 18px; max-height: 18px;
     border: 1px solid var(--border); border-radius: 5px; padding: 0 1px;
-    background: rgba(255,255,255,.02); line-height: 0;
+    background: rgba(255,255,255,.02); line-height: 0; overflow: hidden;
   }
   .ownstep.empty { border-style: dashed; opacity: .5; }
   .ownstep.empty:hover { opacity: 1; }
   .ownstep.on { border-color: rgba(63,178,127,.55); background: rgba(63,178,127,.12); }
   .ownstep .ownbtn {
-    border: 0; background: transparent; color: var(--muted); cursor: pointer;
-    padding: 0; margin: 0; width: 16px; height: 16px; min-width: 0; min-height: 0;
-    font-size: 12px; line-height: 16px; border-radius: 3px; text-align: center;
-    font-family: inherit; appearance: none; box-shadow: none;
+    display: inline-flex; align-items: center; justify-content: center;
+    flex: 0 0 auto; box-sizing: border-box;
+    inline-size: 16px; block-size: 16px; min-inline-size: 16px; min-block-size: 16px;
+    max-inline-size: 16px; max-block-size: 16px;
+    margin: 0; padding: 0; border: 0; border-radius: 3px;
+    background: transparent; color: var(--muted);
+    font-family: inherit; font-size: 12px; font-weight: 600; line-height: 16px;
+    text-align: center; cursor: pointer; user-select: none;
+    appearance: none; box-shadow: none; transition: none;
   }
   .ownstep .ownbtn:hover { background: rgba(255,255,255,.10); color: var(--text); }
-  /* 全局 button:hover 会改边框色，数量控件没有边框，这里压回去免得 hover 时抖动 */
-  .ownstep .ownbtn:hover, .ownstep .ownbtn:focus { border-color: transparent; }
+  .ownstep .ownbtn:focus-visible { outline: 1px solid var(--accent); outline-offset: 0; }
+  .ownstep .ownbtn:active { background: rgba(255,255,255,.18); }
 
   .ownnum {
     min-width: 15px; text-align: center; font-size: 12px; line-height: 16px;

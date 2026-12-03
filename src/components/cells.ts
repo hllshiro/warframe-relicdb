@@ -184,6 +184,11 @@ export function relicChip(
  *  - 数量为 0 时只显示一个浅灰的 `+`，点一次变 1。
  *  - 回到 0 就删掉这条记录。
  *
+ * 不用 `<button>`：全局那条 `button { padding: 6px 10px; font-size: 13px }`
+ * 曾把「数量为 0 时只剩一个 +」撑成大方块，按钮还得逐条压样式才勉强正常。
+ * 改用 `span[role=button]` 后**根本命中不了 button 选择器**，尺寸只由下面两条
+ * 规则里的行内尺寸决定，不会再被别处的排版规则放大。
+ *
  * @param filled 是否已凑齐（凑齐时加 `on` 类，样式上高亮）
  */
 export function ownStepper(opts: {
@@ -195,54 +200,42 @@ export function ownStepper(opts: {
   label?: string;
 }): VNode {
   const { count, filled, onMinus, onPlus, label } = opts;
+  const nudge = (delta: number) => (e: MouseEvent) => {
+    e.stopPropagation();
+    if (delta > 0) onPlus();
+    else onMinus();
+  };
+  const step = (cls: string, text: string, title: string, delta: number): VNode =>
+    h(
+      'span',
+      {
+        class: `ownbtn ${cls}`,
+        role: 'button',
+        tabindex: '0',
+        'data-own': delta > 0 ? '+' : '-',
+        title,
+        onClick: nudge(delta),
+        onKeydown: (e: KeyboardEvent) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            e.stopPropagation();
+            nudge(delta)(e as unknown as MouseEvent);
+          }
+        },
+      },
+      text,
+    );
+
+  const who = label ?? '该部件';
   if (count <= 0) {
     return h('span', { class: 'ownstep empty noRowClick' }, [
-      h(
-        'button',
-        {
-          class: 'ownbtn plus',
-          type: 'button',
-          'data-own': '+',
-          title: `${label ?? '该部件'}：标记为已拥有（+1）`,
-          onClick: (e: MouseEvent) => {
-            e.stopPropagation();
-            onPlus();
-          },
-        },
-        '+',
-      ),
+      step('plus', '+', `${who}：标记为已拥有（+1）`, 1),
     ]);
   }
   return h('span', { class: `ownstep noRowClick${filled ? ' on' : ''}` }, [
-    h(
-      'button',
-      {
-        class: 'ownbtn minus',
-        type: 'button',
-        'data-own': '-',
-        title: count === 1 ? `${label ?? '该部件'}：清空这条记录` : `${label ?? '该部件'}：-1`,
-        onClick: (e: MouseEvent) => {
-          e.stopPropagation();
-          onMinus();
-        },
-      },
-      '−',
-    ),
+    step('minus', '−', count === 1 ? `${who}：清空这条记录` : `${who}：-1`, -1),
     h('span', { class: 'ownnum', 'data-own': String(count) }, String(count)),
-    h(
-      'button',
-      {
-        class: 'ownbtn plus',
-        type: 'button',
-        'data-own': '+',
-        title: `${label ?? '该部件'}：+1`,
-        onClick: (e: MouseEvent) => {
-          e.stopPropagation();
-          onPlus();
-        },
-      },
-      '+',
-    ),
+    step('plus', '+', `${who}：+1`, 1),
   ]);
 }
 
