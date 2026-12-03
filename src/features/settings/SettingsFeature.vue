@@ -273,7 +273,7 @@ function formatBytes(n: number): string {
             <span class="v">{{ namesSourceText }}</span>
           </div>
           <p class="set-note">
-            导入一份 names.json 快照后，后续同步会优先使用它；条目太少的快照会被拒绝，避免把中文名冲成空白。
+            灰机 wiki 会拦截自动抓取，只能手动导入 UserDict 快照。导入一份 names.json 快照后，后续同步会优先使用它；条目太少或没有中文名的快照会被拒绝，避免把中文名冲成空白。
           </p>
           <div class="set-actions">
             <button :disabled="namesBusy" @click="importNames">导入中文名快照…</button>
@@ -291,7 +291,7 @@ function formatBytes(n: number): string {
           </div>
           <div v-if="ownEngine === 'file' && ownsPath" class="drow">
             <span class="k">数据文件</span>
-            <span class="v">{{ ownsPath }}</span>
+            <span class="v" :data-copy="ownsPath">{{ ownsPath }}</span>
           </div>
           <div class="drow">
             <span class="k">已记录</span>
