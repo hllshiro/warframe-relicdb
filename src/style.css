@@ -459,6 +459,12 @@ tr:hover [data-copy]:hover,
 .vparts tr + tr { border-top: 1px solid var(--border); }
 .vparts td { padding: 7px 12px; vertical-align: top; font-size: 12px; }
 .vp-own { width: 1%; white-space: nowrap; padding-right: 0 !important; }
+/* 数量控件的占位格子：左上角对齐、尺寸只由 .ownstep 决定。
+   曾经这里的高度会被同列最高的那格（比如出处 chip 换行成两排）拉伸，
+   空状态的 `+` 跟着变成一个竖长条，看起来就像「加号特别大」。
+   现在格子里的 .vp-own-box 定死 18px 高并 flex-start 对齐，外界高度再变也不影响它。 */
+.vp-own-box { height: 18px; min-height: 18px; display: flex; align-items: flex-start; justify-content: flex-start; }
+.vp-own-box > * { flex: 0 0 auto; }
 .vp-name { white-space: nowrap; width: 1%; }
 .vp-rar { width: 1%; white-space: nowrap; }
 .vp-src { display: flex; flex-wrap: wrap; gap: 4px; }

@@ -34,7 +34,7 @@ async function collectSources(dir: string): Promise<string[]> {
   for (const ent of await readdir(dir, { withFileTypes: true })) {
     const full = path.join(dir, ent.name);
     if (ent.isDirectory()) out.push(...(await collectSources(full)));
-    else if (/\.(ts|vue)$/.test(ent.name)) out.push(full);
+    else if (/\.(ts|vue|css)$/.test(ent.name)) out.push(full);
   }
   return out;
 }
@@ -249,9 +249,19 @@ async function main(): Promise<void> {
     const stepper = cellsSrc.slice(cellsSrc.indexOf('export function ownStepper'), cellsSrc.indexOf('export function ownProgress'));
     check('数量控件不带 data-copy（避免被复制监听抢走）', stepper.length > 0 && !/data-copy/.test(stepper));
     check('数量控件阻止行点击（noRowClick）', /noRowClick/.test(stepper));
+    // 尺寸回归：`+` / `−` 必须是 span[role=button]，一旦改回 <button> 就会被全局
+    // `button { padding: 6px 10px; font-size: 13px }` 撑成大方块（v1.2.0 踩过）。
+    check('数量控件不用 <button>（否则被全局 button 样式撑大）', !/h\(\s*'button'/.test(stepper) && /role: 'button'/.test(stepper));
     check('凑齐徽标用中文', /✓ 已凑齐/.test(cellsSrc));
 
+    // 格子占位：按版本视图的格子会被同列最高内容拉伸，必须靠定高盒子兜住
     const versionsSrc = bodies.get(path.join(ROOT, 'src', 'features', 'relics', 'views', 'VersionsView.vue')) ?? '';
+    const styleSrc = bodies.get(path.join(ROOT, 'src', 'style.css')) ?? '';
+    check(
+      '按版本视图数量控件有定高占位',
+      /vp-own-box/.test(versionsSrc) && /\.vp-own-box\s*\{[^}]*height:\s*18px/.test(styleSrc),
+      `versions=${/vp-own-box/.test(versionsSrc)} style=${/\.vp-own-box\s*\{[^}]*height:\s*18px/.test(styleSrc)} styleLen=${styleSrc.length}`,
+    );
     check('按版本视图标记已拥有', /✓ 已拥有/.test(versionsSrc) && /isOwned/.test(versionsSrc));
     check('按版本视图可改部件数量', /<OwnStep/.test(versionsSrc) && /bumpOwnCount/.test(versionsSrc));
     check('按版本视图有已拥有面板入口', /<OwnPanel/.test(versionsSrc) && /ownedEntryCount/.test(versionsSrc));

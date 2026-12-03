@@ -1,4 +1,4 @@
 {
-  "version": "1.2.1",
+  "version": "1.2.2",
   "note": "发新版本时只改 version 这一行（语义化版本）。build-desktop.ps1 会把它写进 exe 文件名、PE 文件属性、窗口标题与 /api/health；CHANGELOG.md 里必须有同名条目，且用 scripts/release.ts 打同名 tag。"
 }

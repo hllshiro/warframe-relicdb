@@ -162,13 +162,15 @@ onMounted(() => {
               <tbody>
                 <tr v-for="p in it.parts" :key="p.part">
                   <td class="vp-own">
-                    <OwnStep
-                      :count="ownCount(it.item, p.part)"
-                      :filled="partFilled(it.item, p.part)"
-                      :label="p.partCN"
-                      @minus="bumpOwnCount(it.item, p.part, -1)"
-                      @plus="bumpOwnCount(it.item, p.part, 1)"
-                    />
+                    <div class="vp-own-box">
+                      <OwnStep
+                        :count="ownCount(it.item, p.part)"
+                        :filled="partFilled(it.item, p.part)"
+                        :label="p.partCN"
+                        @minus="bumpOwnCount(it.item, p.part, -1)"
+                        @plus="bumpOwnCount(it.item, p.part, 1)"
+                      />
+                    </div>
                   </td>
                   <td class="vp-name" :data-copy="p.partCN" :data-copy-en="p.part" title="单击复制">
                     {{ p.partCN }}
