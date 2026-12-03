@@ -62,6 +62,10 @@
 
 ### 修复
 
+- **已拥有数据重启后丢失**。根因在旧桌面壳：每次启动都起一个**随机端口**的本地服务，
+  页面 origin 随之变化，`localStorage` / IndexedDB 就换库了 —— 已拥有记在一个再也不会
+  被打开的 origin 下。现在已拥有由 Go 写 `%AppData%\WarframeRelicDB\owns.json`
+  （原子替换 + `.bak` 兜底），与端口/origin 无关，重启与升级都不丢。
 - 已拥有损坏留档原来用秒级时间戳，同一秒内两次损坏会互相覆盖 → 改为纳秒时间戳。
 - `API.ImportNames` 导入中文名快照后不会立刻生效（中文名是烘进遗物数据的）→ 设置页两处文案
   写明「下次同步遗物掉落时生效」，并用 `locale-check` 锁住这句话。
@@ -74,6 +78,9 @@
 
 ### 移除
 
+- **网页版**：4173 端口的 Node 服务与 `/api/*` HTTP 接口整体移除（含 `desktop/` 壳内起的
+  本地只读服务）。**桌面版是本项目唯一的分发形态**，浏览器里打开 `http://127.0.0.1:4173`
+  不再有应用；4173 只剩 Vite 开发服务器（`--dev-url` 用）。
 - `server/`：Node HTTP 服务端（`index.ts` / `http.ts` / `store.ts` / `config.ts` /
   `api/relics.ts` / `api/versions.ts`）。
 - `desktop/`：C# WebView2 壳（`Program` / `MainForm` / `LocalServer` / `EmbeddedAssets` /

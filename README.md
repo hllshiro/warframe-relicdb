@@ -57,7 +57,7 @@ node scripts/app-check.ts                    # 自动挑最新 exe 跑 --selftes
 还要再点一次「同步遗物掉落」才在界面上生效（设置页写了这句提示）。
 
 要更新**仓库里的内嵌基线** `data/*.json`：同步后把 `%AppData%\WarframeRelicDB\data\*.json`
-拷回仓库 `data/`，再跑 `go test ./...` 与 `pnpm smoke`（黄金测试会比对管线产出）。
+拷回仓库 `data/`，再跑 `go test ./...` 与 `node scripts/smoke-test.ts`（或 `pnpm smoke`；黄金测试会比对管线产出）。
 
 ### 校验
 
@@ -68,6 +68,11 @@ pnpm check:locale    # 中文-only / 点击复制 / 旧架构不得回来 / 设�
 pnpm check:versions  # 按版本视图的分类顺序核对（59/59 个 tab）
 . scripts\go-env.ps1; go vet ./...; go test ./...    # Go 静态检查 + 单元/黄金测试（6 个包）
 ```
+
+pnpm 不可用时（本机是 Volta error）直接跑脚本，效果一致：`node scripts/smoke-test.ts`、
+`node scripts/locale-check.ts`、`node scripts/render-check.ts`、
+`node node_modules/vue-tsc/bin/vue-tsc.js --noEmit -p tsconfig.app.json`、
+`node node_modules/typescript/bin/tsc --noEmit -p tsconfig.node.json`。
 
 `go test` 需要 `dist/index.html`（`main.go` 有 `//go:embed all:dist`），裸克隆后先跑一次
 `node scripts/build-local.ts`。
@@ -290,7 +295,7 @@ Go 返回 error 时 Promise 以 `CallError` reject。完整签名与用户数据
 - **规则（严格）**：只使用既有中文名。查不到就留 `null`，界面只显示英文；
   不推导、不拼接、不使用国服译名。当前 176 个物品里 **116 个有中文名**。
   未收录清单见 `data/relics.json` 的 `meta.cnCoverage.missing`
-  （60 个 = 55 个战甲国际服不翻译 + 8 个安魂符号 + `Forma`）。
+  （60 个 = 51 个战甲（国际服战甲名不翻译）+ 8 个安魂 MOD + `Forma`）。
 - **只有中文显示**：英文原名通过详情抽屉的中英对照表与 `Ctrl+单击` 复制查看。
 
 ---
@@ -355,7 +360,7 @@ Go 返回 error 时 Promise 以 `CallError` reject。完整签名与用户数据
 
 - 条目名优先取**显式键名**（`["Ash Prime"] = { ..., Link = "Ash" }` 的 `Link` 是基础名，用它会把所有 Prime 塌缩到基础名）。
 - 版本号归一化：去掉末尾 `.0` 段（`44.0` 与 `44` 合并），比较时按数字逐段倒序；非数字版本（如 `The Silver Grove 3`）排在最后。
-- 当前覆盖率 **162/176**：14 个没有版本的是 12 个非发行物（`Forma`、`Kuva`、`Riven Sliver`、`Ayatan Amber Star`、`Exilus Weapon Adapter`、8 个安魂符号）与 `Kavasa Prime`。
+- 当前覆盖率 **162/176**：14 个没有版本的是 13 个非发行物（`Forma`、`Kuva`、`Riven Sliver`、`Ayatan Amber Star`、`Exilus Weapon Adapter`、8 个安魂 MOD）与 `Kavasa Prime`。
 - 遗物的 `introduced` 是**遗物**的引进版本，不是物品发布版本，所以不能拿它给物品分组。
 
 ---
