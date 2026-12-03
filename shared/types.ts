@@ -209,6 +209,14 @@ export interface SyncProgress {
   total: number;
 }
 
+/**
+ * 本次启动 owns.json 的恢复来源（Go 侧 owns.Snapshot.recovered）：
+ *  - `backup`：主文件缺失/损坏，数据取自 `.bak`，可能缺少最近的录入；
+ *  - `corrupt`：主文件损坏且没有可用备份，坏文件已改名留档，当前是空库；
+ *  - 空串：主文件正常读取，界面不用提示。
+ */
+export type OwnsRecovered = '' | 'backup' | 'corrupt';
+
 /** API.Info 的返回（与 Go 的 app.AppInfo 同形） */
 export interface AppInfo {
   version: string;

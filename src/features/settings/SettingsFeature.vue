@@ -11,6 +11,7 @@ import type { AppInfo, DatasetStatusResponse, SyncProgress, SyncResult } from '@
 import { call, on } from '@/core/bridge.ts';
 import {
   clearOwns,
+  dismissRecovered,
   exportOwns,
   importOwns,
   initOwns,
@@ -19,8 +20,15 @@ import {
   ownsExportPath,
   ownsPath,
   ownsReady,
+  recoveredHint,
 } from '@/core/owns.ts';
-import { loadDataset, ownedEntryCount, ownedItemCount, refreshStatus } from '../relics/store.ts';
+import {
+  loadDataset,
+  loadVersions,
+  ownedEntryCount,
+  ownedItemCount,
+  refreshStatus,
+} from '../relics/store.ts';
 
 const info = ref<AppInfo | null>(null);
 const dataStatus = ref<DatasetStatusResponse | null>(null);
@@ -123,6 +131,9 @@ async function syncData(target: 'relics' | 'versions'): Promise<void> {
     syncMessage.value = `${label}已更新：${res.entries} 条，${formatBytes(res.bytes)}，耗时 ${res.durationMs} ms`;
     await loadDataset();
     await refreshStatus();
+    // loadVersions 默认走缓存（已有值就 return），同步成功后必须强制刷新，
+    // 否则「按版本」视图会一直拿旧索引，看起来像同步没生效。
+    if (target === 'versions') await loadVersions(true);
     await loadAll();
   } catch (err) {
     syncError.value = (err as Error).message;
@@ -176,8 +187,14 @@ async function importOwnsBackup(): Promise<void> {
       ownsMessage.value = `导入失败：${res.error ?? '未知原因'}`;
       return;
     }
-    if (res.added + res.overwritten + res.skipped === 0) {
+    if (res.canceled) {
       ownsMessage.value = '已取消导入，没有记录被写入。';
+      return;
+    }
+    if (res.added + res.overwritten + res.skipped === 0) {
+      // 空备份在 Go 侧就被拒绝了（走上面的错误分支），正常不会出现 0/0/0；
+      // 万一真的出现，如实说明「没写入」，不要谎报成取消。
+      ownsMessage.value = '没有写入任何记录。';
       return;
     }
     ownsMessage.value = `导入完成：新增 ${res.added} 条，覆盖 ${res.overwritten} 条，跳过 ${res.skipped} 条。`;
@@ -284,6 +301,10 @@ function formatBytes(n: number): string {
 
         <section class="set-card">
           <h2>已拥有</h2>
+          <p v-if="recoveredHint" class="set-msg warn">
+            ⚠ {{ recoveredHint }}
+            <button class="msg-dismiss" @click="dismissRecovered">知道了</button>
+          </p>
           <p v-if="ownsError" class="set-msg err">⚠ {{ ownsError }}</p>
           <div class="drow">
             <span class="k">存储引擎</span>

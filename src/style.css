@@ -493,6 +493,18 @@ tr:hover [data-copy]:hover,
 .set-msg { margin: 8px 0 0; font-size: 12px; line-height: 1.5; }
 .set-msg.ok { color: var(--ok); }
 .set-msg.err { color: var(--danger); }
+.set-msg.warn { color: var(--rare); }
+.ownmsg.warn { color: var(--rare); }
+.msg-dismiss {
+  margin-left: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+}
 /* 进度条：总量已知时按 done/total 生长，未知时用一段来回滑的动画表示「在动」 */
 .set-progress { margin-top: 12px; }
 .set-progress-bar {

@@ -91,6 +91,20 @@ func main() {
 	mygo.Bind(app.NewAPI(ds, ow, app.WithVersion(appVersion)))
 
 	mygo.App.WhenReady(func() {
+		// 缺 WebView2 Runtime 时 NewWindow 会 panic；而产物是 -H=windowsgui，
+		// 双击后既没有窗口也没有控制台，用户只会看到「点了没反应」。所以先探测，
+		// 不可用就弹一个原生对话框（不依赖 webview）说明原因，然后正常退出。
+		if !mygo.WebViewAvailable() {
+			_, _ = mygo.Dialog.Message(mygo.MessageOptions{
+				Type:    mygo.MessageError,
+				Title:   "缺少 WebView2 Runtime",
+				Message: "Warframe 资料站需要 Microsoft Edge WebView2 Runtime 才能显示界面。",
+				Detail:  "Windows 11 自带；Windows 10 及更早的系统请先从微软官网安装 WebView2 Runtime（常青版）再启动。",
+				Buttons: []string{"退出"},
+			})
+			mygo.App.Quit()
+			return
+		}
 		mygo.App.SetMenu(mygo.NewMenu([]*mygo.MenuItem{
 			{Role: mygo.RoleAppMenu},
 			{Label: "文件", Submenu: []*mygo.MenuItem{{Role: mygo.RoleClose}}},

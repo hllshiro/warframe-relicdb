@@ -20,8 +20,8 @@
  * 物品整体是否凑齐不落库，每次从它的部件汇总算出来（见 `itemOwned`），
  * 这样部件需求数量变了也不会出现陈旧的「已凑齐」。
  */
-import { ref } from 'vue';
-import type { PrimeItem } from '@shared/types.ts';
+import { computed, ref } from 'vue';
+import type { OwnsRecovered, PrimeItem } from '@shared/types.ts';
 import { call, on } from './bridge.ts';
 
 /** 一条拥有记录（Go 侧 owns.Entry 的形状，导出文档里用的就是它） */
@@ -75,11 +75,42 @@ export const ownsError = ref('');
 /** 最近一次导出的文件路径；空串表示没导出（用户取消了保存对话框） */
 export const ownsExportPath = ref('');
 
+/**
+ * 本次启动的恢复来源，用于一次性黄色提示：
+ *  - `backup`：主文件缺失/损坏，数据来自 `.bak`，可能缺少最近的录入；
+ *  - `corrupt`：主文件损坏且没有可用备份，坏文件已改名留档，当前是空库；
+ *  - 空串：主文件正常读取，不提示。
+ */
+export const ownsRecovered = ref<OwnsRecovered>('');
+
+/** 用户关闭提示后不再重复弹（同一次启动内只提示一次） */
+let recoveredDismissed = false;
+
+/** 关掉本次启动的恢复提示 */
+export function dismissRecovered(): void {
+  recoveredDismissed = true;
+  ownsRecovered.value = '';
+}
+
+/** 恢复来源对应的一句中文提示；空串表示不用提示（设置页与已拥有面板共用） */
+export const recoveredHint = computed(() => {
+  switch (ownsRecovered.value) {
+    case 'backup':
+      return '本次启动从上次备份恢复，可能缺少最近的录入。';
+    case 'corrupt':
+      return '本次启动发现 owns.json 损坏且没有可用备份：坏文件已改名留档，当前从空库开始。';
+    default:
+      return '';
+  }
+});
+
 /** Go 侧 owns.Snapshot 的载荷 */
 interface Snapshot {
   engine: string;
   path: string;
   counts: Record<string, number> | null;
+  /** 本次启动的恢复来源；旧版本后端没有这个字段时按正常处理 */
+  recovered?: OwnsRecovered;
 }
 
 /** Go 侧 owns.ImportResult 的载荷 */
@@ -87,6 +118,8 @@ interface GoImportResult {
   added: number;
   overwritten: number;
   skipped: number;
+  /** 用户取消了文件对话框（此时三个计数都是 0） */
+  canceled?: boolean;
 }
 
 /** 是否已经初始化过（重复调用 initOwns 只有第一次真正干活） */
@@ -118,6 +151,9 @@ function applySnapshot(snap: Snapshot): void {
   }
   ownCounts.value = next;
   ownsPath.value = snap.path ?? '';
+  if (!recoveredDismissed) {
+    ownsRecovered.value = snap.recovered === 'backup' || snap.recovered === 'corrupt' ? snap.recovered : '';
+  }
   if (snap.engine === 'file') {
     ownEngine.value = 'file';
     ownsError.value = '';
@@ -155,18 +191,14 @@ export async function initOwns(): Promise<void> {
 
 /**
  * 旧接口：以前用它把写缓冲刷进浏览器数据库。现在每次改动都直达 Go，没有缓冲。
- * 保留空实现是因为 store.ts 的初始化流程还在 await 它。
+ * 保留空实现是因为 `initOwnsStore()` 的刷新流程还在 await 它（在
+ * `features/relics/store.ts` 里），不是初始化流程。
  */
 export function flush(): Promise<void> {
   return Promise.resolve();
 }
 
 /* ---------------- 读写 API ---------------- */
-
-/** 部件是否已凑齐（数量达到需求） */
-export function partFilledOf(item: string, part: string): boolean {
-  return ownCount(item, part) >= PART_NEED;
-}
 
 /** 取一个部件的拥有数量（0 表示没记过） */
 export function ownCount(item: string, part: string): number {
@@ -229,11 +261,6 @@ export function itemOwned(it: PrimeItem): OwnProgress {
   return { done, total, complete: total > 0 && done === total };
 }
 
-/** 物品是否已凑齐 */
-export function itemComplete(it: PrimeItem): boolean {
-  return itemOwned(it).complete;
-}
-
 /** 已记录的部件总数（用于面板统计） */
 export function ownedEntryCount(): number {
   let n = 0;
@@ -276,6 +303,8 @@ export async function exportOwns(): Promise<void> {
 /** 导入结果 */
 export interface ImportResult {
   ok: boolean;
+  /** 用户在文件对话框里取消了（Go 侧空路径），不是错误也没写盘 */
+  canceled: boolean;
   added: number;
   overwritten: number;
   skipped: number;
@@ -284,6 +313,9 @@ export interface ImportResult {
 
 /**
  * 导入备份：Go 弹原生打开对话框、解析文件并写入，前端只报结果。
+ *
+ * 空备份由 Go 侧直接报错（replace/merge 都不写盘），所以 `ok` 且计数全 0
+ * 只可能是用户取消了对话框——靠 `canceled` 区分，界面不能把它说成「导入成功」。
  * @param mode `merge` 只补缺（默认）；`replace` 先清空再写入
  */
 export async function importOwns(mode: 'merge' | 'replace' = 'merge'): Promise<ImportResult> {
@@ -292,13 +324,14 @@ export async function importOwns(mode: 'merge' | 'replace' = 'merge'): Promise<I
     ownsError.value = '';
     return {
       ok: true,
+      canceled: res.canceled === true,
       added: res.added ?? 0,
       overwritten: res.overwritten ?? 0,
       skipped: res.skipped ?? 0,
     };
   } catch (err) {
     reportError(err);
-    return { ok: false, added: 0, overwritten: 0, skipped: 0, error: ownsError.value };
+    return { ok: false, canceled: false, added: 0, overwritten: 0, skipped: 0, error: ownsError.value };
   }
 }
 

@@ -9,6 +9,7 @@
 import { computed, ref } from 'vue';
 import {
   clearOwns,
+  dismissRecovered,
   exportOwns,
   importOwns,
   ownEngine,
@@ -16,6 +17,7 @@ import {
   ownsExportPath,
   ownsPath,
   ownsReady,
+  recoveredHint,
 } from '@/core/owns.ts';
 import { ownedEntryCount, ownedItemCount } from '../store.ts';
 
@@ -57,8 +59,13 @@ async function doImport(): Promise<void> {
       message.value = `导入失败：${res.error ?? '未知原因'}`;
       return;
     }
-    if (res.added + res.overwritten + res.skipped === 0) {
+    if (res.canceled) {
       message.value = '已取消导入，没有记录被写入。';
+      return;
+    }
+    if (res.added + res.overwritten + res.skipped === 0) {
+      // 空备份由 Go 侧拒绝（走上面的错误分支）；0/0/0 只说明没写入，不是取消。
+      message.value = '没有写入任何记录。';
       return;
     }
     message.value = `导入完成：新增 ${res.added} 条，覆盖 ${res.overwritten} 条，跳过 ${res.skipped} 条。`;
@@ -90,6 +97,10 @@ async function doClear(): Promise<void> {
       </div>
 
       <div class="ownpanel-b">
+        <p v-if="recoveredHint" class="ownmsg warn">
+          ⚠ {{ recoveredHint }}
+          <button class="msg-dismiss" @click="dismissRecovered">知道了</button>
+        </p>
         <p v-if="ownsError" class="ownmsg" style="color: var(--danger)">⚠ {{ ownsError }}</p>
 
         <div class="drow">
