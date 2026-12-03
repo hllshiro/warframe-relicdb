@@ -9,14 +9,21 @@
 //
 // 「已拥有」的检查项走 Options.TempDir 下的临时目录：它既不写真实用户目录，也
 // 不需要窗口，却能证明写下去的数据重启后还在、主文件损坏时能从 .bak 恢复。
+//
+// 「数据同步」的检查项在同一类临时目录里跑一遍离线同步：读 Options.RawDir（或从
+// 工作目录探测 data/raw）的缓存，把产物写进临时用户目录，再确认 Store 切到了新
+// 数据、内嵌基线一个字节都没被改动。它不联网，也不需要窗口。
 package selftest
 
 import (
+	"bytes"
+	"context"
 	"fmt"
 	"io"
 	"io/fs"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"warframe-relicdb/internal/app"
 	"warframe-relicdb/internal/dataset"
@@ -67,6 +74,9 @@ type Options struct {
 	// Data 是内嵌数据源，根目录必须是 data/（main 用 fs.Sub(embedFS, "data") 拿到）。
 	// 为空时依赖数据的检查项直接判失败，而不是悄悄跳过。
 	Data fs.FS
+	// RawDir 是离线缓存目录（data/raw），给同步检查项用；为空时从工作目录探测
+	// data/raw、../data/raw、../../data/raw。探测不到就判失败并说明原因。
+	RawDir string
 }
 
 // 检查项名字固定成常量：报告与 app-check 都按名字对齐。
@@ -74,6 +84,8 @@ const (
 	checkDataset  = "IPC API.Dataset"
 	checkStatus   = "IPC API.Status"
 	checkVersions = "IPC API.Versions"
+
+	checkSync = "API.Sync 离线同步遗物到临时目录"
 
 	checkOwnsSet     = "IPC API.SetOwn 写入后 API.Owns 可读"
 	checkOwnsPersist = "已拥有重启后仍在"
@@ -84,6 +96,7 @@ const (
 func Run(opts Options) int {
 	c := &Checker{}
 	checkIPC(c, opts.Data)
+	runSyncCheck(c, opts.TempDir, opts.Data, opts.RawDir)
 	checkOwns(c, opts.TempDir)
 	c.Report(os.Stdout)
 	return c.Fail
@@ -139,6 +152,119 @@ func checkIPC(c *Checker, data fs.FS) {
 		c.Check(checkVersions, len(v.Items) == 162,
 			fmt.Sprintf("items=%d", len(v.Items)))
 	}
+}
+
+// runSyncCheck 验证「设置页点一下就能同步」链路是真的：读离线缓存 → 组数据 →
+// 原子写盘 → Store.Reload → 状态切到用户数据。
+//
+// 它同时钉住 R21：同步产物必须带中文名；内嵌 relics.json 一个字节都不能被改。
+// 只读 Options.RawDir 的缓存，不联网、不碰真实用户目录。
+func runSyncCheck(c *Checker, tmpDir string, data fs.FS, rawDir string) {
+	if data == nil {
+		c.Check(checkSync, false, "没有传入内嵌数据源")
+		return
+	}
+	if tmpDir == "" {
+		c.Check(checkSync, false, "没有传入临时目录")
+		return
+	}
+	resolved, err := resolveRawDir(rawDir)
+	if err != nil {
+		c.Check(checkSync, false, err.Error())
+		return
+	}
+	before, err := fs.ReadFile(data, "relics.json")
+	if err != nil {
+		c.Check(checkSync, false, "读内嵌 relics.json 失败："+err.Error())
+		return
+	}
+
+	dir, err := os.MkdirTemp(tmpDir, "sync-selftest-")
+	if err != nil {
+		c.Check(checkSync, false, "建临时用户目录失败："+err.Error())
+		return
+	}
+	defer func() {
+		if err := os.RemoveAll(dir); err != nil {
+			fmt.Fprintf(os.Stderr, "清理临时目录 %s 失败：%v\n", dir, err)
+		}
+	}()
+
+	ds, err := dataset.NewStore(data, dir)
+	if err != nil {
+		c.Check(checkSync, false, "加载内嵌数据失败："+err.Error())
+		return
+	}
+	api := app.NewAPI(ds, nil, app.WithRawDir(resolved))
+	beforeRev := ds.Revision()
+
+	res, err := api.Sync(context.Background(), "relics")
+	if err != nil {
+		c.Check(checkSync, false, "同步失败："+err.Error())
+		return
+	}
+	if res.Entries != 800 {
+		c.Check(checkSync, false, fmt.Sprintf("同步产物 entries=%d，期望 800", res.Entries))
+		return
+	}
+	if got := ds.Revision(); got != beforeRev+1 {
+		c.Check(checkSync, false, fmt.Sprintf("同步后 Revision=%d，期望 %d", got, beforeRev+1))
+		return
+	}
+	if st := ds.Status(); st.Source != "user" || st.Relics != 800 {
+		c.Check(checkSync, false, fmt.Sprintf("同步后 Status=%+v，期望 source=user relics=800", st))
+		return
+	}
+	if !hasChineseNames(ds.Dataset()) {
+		c.Check(checkSync, false, "同步产物里没有任何中文名（R21：中文名基线没被用上）")
+		return
+	}
+
+	// 内嵌数据是不应该被写的：同步只写用户目录。
+	after, err := fs.ReadFile(data, "relics.json")
+	if err != nil {
+		c.Check(checkSync, false, "同步后读内嵌 relics.json 失败："+err.Error())
+		return
+	}
+	if !bytes.Equal(before, after) {
+		c.Check(checkSync, false, "同步改动了内嵌 relics.json（同步只应写用户目录）")
+		return
+	}
+
+	c.Check(checkSync, true, fmt.Sprintf("entries=%d user=%s", res.Entries, res.Target))
+}
+
+// resolveRawDir 找离线缓存目录：显式路径优先，否则从工作目录往上探。
+func resolveRawDir(explicit string) (string, error) {
+	candidates := []string{explicit}
+	if explicit == "" {
+		candidates = []string{
+			filepath.Join("data", "raw"),
+			filepath.Join("..", "data", "raw"),
+			filepath.Join("..", "..", "data", "raw"),
+		}
+	}
+	for _, dir := range candidates {
+		if info, err := os.Stat(filepath.Join(dir, "void-data.lua")); err == nil && !info.IsDir() {
+			return dir, nil
+		}
+	}
+	return "", fmt.Errorf("找不到 data/raw 离线缓存（试过 %s）：同步检查需要它", strings.Join(candidates, "、"))
+}
+
+// hasChineseNames 判断数据集里是否真有中文名，防止同步悄悄产出全英文数据。
+func hasChineseNames(d *dataset.Dataset) bool {
+	if d == nil {
+		return false
+	}
+	for _, relic := range d.Relics {
+		for _, drop := range relic.Drops {
+			if drop.ItemCN != nil && *drop.ItemCN != "" {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // checkOwns 验证「已拥有」真的落到文件、重启后还在、主文件损坏时能从 .bak 恢复。

@@ -113,8 +113,9 @@ func TestCheckFailWithoutDetail(t *testing.T) {
 	}
 }
 
-// TestRunWithRealData 断言用真实内嵌数据跑时全部检查项都过、末行是 pass=6。
-// 六项 = 三条 IPC（数据集 / 状态 / 版本）+ 三条「已拥有」落盘检查。
+// TestRunWithRealData 断言用真实内嵌数据跑时全部检查项都过、末行是 pass=7。
+// 七项 = 三条 IPC（数据集 / 状态 / 版本）+ 三条「已拥有」落盘检查 + 一条
+// 「离线同步遗物到临时目录」。
 func TestRunWithRealData(t *testing.T) {
 	var code int
 	out := captureStdout(t, func() {
@@ -123,26 +124,33 @@ func TestRunWithRealData(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("Run 返回 %d，期望 0；输出：\n%s", code, out)
 	}
-	for _, name := range []string{checkDataset, checkStatus, checkVersions} {
+	for _, name := range []string{checkDataset, checkStatus, checkVersions, checkSync} {
 		if !strings.Contains(out, "PASS  "+name) {
 			t.Fatalf("输出里没有 %s 的 PASS 行；输出：\n%s", name, out)
 		}
 	}
-	if !strings.Contains(out, "RESULT OK pass=6 fail=0") {
-		t.Fatalf("末行不是 RESULT OK pass=6 fail=0；输出：\n%s", out)
+	if !strings.Contains(out, "RESULT OK pass=7 fail=0") {
+		t.Fatalf("末行不是 RESULT OK pass=7 fail=0；输出：\n%s", out)
 	}
 }
 
-// TestRunWithoutDataFailsAll 断言没有内嵌数据源时三条数据检查都判失败，而不是悄悄跳过。
-// 不依赖数据源的「已拥有」三项照旧通过，所以末行是 pass=3 fail=3。
+// TestRunWithoutDataFailsAll 断言没有内嵌数据源时数据检查都判失败，而不是悄悄跳过。
+// 不依赖数据源的「已拥有」三项照旧通过；同步检查也拿不到内嵌数据，所以同样失败，
+// 末行是 pass=3 fail=4。
+//
+// 这里也钉住了 R21：没有内嵌中文名基线时同步必须失败，绝不能写出一份全英文的
+// relics.json。
 func TestRunWithoutDataFailsAll(t *testing.T) {
 	var code int
 	out := captureStdout(t, func() { code = Run(Options{TempDir: t.TempDir()}) })
-	if code != 3 {
-		t.Fatalf("Run 返回 %d，期望 3；输出：\n%s", code, out)
+	if code != 4 {
+		t.Fatalf("Run 返回 %d，期望 4；输出：\n%s", code, out)
 	}
-	if !strings.Contains(out, "RESULT FAIL pass=3 fail=3") {
-		t.Fatalf("末行不是 RESULT FAIL pass=3 fail=3；输出：\n%s", out)
+	if !strings.Contains(out, "RESULT FAIL pass=3 fail=4") {
+		t.Fatalf("末行不是 RESULT FAIL pass=3 fail=4；输出：\n%s", out)
+	}
+	if !strings.Contains(out, "FAIL  "+checkSync) {
+		t.Fatalf("输出里没有 %s 的 FAIL 行；输出：\n%s", checkSync, out)
 	}
 }
 
