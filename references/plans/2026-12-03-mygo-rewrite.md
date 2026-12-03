@@ -724,6 +724,7 @@ func TestSyncUnknownTargetRejected(t *testing.T)   // target="nope" → error �
 
 分区与交互（文案用中文）：
 1. 数据状态：来源（内嵌/用户目录）、路径、遗物数、物品数、`generatedAt`
+   **`dataset.Status.Path` 在内嵌来源时是空串**（Task 3 评审留下的唯一未决项，此处裁定）：Path 为空就显示「内嵌数据」+ 一行说明「更新数据后写入用户目录并优先生效」，不要显示空路径或 `%APPDATA%` 猜测值。
 2. 更新数据：两个按钮 + 进度条（订阅 `sync:progress`）+ 结果行；失败显示原因
 3. 中文名快照：说明「灰机 wiki 会拦截自动抓取，只能手动导入 UserDict 快照」+ 导入按钮
 4. 已拥有数据：路径（可复制）、导出、导入、清空（`window.confirm` 二次确认）
@@ -843,6 +844,8 @@ git commit -m "refactor!: 删除 C# 壳与 Node 后端，文档改为 v2 架构"
 node scripts/build-app.mjs
 node scripts/app-check.ts        # 预期 RESULT OK
 ```
+
+**发版构建要加 MyGo 官方的生产标记**（`AGENTS.md` 里 "an app's release size" 那类构建就是这么打的）：`scripts/build-app.mjs` 的 `-ldflags` 从 `-s -w -X main.appVersion=<ver>` 扩成 `-s -w -X main.appVersion=<ver> -X github.com/egoist/mygo.production=1`，并在 `go build` 参数里保留/加上 `-tags mygo_noinspector`（生产包不带 inspector）。改完确认 `--version` 仍打印正确版本、`--selftest` 仍是 `RESULT OK`。
 
 - [ ] **步骤 4：`node scripts/release.ts --check`**，通过后提交并打 tag `v2.0.0`
 - [ ] **步骤 5：present 给用户验收**
