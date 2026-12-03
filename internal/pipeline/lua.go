@@ -19,18 +19,18 @@ import (
 //   - 同时有数组项和命名键的混合表 → 返回错误：接口约定的值类型表达不了它，
 //     宁可显式失败也不静默丢数据（仓库里的真实模块没有这种表）。
 //
-// 模块顶层表的确定顺序：
-//  1. 顶层第一个可解析的 `return { ... }` 字面量（Module:Warframes/data 这类
-//     版本模块就是这种形状，对应 TS 的 parseLuaReturn）；
-//  2. 否则优先取「被顶层 return 语句引用的标识符」所赋的表字面量（`return DropData`
-//     指向 `local DropData = {...}`；void-data.lua 的 `return { RelicData = RelicData,
-//     PrimeData = PrimeData }` 也能认出 RelicData）。这类候选有多个时取最大的；
-//  3. 没有这种引用时，退化为取顶层最大的非空表字面量（并列取最早出现的）。
+// 模块顶层表只认顶层 return 的两种形态（控制方裁定 R13）：
+//  1. `return { ... }` 表字面量；表项的值若是裸标识符，会去同文件的顶层表
+//     字面量赋值里查同名表（void-data.lua 的 `return { RelicData = RelicData,
+//     PrimeData = PrimeData }` 就是这种形态，结果应是 2 个键）；
+//  2. `return 标识符`；同样查顶层表字面量赋值（`return DropData` → 第 1 行的
+//     `local DropData = {...}`）。
 //
-// 只扫描 function/if/do/repeat 块之外的顶层语句：函数体里的表一律不参与选择
-// （void-data.lua 末尾 IIFE 里的 `local primeData` 就是真实例子，见测试
-// TestParseRealModule 与 TestParseSkipsFunctionBodies）。代码模块（如
-// droptables-module.lua，顶层只有空表 `local p = {}`）会返回错误。
+// 两者都不中就直接报错，不再「挑一个最大的顶层表」：那种猜测对今天的文件恰好
+// 能跑对，却不可证伪，以后模块多出一个大表就会静默换错对象。只扫描
+// function/if/do/repeat 块之外的顶层语句：函数体里的表一律不参与（void-data.lua
+// 末尾 IIFE 里的 `local primeData`、droptables-module.lua 函数体里的大量表都是
+// 真实例子，见测试 TestParseRealModule 与 TestParseSkipsFunctionBodies）。
 func ParseModule(src string) (map[string]any, error) {
 	if strings.TrimSpace(src) == "" {
 		return nil, fmt.Errorf("模块为空（第 1 行）")
@@ -41,117 +41,99 @@ func ParseModule(src string) (map[string]any, error) {
 	}
 
 	scan := scanModuleTopLevel(src)
+	if !scan.hasReturn {
+		return nil, fmt.Errorf("未找到可解析的 return 表：模块里没有顶层 return 语句（第 1 行）")
+	}
+	returnLine := lineAt(src, scan.returnStart)
 
-	// 1. 顶层 return 表字面量优先。
-	var returnErr error
+	// 形态一：顶层 `return { ... }` 字面量。表项里的裸标识符去顶层表赋值里查。
 	if scan.returnAt >= 0 {
-		p := &luaParser{src: src, i: scan.returnAt}
-		v, err := p.table()
-		if err == nil {
-			if m, ok := v.(map[string]any); ok {
-				return m, nil
+		resolve := func(name string) (any, bool, error) {
+			at, ok := scan.lastTableAssignment(name, scan.returnStart)
+			if !ok {
+				return nil, false, nil
 			}
-			return nil, fmt.Errorf("模块顶层表是数组而不是字符串键表（第 %d 行）",
-				lineAt(src, scan.returnAt))
+			p := &luaParser{src: src, i: at}
+			v, err := p.table()
+			if err != nil {
+				return nil, true, fmt.Errorf("解析 %s 的顶层表赋值失败：%w", name, err)
+			}
+			return v, true, nil
 		}
-		returnErr = err
-	}
-
-	// 2. 退化为「顶层数据表」：优先被顶层 return 引用的表，其次取最大的非空表。
-	returned := make(map[string]bool, len(scan.returnedNames))
-	for _, name := range scan.returnedNames {
-		returned[name] = true
-	}
-
-	var best any
-	bestSize := -1
-	bestAt := 0
-	var preferred any
-	preferredSize := -1
-	preferredAt := 0
-	firstCandidateLine := 0
-	var lastErr error
-	for _, cand := range scan.candidates {
-		if firstCandidateLine == 0 {
-			firstCandidateLine = lineAt(src, cand.at)
-		}
-		p := &luaParser{src: src, i: cand.at}
+		p := &luaParser{src: src, i: scan.returnAt, resolve: resolve}
 		v, err := p.table()
 		if err != nil {
-			lastErr = err
-			continue
+			return nil, fmt.Errorf("未找到可解析的 return 表（return 在第 %d 行）：%w", returnLine, err)
 		}
-		size := tableSize(v)
-		if size > bestSize {
-			best, bestSize, bestAt = v, size, cand.at
-		}
-		if cand.name != "" && returned[cand.name] && size > preferredSize {
-			preferred, preferredSize, preferredAt = v, size, cand.at
-		}
-	}
-	if preferredSize > 0 {
-		best, bestSize, bestAt = preferred, preferredSize, preferredAt
-	}
-	if bestSize > 0 {
-		if m, ok := best.(map[string]any); ok {
-			return m, nil
-		}
-		return nil, fmt.Errorf("模块顶层表是数组而不是字符串键表（第 %d 行）",
-			lineAt(src, bestAt))
+		return topLevelMap(src, scan.returnAt, v)
 	}
 
-	// 3. 什么也没找到：把最可能的原因说清楚。
-	var b strings.Builder
-	if firstCandidateLine > 0 {
-		fmt.Fprintf(&b, "找不到模块数据表：顶层共 %d 个表字面量，没有可用的非空数据表（第一个在第 %d 行）",
-			len(scan.candidates), firstCandidateLine)
-	} else {
-		b.WriteString("找不到模块数据表：顶层没有任何表字面量（第 1 行）")
+	// 形态二：顶层 `return 标识符`，查同名的顶层表字面量赋值。
+	if scan.returnName != "" {
+		at, ok := scan.lastTableAssignment(scan.returnName, scan.returnStart)
+		if !ok {
+			return nil, fmt.Errorf("未找到可解析的 return 表（return 在第 %d 行）：顶层没有名为 %s 的表字面量赋值",
+				returnLine, scan.returnName)
+		}
+		p := &luaParser{src: src, i: at}
+		v, err := p.table()
+		if err != nil {
+			return nil, fmt.Errorf("未找到可解析的 return 表（return 在第 %d 行）：%w", returnLine, err)
+		}
+		return topLevelMap(src, at, v)
 	}
-	if scan.hasFunction {
-		b.WriteString("；模块里有顶层函数定义，疑似代码模块")
-	}
-	if lastErr != nil {
-		fmt.Fprintf(&b, "；最后一次解析错误：%v", lastErr)
-	}
-	if returnErr != nil {
-		fmt.Fprintf(&b, "；return 表解析失败：%v", returnErr)
-	}
-	return nil, fmt.Errorf("%s", b.String())
+
+	return nil, fmt.Errorf("未找到可解析的 return 表（return 在第 %d 行）：return 后面只支持表字面量或顶层表赋值的标识符",
+		returnLine)
 }
 
-// tableCandidate 是一个顶层表字面量：at 是 `{` 的字节下标，name 是它被赋给的
-// 标识符（`local Foo = {` 或 `Foo = {`），识别不出来时为空。
-type tableCandidate struct {
-	at   int
-	name string
+// topLevelMap 把解析结果收成 map；数组表说明模块形状不对，给出带行号的错误。
+func topLevelMap(src string, at int, v any) (map[string]any, error) {
+	m, ok := v.(map[string]any)
+	if !ok {
+		return nil, fmt.Errorf("模块顶层表是数组而不是字符串键表（第 %d 行）", lineAt(src, at))
+	}
+	return m, nil
 }
 
-// moduleScan 是从源码里扫出的顶层表字面量信息。
+// moduleScan 是从源码里扫出的顶层 return 与表字面量赋值信息。
 type moduleScan struct {
-	// candidates 是顶层（不在 function/if/do/repeat 块里、也不在别的表里）的表字面量。
-	candidates []tableCandidate
-	// returnAt 是顶层 `return {` 里 `{` 的字节下标，-1 表示没有。
+	// hasReturn 表示出现过顶层 return 语句。
+	hasReturn bool
+	// returnStart 是顶层 return 关键字的字节下标。
+	returnStart int
+	// returnAt 是顶层 `return {` 里 `{` 的字节下标，-1 表示 return 后面不是表字面量。
 	returnAt int
-	// returnedNames 是顶层 return 语句里出现的标识符（`return Foo` 或
-	// `return { Foo = Foo, ... }`），用来在多个候选表里锁定真正的数据表。
-	returnedNames []string
-	// hasFunction 表示顶层出现过 function 定义，用来在报错时提示「疑似代码模块」。
+	// returnName 是顶层 `return 标识符` 里的标识符，空串表示不是这种形态。
+	returnName string
+	// assignments 记录顶层表字面量赋值：标识符 → 按出现顺序排列的 `{` 字节下标。
+	// `local Foo = {}` 与 `Foo = {...}` 都算；同名多次赋值时以后面的为准
+	// （void-data.lua 的 RelicData 就是先 `local RelicData = {}`、再在 83 行填表）。
+	assignments map[string][]int
+	// hasFunction 表示顶层出现过 function 定义，仅用于报错时提示「疑似代码模块」。
 	hasFunction bool
 }
 
-// scanModuleTopLevel 扫一遍源码，记录顶层表字面量、赋值目标与 return 引用。
+// lastTableAssignment 返回 before 之前最后一次把 name 赋成表字面量的 `{` 下标。
+func (sc moduleScan) lastTableAssignment(name string, before int) (int, bool) {
+	at := -1
+	for _, cand := range sc.assignments[name] {
+		if cand < before {
+			at = cand
+		}
+	}
+	return at, at >= 0
+}
+
+// scanModuleTopLevel 扫一遍源码，记录顶层的 return 语句与表字面量赋值。
 //
 // 只做粗粒度的深度计数：function/if/do/repeat 让深度 +1，end/until 让它 -1；
-// 花括号同样计入深度（`{` +1、`}` -1），这样只有真正位于最外层的表字面量才会
-// 成为候选，表内部的嵌套表不会。不数 for/while，因为它们一定跟着一个 do，数 do
-// 就够；elseif/else/then 不开块。
-// 字符串、长字符串、-- 行注释与 --[[...]] 长注释都跳过，避免把里面的关键字
-// 当成代码。遇到未闭合的字符串/长括号时按读到文件尾处理，真正的语法错误交给
-// 递归下降解析器报（它带行号）。
+// 花括号同样计入深度（`{` +1、`}` -1），这样嵌套在表里的 `{` 不会被误认为顶层
+// 赋值。不数 for/while，因为它们一定跟着一个 do，数 do 就够；elseif/else/then
+// 不开块。字符串、长字符串、-- 行注释与 --[[...]] 长注释都跳过，避免把里面的
+// 关键字当成代码。
 func scanModuleTopLevel(src string) moduleScan {
-	sc := moduleScan{returnAt: -1}
-	nameAt := map[int]string{}
+	sc := moduleScan{returnAt: -1, assignments: map[string][]int{}}
 	depth := 0
 	for i := 0; i < len(src); {
 		c := src[i]
@@ -200,21 +182,28 @@ func scanModuleTopLevel(src string) moduleScan {
 					depth--
 				}
 			case "return":
-				if depth == 0 && sc.returnAt < 0 && sc.returnedNames == nil {
+				if depth == 0 && !sc.hasReturn {
+					sc.hasReturn = true
+					sc.returnStart = start
 					j := skipSpaceAndComments(src, i)
 					if j < len(src) && src[j] == '{' {
 						sc.returnAt = j
+					} else if j < len(src) && isIdentStart(src[j]) {
+						k := j
+						for k < len(src) && isIdentPart(src[k]) {
+							k++
+						}
+						sc.returnName = src[j:k]
 					}
-					sc.returnedNames = collectReturnNames(src, i)
 				}
 			default:
-				// 顶层 `local Foo = {` / `Foo = {`：把赋值目标记到那个 `{` 上。
+				// 顶层 `local Foo = {` / `Foo = {`：记录赋值目标与 `{` 的位置。
 				if depth == 0 {
 					j := skipSpaceAndComments(src, i)
 					if j+1 < len(src) && src[j] == '=' && src[j+1] != '=' {
 						k := skipSpaceAndComments(src, j+1)
 						if k < len(src) && src[k] == '{' {
-							nameAt[k] = name
+							sc.assignments[name] = append(sc.assignments[name], k)
 						}
 					}
 				}
@@ -222,11 +211,6 @@ func scanModuleTopLevel(src string) moduleScan {
 			continue
 		}
 		if c == '{' {
-			// 只有最外层（不在任何代码块、也不在别的表里）的 `{` 才是模块表候选；
-			// 遇到它之后深度 +1，于是它内部的嵌套表不会再被当成顶层表。
-			if depth == 0 {
-				sc.candidates = append(sc.candidates, tableCandidate{at: i, name: nameAt[i]})
-			}
 			depth++
 			i++
 			continue
@@ -243,102 +227,15 @@ func scanModuleTopLevel(src string) moduleScan {
 	return sc
 }
 
-// collectReturnNames 从 `return` 关键字之后开始，收集这条 return 语句里出现的
-// 标识符。`return { Foo = Foo }` 会收集到表内的键和值；`return DropData` 只收集
-// 到行尾之前的标识符。这些名字用来判断哪个顶层表才是模块的数据表。
-func collectReturnNames(src string, from int) []string {
-	j := skipSpaceAndComments(src, from)
-	if j < len(src) && src[j] == '{' {
-		var names []string
-		depth := 0
-		for i := j; i < len(src); {
-			c := src[i]
-			if c == '-' && i+1 < len(src) && src[i+1] == '-' {
-				if i+2 < len(src) && src[i+2] == '[' {
-					if _, end, ok := longBracketAt(src, i+2); ok {
-						i = end
-						continue
-					}
-				}
-				nl := strings.IndexByte(src[i:], '\n')
-				if nl < 0 {
-					return names
-				}
-				i += nl
-				continue
-			}
-			if c == '"' || c == '\'' {
-				i = skipQuoted(src, i)
-				continue
-			}
-			if c == '[' {
-				if _, end, ok := longBracketAt(src, i); ok {
-					i = end
-					continue
-				}
-				i++
-				continue
-			}
-			if isIdentStart(c) {
-				start := i
-				for i < len(src) && isIdentPart(src[i]) {
-					i++
-				}
-				names = append(names, src[start:i])
-				continue
-			}
-			if c == '{' {
-				depth++
-			}
-			if c == '}' {
-				depth--
-				if depth == 0 {
-					return names
-				}
-			}
-			i++
-		}
-		return names
-	}
-
-	end := strings.IndexByte(src[from:], '\n')
-	if end < 0 {
-		end = len(src)
-	} else {
-		end += from
-	}
-	var names []string
-	for i := from; i < end; i++ {
-		if isIdentStart(src[i]) {
-			start := i
-			for i < end && isIdentPart(src[i]) {
-				i++
-			}
-			names = append(names, src[start:i])
-			continue
-		}
-		if src[i] == '"' || src[i] == '\'' {
-			i = skipQuoted(src, i) - 1
-		}
-	}
-	return names
-}
-
-// tableSize 用来比较候选表的大小：命名键数或数组长度。
-func tableSize(v any) int {
-	switch t := v.(type) {
-	case map[string]any:
-		return len(t)
-	case []any:
-		return len(t)
-	}
-	return 0
-}
-
 // luaParser 是一个只认表字面量所需子集的递归下降解析器。
 type luaParser struct {
 	src string
 	i   int
+	// depth 是当前表嵌套深度：直接写在 return 表里的值 depth == 1。
+	depth int
+	// resolve 只在解析顶层 return 表字面量时设置：把裸标识符解析成同名的
+	// 顶层表字面量赋值；nil 表示不解析裸标识符。
+	resolve func(name string) (any, bool, error)
 }
 
 // runtimeCalls 是 TS 版 RUNTIME_ERRORS 的移植：出现这些调用说明不是纯字面量。
@@ -501,6 +398,14 @@ func (p *luaParser) primary() (any, error) {
 			}
 		}
 	}
+	// 顶层 return 表的直接表项允许裸标识符，解析成同名的顶层表赋值。
+	if p.resolve != nil && p.depth == 1 {
+		if v, ok, err := p.resolve(name); err != nil {
+			return nil, err
+		} else if ok {
+			return v, nil
+		}
+	}
 	if name == "" {
 		return nil, p.err("无法解析的值：%s", snippet(p.src, p.i, 20))
 	}
@@ -513,6 +418,8 @@ func (p *luaParser) primary() (any, error) {
 // table 解析 `{ ... }`。数组键/裸值进数组部分，其余键进 map；
 // 只有一边非空时返回 []any 或 map[string]any，两边都有则报「混合表」。
 func (p *luaParser) table() (any, error) {
+	p.depth++
+	defer func() { p.depth-- }()
 	p.i++ // 跳过 '{'
 	var arr []any
 	arrLen := 0

@@ -170,60 +170,139 @@ func TestParseEscapedString(t *testing.T) {
 	}
 }
 
-// 真实模块：void-data.lua 顶层最大的表是 RelicData（不是末尾 IIFE 里的 primeData）。
+// 真实模块：void-data.lua 的 return 是 `{ RelicData = RelicData, PrimeData = PrimeData }`，
+// 两个值都是裸标识符，必须解析成同名的顶层表赋值，结果恰好 2 个键（R13）。
+//
+// PrimeData 的顶层表字面量只有第 53 行的空表：真正的 Prime 物品表由第 30723 行的
+// IIFE 在运行时构造，静态解析不可得。这里钉住它存在且为空，同时用 RelicData 的
+// 全部键都是遗物名来证明 IIFE 里的表没有被当成顶层表混进来。
 func TestParseRealModule(t *testing.T) {
 	m := mustParseModule(t, mustReadFixture(t, "void-data.lua"))
-	if len(m) < 700 {
-		t.Fatalf("RelicData 顶层键只有 %d 个，期望 >= 700", len(m))
+	if len(m) != 2 {
+		t.Fatalf("void-data.lua 应解析出 RelicData/PrimeData 2 个键，实际 %d 个", len(m))
 	}
 
-	lith := wantMap(t, m["Lith A1"], "Lith A1")
-	if got := wantString(t, lith["Tier"], "Lith A1.Tier"); got != "Lith" {
+	relics := wantMap(t, m["RelicData"], "RelicData")
+	if len(relics) != 800 {
+		t.Fatalf("RelicData 顶层键 = %d，期望 800（与 TS parseRelics 一致）", len(relics))
+	}
+	prime := wantMap(t, m["PrimeData"], "PrimeData")
+	if len(prime) != 0 {
+		t.Fatalf("PrimeData 的静态表字面量应为空表，实际 %d 个键", len(prime))
+	}
+
+	lith := wantMap(t, relics["Lith A1"], "RelicData.Lith A1")
+	if got := wantString(t, lith["Tier"], "RelicData.Lith A1.Tier"); got != "Lith" {
 		t.Fatalf("Lith A1.Tier = %q，想要 Lith", got)
 	}
-	drops := wantArray(t, lith["Drops"], "Lith A1.Drops")
+	drops := wantArray(t, lith["Drops"], "RelicData.Lith A1.Drops")
 	if len(drops) == 0 {
 		t.Fatal("Lith A1.Drops 不应为空")
 	}
-	first := wantMap(t, drops[0], "Lith A1.Drops[0]")
-	if got := wantString(t, first["Item"], "Lith A1.Drops[0].Item"); got == "" {
-		t.Fatal("Lith A1.Drops[0].Item 不应为空字符串")
+	first := wantMap(t, drops[0], "RelicData.Lith A1.Drops[0]")
+	if got := wantString(t, first["Item"], "Drops[0].Item"); got == "" {
+		t.Fatal("Drops[0].Item 不应为空字符串")
 	}
-	if got := wantString(t, first["Rarity"], "Lith A1.Drops[0].Rarity"); got == "" {
-		t.Fatal("Lith A1.Drops[0].Rarity 不应为空字符串")
+	if got := wantString(t, first["Rarity"], "Drops[0].Rarity"); got == "" {
+		t.Fatal("Drops[0].Rarity 不应为空字符串")
 	}
 
-	// 固化「函数体里的表不参与选择」：void-data.lua 末尾的 IIFE 会构造
-	// primeData，模块里所有 function 体内部的表都必须被跳过。RelicData 的键
-	// 全部是遗物名（Tier + 编号），一旦混进别的表，下面这个检查会失败。
-	for key := range m {
+	// RelicData 的键全部是遗物名（Tier + 编号），一旦混进别的表（比如末尾 IIFE 里
+	// 的 primeData 或函数体里的表），下面这个检查会失败。
+	for key := range relics {
 		if !strings.Contains(key, " ") {
-			t.Fatalf("顶层键 %q 不像遗物名，疑似把函数体里的表当成了模块数据", key)
+			t.Fatalf("RelicData 键 %q 不像遗物名，疑似把函数体里的表当成了模块数据", key)
 		}
 	}
 }
 
-// 代码模块（真实 fixture）：顶层只有空表，函数体里倒有很多表，必须拒绝而不是
-// 悄悄返回其中某一个。这是「函数体里的表要确定性跳过」的真实例子。
-func TestParseSkipsFunctionBodies(t *testing.T) {
-	src := mustReadFixture(t, "droptables-module.lua")
-	m, err := ParseModule(src)
-	if err == nil {
-		t.Fatalf("droptables-module.lua 是代码模块，应返回错误，实际得到 %d 个键", len(m))
+// 顶层 return 表里的裸标识符项：解析成同名的顶层表赋值（R13 形态一）。
+func TestParseResolvesReturnLiteralIdentifiers(t *testing.T) {
+	src := `local Relics = { LithA1 = { Tier = "Lith" } }
+local Prime = { AshPrime = { Parts = {} } }
+return { RelicData = Relics, PrimeData = Prime, Literal = "ok" }
+`
+	m := mustParseModule(t, src)
+	if len(m) != 3 {
+		t.Fatalf("应解析出 3 个键，实际 %d 个：%v", len(m), m)
 	}
-	if !strings.Contains(err.Error(), "第 ") {
-		t.Fatalf("错误信息应带行号：%v", err)
+	relics := wantMap(t, m["RelicData"], "RelicData")
+	lith := wantMap(t, relics["LithA1"], "RelicData.LithA1")
+	if got := wantString(t, lith["Tier"], "RelicData.LithA1.Tier"); got != "Lith" {
+		t.Fatalf("RelicData.LithA1.Tier = %q，想要 Lith", got)
 	}
-	for _, leaked := range []string{"mData", "Relics", "itemTypeModuleMap"} {
-		if m != nil {
-			if _, ok := m[leaked]; ok {
-				t.Fatalf("函数体内的表键 %q 泄漏到了模块顶层", leaked)
+	prime := wantMap(t, m["PrimeData"], "PrimeData")
+	if _, ok := prime["AshPrime"]; !ok {
+		t.Fatalf("PrimeData 应解析出 AshPrime，实际 %v", prime)
+	}
+	if got := wantString(t, m["Literal"], "Literal"); got != "ok" {
+		t.Fatalf("Literal = %q，想要 ok", got)
+	}
+}
+
+// 顶层 `return 标识符`：查同名顶层表（R13 形态二）。
+func TestParseResolvesReturnIdentifierName(t *testing.T) {
+	src := `local DropData = { Containers = { Carrypod = { Link = "Zariman Ten Zero" } } }
+return DropData
+`
+	m := mustParseModule(t, src)
+	containers := wantMap(t, m["Containers"], "Containers")
+	carrypod := wantMap(t, containers["Carrypod"], "Containers.Carrypod")
+	if got := wantString(t, carrypod["Link"], "Containers.Carrypod.Link"); got != "Zariman Ten Zero" {
+		t.Fatalf("Carrypod.Link = %q，想要 Zariman Ten Zero", got)
+	}
+}
+
+// 同名表多次字面量赋值时，以 return 之前最后一次为准（RelicData 就是先空表后填表）。
+func TestParseResolvesLastTableAssignment(t *testing.T) {
+	src := `local Relics = { Old = true }
+Relics = { LithA1 = { Tier = "Lith" } }
+return Relics
+`
+	m := mustParseModule(t, src)
+	if _, ok := m["Old"]; ok {
+		t.Fatal("应取最后一次表赋值，不应保留首次赋值的 Old")
+	}
+	lith := wantMap(t, m["LithA1"], "LithA1")
+	if got := wantString(t, lith["Tier"], "LithA1.Tier"); got != "Lith" {
+		t.Fatalf("LithA1.Tier = %q，想要 Lith", got)
+	}
+}
+
+// 两步都不中时必须报错（中文 + 行号），不许挑「最大的表」。
+func TestParseRejectsNoReturnTable(t *testing.T) {
+	cases := []struct{ name, src, wantLine string }{
+		{"没有 return", "local X = { A = 1 }\n", "第 1 行"},
+		{"return 未知标识符", "local X = { A = 1 }\nreturn Unknown\n", "第 2 行"},
+		{"return 非表值", "local X = { A = 1 }\nreturn 42\n", "第 2 行"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			m, err := ParseModule(tc.src)
+			if err == nil {
+				t.Fatalf("应报错，实际解析出 %v", m)
 			}
-		}
+			if !strings.Contains(err.Error(), "未找到可解析的 return 表") {
+				t.Fatalf("错误信息应说明未找到可解析的 return 表：%v", err)
+			}
+			if !strings.Contains(err.Error(), tc.wantLine) {
+				t.Fatalf("错误信息应带行号 %s：%v", tc.wantLine, err)
+			}
+		})
 	}
 }
 
-// 合成样例：函数体里的表不能参与「最大顶层表」的挑选。
+// 代码模块（真实 fixture）：顶层只有 `local p = {}`，`return p` 按 R13 解析成
+// 空表；函数体里倒有很多表（mData/Relics/itemTypeModuleMap 等），任何一个都不许
+// 泄漏到顶层。这是「函数体里的表要确定性跳过」的真实例子。
+func TestParseSkipsFunctionBodies(t *testing.T) {
+	m := mustParseModule(t, mustReadFixture(t, "droptables-module.lua"))
+	if len(m) != 0 {
+		t.Fatalf("droptables-module.lua 顶层应只有空表 p，实际得到 %d 个键：%v", len(m), m)
+	}
+}
+
+// 合成样例：函数体里的表不能参与解析（return 指向顶层 data）。
 func TestParseSkipsFunctionBodyTables(t *testing.T) {
 	src := `local data = { K = "v" }
 local function helper()
@@ -291,12 +370,13 @@ func TestParseRejectsMixedTable(t *testing.T) {
 	}
 }
 
-// 空模块与没有任何数据表的模块都要给出中文错误。
+// 空模块与没有顶层 return 的模块都要给出中文错误。
 func TestParseRejectsEmpty(t *testing.T) {
 	if _, err := ParseModule("  \n\t "); err == nil {
 		t.Fatal("空模块应报错")
 	}
-	if _, err := ParseModule("local p = {}\nreturn p\n"); err == nil {
-		t.Fatal("没有非空数据表的模块应报错")
+	// 有顶层表字面量但没有顶层 return：无法确定数据表，必须报错（R13）。
+	if _, err := ParseModule("local X = { A = 1 }\n"); err == nil {
+		t.Fatal("没有顶层 return 的模块应报错")
 	}
 }
