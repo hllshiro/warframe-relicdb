@@ -520,6 +520,7 @@ git commit -m "feat(go): 已拥有存储，原子写与损坏自愈"
 
 **接口：**
 - **构造签名要扩（R1 的第二步）**：`app.NewAPI(ds *dataset.Store, ow *owns.Store) *API`，`main.go` 里 `owns.Open(userDataDir)` 后一并传入。
+- **`ow` 允许为 nil（审查重点 2 的落法）**：`owns.Open` 在「路径不可用」（`owns.json` 被目录占住、无读权限等）时**会返回 error**（内容损坏则永不报错，已在 Task 5 覆盖）。`main.go` 遇到该错误时：`log.Printf` 中文日志说明原因与路径、然后 **`ow = nil` 继续启动**，绝不让应用起不来。`NewAPI` 拿到 nil 时，owns 的五个方法一律返回 `errors.New("已拥有功能不可用：用户目录不可写，数据不会保存。路径见设置页。")`，前端把这条错误显示在「已拥有」面板上。这样用户得到的是**只读模式 + 明确原因**，不是闪退。
 - 产出：`API.Owns() owns.Snapshot`、`API.SetOwn(item, part string, count int) error`、`API.ClearOwns() error`、`API.ExportOwns(ctx context.Context) (string, error)`、`API.ImportOwns(ctx context.Context, mode string) (owns.ImportResult, error)`。
 - 产出：事件 `owns:changed`（`mygo.NewEvent[owns.Snapshot]("owns:changed")`），`SetOwn`/`ClearOwns`/`ImportOwns` 成功后 `Broadcast`。
 - 前端 `src/core/owns.ts` 的导出名**全部保持**：`PART_NEED`、`partKey`、`ownCounts`、`ownEngine`、`initOwns`、`flush`、`ownCount`、`setOwn`、`bumpOwn`、`partFilled`、`itemOwned`、`itemComplete`、`ownedEntryCount`、`ownedItemCount`、`exportOwns`、`importOwns`、`clearOwns`、`OwnEntry`、`OwnProgress`、`OwnsBackup`、`ImportResult`。
