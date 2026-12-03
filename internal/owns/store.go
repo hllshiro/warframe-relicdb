@@ -214,7 +214,17 @@ func (s *Store) recoverMissingMain() {
 
 // recover 在主文件损坏后尝试恢复：先 .bak，再改名留档并以空库启动。
 func (s *Store) recover(parseErr error) *Store {
+	// 时间戳取纳秒精度：同一秒内连着损坏两次也不会互相覆盖留档。
+	corruptPath := fmt.Sprintf("%s.corrupt-%s", s.path, time.Now().UTC().Format("20060102T150405.000000000"))
+
 	if s.restoreFromBackup() {
+		// 回写主文件之前先把坏文件改名留档：坏字节可能还能人工打捞，v2.0.0 也
+		// 一直是这么做的。改名失败只记日志并继续回写（保住好数据更重要）。
+		if err := os.Rename(s.path, corruptPath); err != nil {
+			log.Printf("owns: 坏文件改名为 %s 失败（继续回写主文件）：%v", corruptPath, err)
+		} else {
+			log.Printf("owns: 坏文件已改名为 %s，用于留档（原错误：%v）", corruptPath, parseErr)
+		}
 		// 恢复成功也必须立刻落盘：只装进内存的话，用户不改任何东西就退出，
 		// 下次启动主文件仍然缺失/损坏，这份备份又得重新冒险读一遍。
 		if err := s.persistRecovered(); err != nil {
@@ -227,8 +237,6 @@ func (s *Store) recover(parseErr error) *Store {
 		return s
 	}
 
-	// 时间戳取纳秒精度：同一秒内连着损坏两次也不会互相覆盖留档。
-	corruptPath := fmt.Sprintf("%s.corrupt-%s", s.path, time.Now().UTC().Format("20060102T150405.000000000"))
 	if err := os.Rename(s.path, corruptPath); err != nil {
 		log.Printf("owns: 坏文件改名为 %s 失败：%v；本次以空库启动，下一次写入会覆盖它", corruptPath, err)
 	} else {
@@ -254,6 +262,13 @@ func (s *Store) restoreFromBackup() bool {
 	doc, err := parseDocument(raw)
 	if err != nil {
 		log.Printf("owns: 备份 %s 也解析失败（%v）", bakPath, err)
+		return false
+	}
+	// 空备份不是恢复来源：全空的 .bak 只会把主文件覆盖成空文档、还假报
+	// 「从备份恢复」。也正因为这里只采用非空备份，Clear() 删不掉 .bak 时
+	// 也不会把已清空的记录复活。
+	if len(doc.entries) == 0 {
+		log.Printf("owns: 备份 %s 里没有任何记录，忽略它", bakPath)
 		return false
 	}
 	s.apply(doc)
@@ -379,6 +394,13 @@ func (s *Store) Clear() error {
 	if err := s.saveLocked(); err != nil {
 		s.counts, s.at = oldCounts, oldAt
 		return err
+	}
+	// 清空是用户主动的「这些记录我不要了」：saveLocked 刚写下的 .bak 恰好是
+	// 清空前的全量，若留着，用户下次手工删掉主文件就会把这些记录复活。
+	// 删不掉只记日志（restoreFromBackup 也只采用非空备份，不会复活）。
+	bakPath := s.path + backupSuffix
+	if err := os.Remove(bakPath); err != nil && !errors.Is(err, fs.ErrNotExist) {
+		log.Printf("owns: 清空后删除备份 %s 失败：%v", bakPath, err)
 	}
 	return nil
 }

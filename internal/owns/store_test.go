@@ -611,6 +611,18 @@ func TestRecoverFromBackupWritesMainFile(t *testing.T) {
 		t.Errorf("回写的主文件 entries = %+v，想要只有 Ash Prime|Blueprint=1", doc.entries)
 	}
 
+	// 坏主文件必须留档（数据打捞能力不能因新补丁倒退），内容就是原始坏字节。
+	archived, err := filepath.Glob(path + ".corrupt-*")
+	if err != nil {
+		t.Fatalf("枚举留档文件失败：%v", err)
+	}
+	if len(archived) != 1 {
+		t.Fatalf("恢复后应恰好有一个 .corrupt-* 留档，实际 %v", archived)
+	}
+	if raw, err := os.ReadFile(archived[0]); err != nil || string(raw) != "{{{ 坏掉的字节" {
+		t.Errorf("留档文件内容 = %q（错误 %v），想要原始坏字节", raw, err)
+	}
+
 	// 不依赖再次恢复：直接重开必须读到回写后的内容。
 	s3, err := Open(dir)
 	if err != nil {
@@ -717,5 +729,43 @@ func TestImportRejectsEmptyMerge(t *testing.T) {
 		if got := len(snapshotCounts(t, s2)); got != 2 {
 			t.Errorf("%s：重新 Open 后应仍是 2 条，实际 %d 条", in, got)
 		}
+	}
+}
+
+// TestClearThenMainDeletedStartsEmpty 用户主动清空后，清空前的旧快照不能继续
+// 藏在 .bak 里：否则手工删掉主文件（清理 AppData、换目录）会把已清空的记录复活。
+func TestClearThenMainDeletedStartsEmpty(t *testing.T) {
+	s, dir := newStore(t)
+	mustSet(t, s, "Ash Prime", "Blueprint", 1)
+	mustSet(t, s, "Mesa Prime", "Chassis", 2)
+
+	if err := s.Clear(); err != nil {
+		t.Fatalf("Clear 失败：%v", err)
+	}
+	if _, err := os.Stat(s.Path() + backupSuffix); !os.IsNotExist(err) {
+		t.Fatalf("Clear 之后 .bak 应不存在（Stat 错误 %v），否则删主文件会复活清空前的记录", err)
+	}
+	if err := os.Remove(s.Path()); err != nil {
+		t.Fatalf("手工删除主文件失败：%v", err)
+	}
+
+	s2, err := Open(dir)
+	if err != nil {
+		t.Fatalf("清空后主文件缺失时 Open 不应报错：%v", err)
+	}
+	if got := snapshotCounts(t, s2); len(got) != 0 {
+		t.Fatalf("清空后再启动得到 %d 条记录 %v，想要 0", len(got), got)
+	}
+	if got := s2.Snapshot().Recovered; got != "" {
+		t.Errorf("清空后再启动 Recovered = %q，想要空", got)
+	}
+
+	// 也不该因此凭空生出一份主文件把「首次启动」变成假恢复。
+	s3, err := Open(dir)
+	if err != nil {
+		t.Fatalf("再次 Open 失败：%v", err)
+	}
+	if got := len(snapshotCounts(t, s3)); got != 0 {
+		t.Errorf("再次 Open 仍有 %d 条记录，想要 0", got)
 	}
 }
