@@ -24,6 +24,19 @@ v2.0.0–v2.4.0 的产物名是 `WarframeRelicDB-v<版本>.exe`，v1.2.x 及更�
 
 ---
 
+## [2.5.3] - 2026-12-05
+
+复制用的中文部件名去掉尾部「蓝图」；Release 改由 CI 发布。
+
+### 变更
+
+- **`stripBlueprintCN(partCN)`**（`src/core/format.ts`）：只剥中文尾缀 `蓝图`，幂等；`partCopyCN` 改用它，所以部件表、按版本视图、详情抽屉三处复制一起变了。部件名就是「蓝图」时剥完为空，回退成只给物品名。`partCopyEN` **一行没改**，英文原名保留 `Blueprint`（两份对照才有意义）。
+- **掉落 chip 的复制**（`src/components/cells.ts` 的 `dropChip`）：显示仍用 `dFull(d)`，复制改用 `stripBlueprintCN(text)`。`fullCN` 为 null 时是英文全名，正则不匹配，不受影响。
+- **Release 交给 CI**：新增 `.github/workflows/release.yml`，推 `v*` tag 触发——windows-latest 上装 pnpm/node 22/go 1.27.3，`node scripts/build-app.mjs` 构建、`release\WarframeRelicDB.exe --selftest` 自检、`node scripts/release-gh.mjs` 发布（`GH_TOKEN` 用 `secrets.GITHUB_TOKEN`，`permissions: contents: write`）。`workflow_dispatch` 留给「tag 推上去但构建失败」的补救。
+- **`scripts/build-app.mjs` 兼容 CI 的 Go**：原来无条件把 `GOROOT/GOPATH/GOCACHE` 指向 `.tools/`，在 runner 上会因为 `.tools` 不存在而失败；现在 `EXTERNAL_GO = Boolean(process.env.GOROOT)`，有现成的 Go 就继承环境、`go` 走 PATH，没有才落 `.tools`，工具链存在性检查也跟着分支。
+- **构建/自检在受限环境里也能跑**：go build 会在 $env:TEMP 下建 work dir，某些环境对子进程拒绝写；scripts/build-app.mjs 与 scripts/go-env.ps1 现在都设 GOTMPDIR=.tools/gotmp。--selftest 原来把 os.TempDir() 当临时根，同样会被拒（3 项已拥有检查直接 FAIL），main.go 新增 selftestTempDir()：先试 exe 同级的 .selftest、再退回系统临时目录；.selftest/ 进 .gitignore。- `scripts/locale-check.ts` 第 [12] 组加 2 条（workflow 存在且要 `contents: write`、真的构建并自检同一个 exe），第 [13] 组加 3 条（`系统蓝图`/`头部神经光元蓝图`/`枪托蓝图` 的剥离、`蓝图` 剥完只给物品名、英文保留 `Blueprint`），并把「掉落 chip 可复制」改成要求 `copyText` + `stripBlueprintCN(text)`。总数 108 → 113。
+
+---
 ## [2.5.2] - 2026-12-05
 
 修应用内更新的下载超时：`http.Client.Timeout` 覆盖整个响应体读取，10 秒必然掐断十几 MB 的下载。
