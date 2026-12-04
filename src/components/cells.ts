@@ -11,7 +11,15 @@
 import { h, type VNode } from 'vue';
 import type { RelicDropBrief, RelicLocation } from '@shared/types.ts';
 import { RARITY_CN } from '@shared/constants.ts';
-import { chanceClass, dFull, dPlanet, dType, fmtChance, fmtLevel } from '@/core/format.ts';
+import {
+  chanceClass,
+  dFull,
+  dPlanet,
+  dType,
+  fmtChance,
+  fmtLevel,
+  stripBlueprintCN,
+} from '@/core/format.ts';
 
 /** 是否按住了 Alt（Alt + 单击 = 走 chip 原本的动作） */
 function withAlt(e: MouseEvent): boolean {
@@ -118,12 +126,14 @@ export function dropChip(
   onItem: (item: string) => void,
 ): VNode {
   const text = dFull(d);
+  // 复制用的文本去掉尾部的「蓝图」（界面仍然显示完整名）。
+  const copyText = stripBlueprintCN(text);
   return h(
     'span',
     {
       class: `drop ${rarityClass(rarity)} clickable noRowClick`,
       title: `${d.full}\n\n单击复制 · Alt+单击查看物品详情`,
-      'data-copy': text,
+      'data-copy': copyText,
       'data-copy-en': d.full,
       onClick: (e: MouseEvent) => {
         e.stopPropagation();

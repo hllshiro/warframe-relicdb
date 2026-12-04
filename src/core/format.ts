@@ -49,8 +49,22 @@ export const dType = (type: string, typeCN: string | null): string => dName(type
  */
 export function partCopyCN(item: string, itemCN: string | null, partCN: string): string {
   const label = dItem(item, itemCN);
-  const part = (partCN ?? '').trim();
+  const part = stripBlueprintCN(partCN);
   return part ? `${label} ${part}` : label;
+}
+
+/** 复制时要去掉的中文后缀。 */
+const BLUEPRINT_CN = /蓝图$/;
+
+/**
+ * 复制用的中文部件名：去掉尾部的「蓝图」。
+ *
+ * 复制的用途是粘到交易频道、搜索框或群里，「Lavos Prime 系统蓝图」里的「蓝图」
+ * 是给看的，不是给用的——游戏里说「Lavos Prime 系统」就够。界面上仍显示完整名。
+ * 只处理中文；英文原名（partCopyEN）刻意保持完整，两份对照才看得出区别。
+ */
+export function stripBlueprintCN(partCN: string): string {
+  return (partCN ?? '').trim().replace(BLUEPRINT_CN, '').trim();
 }
 
 /** 部件复制出来的英文全名（没有 full 时用「物品名 + 空格 + 部件名」兜底）。 */

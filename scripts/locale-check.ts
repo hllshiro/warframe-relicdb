@@ -137,7 +137,7 @@ async function main(): Promise<void> {
   console.log('\n[2] 所有游戏文本都带 data-copy');
   const cellsSrc = bodies.get(path.join(ROOT, 'src', 'components', 'cells.ts')) ?? '';
   check('出处 chip 可复制', /'data-copy':\s*copyText/.test(cellsSrc));
-  check('掉落 chip 可复制', /'data-copy':\s*text/.test(cellsSrc) && /'data-copy-en':\s*d\.full/.test(cellsSrc));
+  check('掉落 chip 可复制（中文剥掉蓝图）', /'data-copy':\s*copyText/.test(cellsSrc) && /stripBlueprintCN\(text\)/.test(cellsSrc));
   check('遗物 chip 可复制（复制出去的是中文名 display）', /'data-copy':\s*text/.test(cellsSrc) && /const text = display \?\? name/.test(cellsSrc));
   check('按键交互：单击复制 / Alt+单击原动作', /withAlt\(e\)/.test(cellsSrc) && /e\.altKey/.test(cellsSrc));
   check('物品列可复制（含英文原名）', /'data-copy-en':\s*p\.item/.test(columnsSrc));
@@ -595,6 +595,28 @@ async function main(): Promise<void> {
     check('部件名为空时只给物品名（不留尾随空格）', fmt.partCopyCN('Ayatan Amber Star', '阿耶檀识琥珀星', '') === '阿耶檀识琥珀星');
     check('英文全名优先用 full', fmt.partCopyEN('Afentis Prime', 'Blade', 'Afentis Prime Blade') === 'Afentis Prime Blade');
     check('英文没有 full 时兜底拼接', fmt.partCopyEN('Afentis Prime', 'Blade', '') === 'Afentis Prime Blade');
+  check(
+    '部件复制去掉尾部「蓝图」',
+    fmt.partCopyCN('Lavos Prime', '拉沃斯 Prime', '系统蓝图') === '拉沃斯 Prime 系统' &&
+      fmt.partCopyCN('Lavos Prime', '拉沃斯 Prime', '头部神经光元蓝图') === '拉沃斯 Prime 头部神经光元' &&
+      fmt.partCopyCN('Lavos Prime', '拉沃斯 Prime', '枪托蓝图') === '拉沃斯 Prime 枪托',
+  );
+  check('「蓝图」本身剥完只给物品名', fmt.partCopyCN('Lavos Prime', '拉沃斯 Prime', '蓝图') === '拉沃斯 Prime');
+  check(
+    '英文复制保留 Blueprint（只中文剥）',
+    fmt.partCopyEN('Lavos Prime', 'Systems', 'Lavos Prime Systems Blueprint') === 'Lavos Prime Systems Blueprint',
+  );
+  {
+    const wf = await (async () =>
+      existsSync(path.join(ROOT, '.github', 'workflows', 'release.yml'))
+        ? readFile(path.join(ROOT, '.github', 'workflows', 'release.yml'), 'utf8')
+        : '')();
+    check('Release 由 CI 出：workflow 存在且要 contents: write', /contents:\s*write/.test(wf));
+    check(
+      'workflow 构建并自检同一个 exe',
+      /node scripts\/build-app\.mjs/.test(wf) && /WarframeRelicDB\.exe --selftest/.test(wf),
+    );
+  }
 
     // 读一个仓库内文件的辅助（这三处只做静态断言，不解析）
     const rd = async (rel: string): Promise<string> => {
