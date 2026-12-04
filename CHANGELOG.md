@@ -10,14 +10,42 @@
 1. 发版前把仓库根 `version.json` 的 `version` 改成新版本号。
 2. 在本文档顶部新增一节 `## [x.y.z] - YYYY-MM-DD`，写清 `新增 / 变更 / 修复 / 移除`。
 3. 重新构建应用（`node scripts/build-local.ts` → `node scripts/build-app.mjs` → `node scripts/app-check.ts`）。
-4. 提交后打同名 tag：`node scripts/release.ts -m "一句话说明"`。
+4. 提交后打同名 tag：`node scripts/release.ts -m "一句话说明"`，再上传发布：`node scripts/release-gh.mjs`。
    - 脚本会校验 version.json 与 CHANGELOG 顶部条目是否一致、工作区是否干净、
      CHANGELOG 里是否真的有这一节的正文，然后提交 CHANGELOG 并创建 `v<版本>` tag。
    - tag 已存在会被拒绝，不会悄悄覆盖。
-5. 想只检查不写：`node scripts/release.ts --check`。
+5. 想只检查不写：`node scripts/release.ts --check`、`node scripts/release-gh.mjs --dry`。
 
-版本号与产物的关系：`v2.0.0` → `release/WarframeRelicDB-v2.0.0.exe`（`main.appVersion` 由
-`-ldflags` 注入）。v1.2.x 及更早的产物名是 `WarframeRelicDesktop-v<版本>.exe`。
+版本号与产物的关系：产物名固定为 `release/WarframeRelicDB.exe`（v2.5.0 起不带版本号，应用内一键更新按这个名字原地替换）。
+版本号写在 PE 版本资源、`--version` 输出与 git tag 上（`main.appVersion` 由 `-ldflags` 注入）。
+v2.0.0–v2.4.0 的产物名是 `WarframeRelicDB-v<版本>.exe`，v1.2.x 及更早是 `WarframeRelicDesktop-v<版本>.exe`。
+
+---
+
+## [2.5.0] - 2026-12-04
+
+搬到 GitHub，并加上应用内更新。
+
+### 新增
+
+- **应用内检查更新 + 一键更新**：设置页「关于」区新增「检查更新」。有新版时显示版本号、体积与发布说明，点「下载并重启」就下载新 exe、替换自己、重启。
+  - 网络请求全在 Go 侧（`internal/updater`），前端只调 `API.CheckUpdate` / `API.ApplyUpdate`。
+  - **启动时不联网**：只有用户点了「检查更新」才会访问 `api.github.com`。
+  - Windows 不允许覆盖正在运行的 exe，所以替换是「改名让位」：当前 exe 变成 `WarframeRelicDB.exe.old`，新文件补上原名；下次启动时 `CleanupOldExe()` 删掉 `.old`。
+  - 下载先写 `.part`、校验大小与 `MZ` 文件头（挡住代理返回的 HTML）、再原子改名；换名失败会回滚。
+- 发版脚本 `scripts/release-gh.mjs`：用 `gh release create` 把 `release/WarframeRelicDB.exe` 传到 GitHub Release，正文自动取 CHANGELOG 对应小节。
+- `LICENSE`（MIT）与面向 GitHub 访客重写的 `README.md`。
+
+### 变更
+
+- **构建产物改名 `WarframeRelicDB.exe`（不再带版本号）**：一键更新按固定文件名原地替换自己。版本号改由 PE 版本资源、`--version` 输出与 git tag 承载。
+- 版本号不再出现在文件名里，`release/` 里始终只有一个 exe，不随发版堆积。
+- `check:locale` 从 88 项扩到 **94 项**，新增「应用内更新」一组（产物名不带版本号、仓库与资产名一致、替换用改名而非覆盖、启动清理 `.old`、启动不联网、设置页两个按钮）。
+
+### 修复
+
+- 版本比较不再用 `strconv.Atoi`：超长数字段（`999999999999999999999`）会溢出，旧写法据此判成「比 2 小」。
+- `ParseTag` 不再假定版本号在开头：`release-2.5.1` 这种标签也能解析出 `2.5.1`。
 
 ---
 
