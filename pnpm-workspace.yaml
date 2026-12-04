@@ -1,3 +1,11 @@
+# 单包仓库：根目录就是唯一的包。
+#
+# pnpm 9 只要看到这个文件就按 workspace 解析，`packages` 缺失或为空会直接报
+# `ERROR packages field missing or empty`（CI 上就栽在这）。原来这份文件只放了
+# 两行设置、没有 packages，于是既不像 workspace 也不被当成普通项目。
+packages:
+  - "."
+
 nodeLinker: hoisted
 onlyBuiltDependencies:
   - esbuild
