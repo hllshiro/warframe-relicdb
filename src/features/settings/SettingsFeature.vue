@@ -27,10 +27,28 @@ import {
   recoveredHint,
 } from '@/core/owns.ts';
 import { ownedEntryCount, ownedItemCount } from '../relics/store.ts';
+import {
+  checkUpdate,
+  runUpdate,
+  updateBusy,
+  updateDone,
+  updateError,
+  updateInfo,
+} from '@/core/update.ts';
 
 /** 「关于」区的「重新查看更新日志」：和启动时自动弹的是同一个弹窗。 */
 function showChangelog(): void {
   void openChangelog();
+}
+
+/** 「检查更新」：只在用户点击时联网，启动时不发任何请求。 */
+function onCheckUpdate(): void {
+  void checkUpdate();
+}
+
+/** 「下载并重启」：Go 侧换掉 exe 后这个进程会退出，界面显示「正在重启」。 */
+function onRunUpdate(): void {
+  void runUpdate();
 }
 
 const info = ref<AppInfo | null>(null);
@@ -227,6 +245,28 @@ async function clearOwnsData(): Promise<void> {
             <span class="k">用户数据目录</span>
             <span class="v">{{ info?.dataPath || '不可用' }}</span>
           </div>
+          <div class="drow upd">
+            <span class="k">更新</span>
+            <span class="v upd-v">
+              <button class="set-btn" :disabled="updateBusy" @click="onCheckUpdate">
+                {{ updateBusy ? '正在检查…' : '检查更新' }}
+              </button>
+              <template v-if="updateInfo">
+                <span v-if="updateInfo.available" class="upd-hint">
+                  发现 v{{ updateInfo.latest }}（约 {{ Math.round(updateInfo.size / 1048576) }} MB）
+                  <button class="set-link" :disabled="updateBusy" @click="onRunUpdate">下载并重启</button>
+                </span>
+                <span v-else class="upd-hint muted">已是最新版本 v{{ updateInfo.current }}</span>
+              </template>
+              <a v-if="updateInfo?.pageUrl" class="set-link upd-page" :href="updateInfo.pageUrl" target="_blank"
+                rel="noreferrer">发布页</a>
+            </span>
+          </div>
+          <p v-if="updateError" class="upd-msg err">{{ updateError }}</p>
+          <p v-if="updateDone" class="upd-msg ok">{{ updateDone }}</p>
+          <p v-if="updateInfo?.available && updateInfo.notes" class="set-note upd-notes">
+            {{ updateInfo.notes }}
+          </p>
           <p class="set-note">
             每个版本第一次打开时会自动弹出更新日志。<button class="set-link" @click="showChangelog">
               重新查看更新日志

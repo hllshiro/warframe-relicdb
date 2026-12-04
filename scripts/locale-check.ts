@@ -488,6 +488,65 @@ async function main(): Promise<void> {
     check('没有语法时原样返回一段文本', JSON.stringify(mod.parseInline('纯文本')) === JSON.stringify([{ kind: 'text', text: '纯文本' }]));
   }
 
+  console.log('\n[12] 应用内更新（GitHub Release）');
+  {
+    const buildSrc = await (async () =>
+      existsSync(path.join(ROOT, 'scripts', 'build-app.mjs'))
+        ? readFile(path.join(ROOT, 'scripts', 'build-app.mjs'), 'utf8')
+        : '')();
+    const updaterSrc = await (async () =>
+      existsSync(path.join(ROOT, 'internal', 'updater', 'updater.go'))
+        ? readFile(path.join(ROOT, 'internal', 'updater', 'updater.go'), 'utf8')
+        : '')();
+    const applySrc = await (async () =>
+      existsSync(path.join(ROOT, 'internal', 'updater', 'apply.go'))
+        ? readFile(path.join(ROOT, 'internal', 'updater', 'apply.go'), 'utf8')
+        : '')();
+    const appUpdateSrc = await (async () =>
+      existsSync(path.join(ROOT, 'internal', 'app', 'update.go'))
+        ? readFile(path.join(ROOT, 'internal', 'app', 'update.go'), 'utf8')
+        : '')();
+    const mainSrc = await (async () =>
+      existsSync(path.join(ROOT, 'main.go')) ? readFile(path.join(ROOT, 'main.go'), 'utf8') : '')();
+    const coreSrc = await (async () =>
+      existsSync(path.join(ROOT, 'src', 'core', 'update.ts'))
+        ? readFile(path.join(ROOT, 'src', 'core', 'update.ts'), 'utf8')
+        : '')();
+    const settingsSrc = await (async () =>
+      existsSync(path.join(ROOT, 'src', 'features', 'settings', 'SettingsFeature.vue'))
+        ? readFile(path.join(ROOT, 'src', 'features', 'settings', 'SettingsFeature.vue'), 'utf8')
+        : '')();
+    const appSrc = await (async () =>
+      existsSync(path.join(ROOT, 'src', 'App.vue')) ? readFile(path.join(ROOT, 'src', 'App.vue'), 'utf8') : '')();
+
+    check(
+      '构建产物名不带版本号（一键更新靠它原地替换）',
+      /'WarframeRelicDB\.exe'/.test(buildSrc) && !/WarframeRelicDB-v\$\{version\}/.test(buildSrc),
+    );
+    check(
+      '更新客户端指向自己的仓库与固定资产名',
+      /warframe-relicdb/.test(updaterSrc) && /AssetName\s*=\s*"WarframeRelicDB\.exe"/.test(updaterSrc),
+    );
+    check(
+      '替换用的是「改名让位」而不是覆盖正在运行的 exe',
+      /os\.Rename\(target,\s*old\)/.test(applySrc) && /oldSuffix\s*=\s*"\.old"/.test(applySrc),
+    );
+    check(
+      '启动时清理上次留下的 .old',
+      /CleanupOldExe/.test(mainSrc) && /func CleanupOldExe\(\)/.test(appUpdateSrc),
+    );
+    check(
+      '前端只经两个 IPC 走更新，启动时不联网',
+      /API\.CheckUpdate/.test(coreSrc) &&
+        /API\.ApplyUpdate/.test(coreSrc) &&
+        !/CheckUpdate|ApplyUpdate/.test(appSrc),
+    );
+    check(
+      '设置页有「检查更新」与「下载并重启」',
+      /检查更新/.test(settingsSrc) && /下载并重启/.test(settingsSrc),
+    );
+  }
+
   console.log(`\n结果：${pass} 通过 / ${fail} 失败`);
   if (fail > 0) process.exitCode = 1;
 }

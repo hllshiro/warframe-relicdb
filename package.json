@@ -17,7 +17,8 @@
     "check:versions": "node scripts/render-check.ts",
     "app": "node scripts/build-app.mjs",
     "sync": "node scripts/sync-data.mjs",
-    "app:check": "node scripts/app-check.ts"
+    "app:check": "node scripts/app-check.ts",
+    "release:gh": "node scripts/release-gh.mjs"
   },
   "dependencies": {
     "vue": "^3.5.46",

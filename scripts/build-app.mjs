@@ -1,5 +1,8 @@
 /**
- * 构建单个 MyGo 桌面应用：release/WarframeRelicDB-v<版本>.exe。
+ * 构建单个 MyGo 桌面应用：release/WarframeRelicDB.exe。
+ *
+ * 产物名不带版本号：应用内「一键更新」按固定文件名原地替换自己。版本号写在
+ * PE 版本资源（go-winres 生成）与 --version 输出里，发布标签用 git tag。
  *
  * 用法：
  *   node scripts/build-app.mjs                 # 先构建前端，再编译 exe
@@ -93,7 +96,10 @@ function main() {
     throw new Error(`找不到 Go 工具链：${GO_EXE}。先运行：node scripts/setup-go.mjs`);
   }
   const outDirAbs = resolve(ROOT, outDir);
-  const outFile = join(outDirAbs, `WarframeRelicDB-v${version}.exe`);
+  // 产物名不带版本号：应用内「一键更新」要按固定文件名原地替换自己，
+  // 版本号只出现在文件名以外的地方（PE 版本资源、--version、发布标签）。
+  const exeName = 'WarframeRelicDB.exe';
+  const outFile = join(outDirAbs, exeName);
 
   console.log(`▸ 构建 WarframeRelicDB v${version}`);
 
@@ -141,7 +147,7 @@ function main() {
       '--file-description', 'Warframe 资料站（桌面版）',
       '--product-name', 'Warframe 资料库',
       '--copyright', '数据来源 warframe.wiki / 灰机 wiki，非官方站点',
-      '--original-filename', `WarframeRelicDB-v${version}.exe`,
+      '--original-filename', exeName,
     ]);
   }
 

@@ -26,6 +26,7 @@ import (
 
 	"warframe-relicdb/internal/dataset"
 	"warframe-relicdb/internal/owns"
+	"warframe-relicdb/internal/updater"
 )
 
 // EngineUnavailable 是「拥有记录读不到、写不了」时 Snapshot.Engine 的取值。
@@ -97,6 +98,13 @@ type API struct {
 	version string
 	// changelog 是编译进程序的 CHANGELOG.md 原文，见 WithChangelog。
 	changelog string
+	// updateClient 是 GitHub 发布的客户端；nil 时按默认地址现建（见 CheckUpdate）。
+	updateClient *updater.Client
+	// exePath 覆盖「当前程序路径」，只有测试会设置。
+	exePath string
+	// relaunch / quit 是「换好 exe 之后怎么重启自己」，测试里换成记录器。
+	relaunch func(exe string) error
+	quit     func()
 }
 
 // NewAPI 构造绑定用的服务。

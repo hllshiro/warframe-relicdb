@@ -74,6 +74,10 @@ func main() {
 	// 必须在 WhenReady 之前设置：MyGo 用它决定用户数据目录的名字。
 	mygo.App.SetName("WarframeRelicDB")
 
+	// 上次「一键更新」把自己改名成了 .old；那时旧进程还没退，删不掉。
+	// 现在新进程起来了，趁启动删掉它（失败只记日志，不影响使用）。
+	app.CleanupOldExe()
+
 	// --dev-url 时页面由 Vite 提供（前端热更新），IPC 仍走真实 Go 后端；
 	// 构建产物永远不带这个参数，所以正常启动用的是内嵌前端。
 	if *devURL == "" {

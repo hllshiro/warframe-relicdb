@@ -227,6 +227,34 @@ export interface UiState {
   lastSeenVersion: string;
 }
 
+/**
+ * API.CheckUpdate 的返回（与 Go 的 app.UpdateInfo 同形）。
+ *
+ * 没有更新时 available=false，latest 仍然是远端版本号 —— 界面据此显示
+ * 「已是最新 v2.5.0」，而不是一句含糊的「没有更新」。
+ */
+export interface UpdateInfo {
+  /** 当前运行的版本 */
+  current: string;
+  /** GitHub 上最新发布的版本（去掉 v 前缀）；查询失败时走不到这里 */
+  latest: string;
+  available: boolean;
+  /** 发布说明（Markdown 原文，界面按纯文本显示） */
+  notes: string;
+  /** 发布页地址，自动更新失败时让用户手动下载 */
+  pageUrl: string;
+  /** 发布里那个 exe 的大小（字节）；0 表示没有资产 */
+  size: number;
+}
+
+/** API.ApplyUpdate 的返回（与 Go 的 app.UpdateResult 同形）。 */
+export interface UpdateResult {
+  /** 是否已经换好 exe 并重启（false 表示本来就不需要更新） */
+  applied: boolean;
+  message: string;
+  pageUrl: string;
+}
+
 /* ---------------- Prime 物品发布版本 ---------------- */
 
 export interface ItemVersionEntry {

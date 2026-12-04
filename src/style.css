@@ -712,3 +712,43 @@ tr:hover [data-copy]:hover,
   cursor: pointer;
 }
 .set-link:hover { color: var(--text); }
+
+/* 「关于」区的更新卡片：检查更新 / 发现新版本 / 下载并重启 */
+.upd-v {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-end;
+}
+.set-btn {
+  padding: 4px 10px;
+  font: inherit;
+  font-size: 12px;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.set-btn:hover:not(:disabled) { border-color: var(--accent); }
+.set-btn:disabled { opacity: .55; cursor: default; }
+.upd-hint { color: var(--gold); font-size: 12px; }
+.upd-hint.muted { color: var(--muted); }
+.upd-page { font-size: 12px; }
+.upd-msg {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.upd-msg.err { color: #ff9b8a; }
+.upd-msg.ok { color: #6fdc9c; }
+.upd-notes {
+  max-height: 96px;
+  padding: 6px 8px;
+  overflow: auto;
+  white-space: pre-wrap;
+  background: var(--panel);
+  border-left: 2px solid var(--line);
+  border-radius: 4px;
+}
