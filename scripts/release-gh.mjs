@@ -1,5 +1,6 @@
 /**
- * 用 GitHub CLI 发一个 release：把 release/WarframeRelicDB.exe 传上去，正文取 CHANGELOG。
+ * 用 GitHub CLI 发一个 release：把 release/WarframeRelicDB.exe 传上去，正文取
+ * CHANGELOG.user.md（用户视角那份）。开发视角的 CHANGELOG.md 只用来校验版本节。
  *
  * 用法：
  *   node scripts/release-gh.mjs              # 用 version.json 的版本号发版
@@ -38,7 +39,7 @@ function sectionOf(changelog, version) {
   const lines = changelog.split(/\r?\n/);
   const head = `## [${version}]`;
   const start = lines.findIndex((line) => line.startsWith(head));
-  if (start < 0) throw new Error(`CHANGELOG.md 里找不到 ${head}`);
+  if (start < 0) throw new Error(`CHANGELOG.user.md 里找不到 ${head}`);
   let end = lines.length;
   for (let i = start + 1; i < lines.length; i += 1) {
     if (lines[i].startsWith('## ')) {
@@ -56,9 +57,9 @@ function main() {
   if (!existsSync(EXE)) {
     throw new Error(`找不到 ${EXE}。先跑：node scripts/build-app.mjs`);
   }
-  const notes = sectionOf(readFileSync(join(ROOT, 'CHANGELOG.md'), 'utf8'), version);
+  const notes = sectionOf(readFileSync(join(ROOT, 'CHANGELOG.user.md'), 'utf8'), version);
   if (notes.length < 20) {
-    throw new Error(`CHANGELOG 里 v${version} 的小节太短（${notes.length} 字），先补内容`);
+    throw new Error(`CHANGELOG.user.md 里 v${version} 的小节太短（${notes.length} 字），先补内容`);
   }
   writeFileSync(NOTES, `${notes}\n`, 'utf8');
 

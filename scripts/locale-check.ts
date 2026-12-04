@@ -14,10 +14,25 @@
  */
 import { existsSync } from 'node:fs';
 import { readFile, readdir } from 'node:fs/promises';
+import { registerHooks } from 'node:module';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
+
+// 只有第 [13] 组要 import 一个带别名的模块（src/core/format.ts 引 `@shared/constants.ts`）。
+// 用 module.registerHooks 把两个别名映射到真实文件，别处不受影响。
+registerHooks({
+  resolve(specifier, context, nextResolve) {
+    if (specifier.startsWith('@shared/')) {
+      return { url: pathToFileURL(path.join(ROOT, 'shared', specifier.slice('@shared/'.length))).href, shortCircuit: true };
+    }
+    if (specifier.startsWith('@/')) {
+      return { url: pathToFileURL(path.join(ROOT, 'src', specifier.slice('@/'.length))).href, shortCircuit: true };
+    }
+    return nextResolve(specifier, context);
+  },
+});
 
 let pass = 0;
 let fail = 0;
@@ -126,7 +141,11 @@ async function main(): Promise<void> {
   check('遗物 chip 可复制（复制出去的是中文名 display）', /'data-copy':\s*text/.test(cellsSrc) && /const text = display \?\? name/.test(cellsSrc));
   check('按键交互：单击复制 / Alt+单击原动作', /withAlt\(e\)/.test(cellsSrc) && /e\.altKey/.test(cellsSrc));
   check('物品列可复制（含英文原名）', /'data-copy-en':\s*p\.item/.test(columnsSrc));
-  check('部件列可复制（含英文原名）', /'data-copy-en':\s*p\.part/.test(columnsSrc));
+  check(
+    '部件列可复制，且带上物品前缀（含英文原名）',
+    /partCopyCN\(p\.item, p\.itemCN, p\.partCN\)/.test(columnsSrc) &&
+      /partCopyEN\(p\.item, p\.part, p\.full\)/.test(columnsSrc),
+  );
 
   const appSrc = bodies.get(path.join(ROOT, 'src', 'App.vue')) ?? '';
   check('全局复制监听已挂载', /useCopyOnClick\(\)/.test(appSrc));
@@ -412,7 +431,10 @@ async function main(): Promise<void> {
     const apiSrc = await readIf(path.join(ROOT, 'internal', 'app', 'changelog.go'));
 
     // CHANGELOG.md 必须真的编进程序：装好的 exe 边上没有这个文件
-    check('main.go 内嵌 CHANGELOG.md 并交给 API', /go:embed CHANGELOG\.md/.test(mainSrc) && /WithChangelog\(/.test(mainSrc));
+    check(
+    'main.go 内嵌用户视角的更新日志并交给 API',
+    /go:embed CHANGELOG\.user\.md/.test(mainSrc) && /WithChangelog\(/.test(mainSrc),
+  );
     check('Go 提供 API.Changelog / API.UiState / MarkVersionSeen', /func \(a \*API\) Changelog\(\)/.test(apiSrc) && /func \(a \*API\) UiState\(\)/.test(apiSrc) && /func \(a \*API\) MarkVersionSeen\(\)/.test(apiSrc));
     // 「首次打开」的记账必须落在用户目录的文件里：放 localStorage 会因 origin 不同各记各的
     check('已读版本写在用户目录的 ui-state.json（不是 localStorage）', /ui-state\.json/.test(apiSrc) && !/localStorage/.test(clSrc));
@@ -545,6 +567,52 @@ async function main(): Promise<void> {
       '设置页有「检查更新」与「下载并重启」',
       /检查更新/.test(settingsSrc) && /下载并重启/.test(settingsSrc),
     );
+  }
+
+  console.log('\n[13] 复制部件名要带上物品前缀 / 更新日志写给人看');
+  {
+    const fmt = (await import(pathToFileURL(path.join(ROOT, 'src', 'core', 'format.ts')).href)) as {
+      partCopyCN: (item: string, itemCN: string | null, partCN: string) => string;
+      partCopyEN: (item: string, part: string, full: string) => string;
+    };
+    check('部件复制的中文全名 = 物品名 + 空格 + 部件名', fmt.partCopyCN('Afentis Prime', '圣英 Prime', '刀刃') === '圣英 Prime 刀刃');
+    check('未译物品退化成英文名，与界面显示一致', fmt.partCopyCN('Ayatan Amber Star', null, '刀刃') === 'Ayatan Amber Star 刀刃');
+    check('部件名为空时只给物品名（不留尾随空格）', fmt.partCopyCN('Ayatan Amber Star', '阿耶檀识琥珀星', '') === '阿耶檀识琥珀星');
+    check('英文全名优先用 full', fmt.partCopyEN('Afentis Prime', 'Blade', 'Afentis Prime Blade') === 'Afentis Prime Blade');
+    check('英文没有 full 时兜底拼接', fmt.partCopyEN('Afentis Prime', 'Blade', '') === 'Afentis Prime Blade');
+
+    // 读一个仓库内文件的辅助（这三处只做静态断言，不解析）
+    const rd = async (rel: string): Promise<string> => {
+      const file = path.join(ROOT, rel);
+      return existsSync(file) ? readFile(file, 'utf8') : '';
+    };
+    const columnsSrc = await rd('src/features/relics/columns.ts');
+    const versionsSrc = await rd('src/features/relics/views/VersionsView.vue');
+    const drawerSrc = await rd('src/features/relics/components/DetailDrawer.vue');
+    check(
+      '三处部件名复制都走 partCopyCN（不再只有 p.partCN）',
+      /partCopyCN\(p\.item, p\.itemCN, p\.partCN\)/.test(columnsSrc) &&
+        /partCopyCN\(it\.item, it\.itemCN, p\.partCN\)/.test(versionsSrc) &&
+        /partCopyCN\(item\.item, item\.itemCN, p\.partCN\)/.test(drawerSrc),
+    );
+    check(
+      '没有残留「只复制部件名」的写法',
+      !/'data-copy':\s*p\.partCN/.test(columnsSrc) &&
+        !/:data-copy="p\.partCN"/.test(versionsSrc) &&
+        !/:data-copy="p\.partCN"/.test(drawerSrc),
+    );
+
+    const userLog = await rd('CHANGELOG.user.md');
+    const mainSrc2 = await rd('main.go');
+    check('用户视角更新日志存在且第一个版本是当前版本', /## \[2\.\d+\.\d+\]/.test(userLog));
+    check('程序内嵌的是用户视角那份', /go:embed CHANGELOG\.user\.md/.test(mainSrc2));
+    check(
+      '用户视角更新日志里没有开发术语',
+      !/(API\.|internal\/|\.go\b|\.ts\b|go test|locale-check|src\/|--selftest|接口|重构|单元测试|提交)/.test(
+        userLog.slice(userLog.indexOf('\n---\n')),
+      ),
+    );
+    check('用户视角更新日志写了写法规矩（三条）', /写法上有三条硬规矩/.test(userLog));
   }
 
   console.log(`\n结果：${pass} 通过 / ${fail} 失败`);

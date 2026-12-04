@@ -8,7 +8,9 @@
 **发版规则（必须遵守）**
 
 1. 发版前把仓库根 `version.json` 的 `version` 改成新版本号。
-2. 在本文档顶部新增一节 `## [x.y.z] - YYYY-MM-DD`，写清 `新增 / 变更 / 修复 / 移除`。
+2. 在**两份**文档顶部各新增一节 `## [x.y.z] - YYYY-MM-DD`：
+   - `CHANGELOG.user.md` —— 用户视角，写「能看到什么变化」（编进程序、Release 正文都取这份）；
+   - `CHANGELOG.md`（本文件）—— 开发记录，写清 `新增 / 变更 / 修复 / 移除`。
 3. 重新构建应用（`node scripts/build-local.ts` → `node scripts/build-app.mjs` → `node scripts/app-check.ts`）。
 4. 提交后打同名 tag：`node scripts/release.ts -m "一句话说明"`，再上传发布：`node scripts/release-gh.mjs`。
    - 脚本会校验 version.json 与 CHANGELOG 顶部条目是否一致、工作区是否干净、
@@ -19,6 +21,31 @@
 版本号与产物的关系：产物名固定为 `release/WarframeRelicDB.exe`（v2.5.0 起不带版本号，应用内一键更新按这个名字原地替换）。
 版本号写在 PE 版本资源、`--version` 输出与 git tag 上（`main.appVersion` 由 `-ldflags` 注入）。
 v2.0.0–v2.4.0 的产物名是 `WarframeRelicDB-v<版本>.exe`，v1.2.x 及更早是 `WarframeRelicDesktop-v<版本>.exe`。
+
+---
+
+## [2.5.1] - 2026-12-04
+
+部件名复制补上物品前缀；应用内的更新日志改成用户视角。
+
+### 修复
+
+- **复制部件名不再丢物品前缀**：以前部件表、按版本视图、详情抽屉三处的 `data-copy` 直接是 `p.partCN`，
+  粘出去只有「刀刃」。现在统一走 `src/core/format.ts` 新增的
+  `partCopyCN(item, itemCN, partCN)` 与 `partCopyEN(item, part, full)`：中文是「物品名 + 一个空格 + 部件名」，
+  英文优先 `full`、没 `full` 再拼。物品名走 `dItem`，所以未译物品退化成英文名（与界面显示一致）；
+  部件名为空的那 11 行（掉落物本身，如 `Ayatan Amber Star`）只给物品名，不留尾随空格。
+
+### 变更
+
+- **应用内更新日志改成用户视角**：新增 `CHANGELOG.user.md`，抬头写明三条写法规矩（写用户能感知的变化、
+  一节一件事、没有的分类不写）。`main.go` 的 `//go:embed` 改嵌这一份，
+  `scripts/release-gh.mjs` 的 Release 正文也取它；开发视角的完整记录仍在本文件。
+- `check:locale` 从 94 项扩到 **105 项**：第 [13] 组 9 条——`partCopyCN`/`partCopyEN` 用真模块跑五组用例、
+  三处调用点都改了、没有「只复制部件名」的残留、用户视角日志存在、程序内嵌的是用户那份、
+  正文里不许出现开发术语、抬头有写法规矩。
+- `scripts/locale-check.ts` 顶部新增 `module.registerHooks`，把 `@/` 与 `@shared/` 映射到真实文件
+  （第 [13] 组要 import `src/core/format.ts`，它引 `@shared/constants.ts`，Node 不认识别名）。
 
 ---
 

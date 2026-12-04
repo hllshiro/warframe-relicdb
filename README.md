@@ -112,7 +112,7 @@ node scripts/sync-data.mjs --only relics
 ```powershell
 pnpm typecheck       # vue-tsc（前端）+ tsc（scripts / shared）
 pnpm smoke           # 冒烟测试：数据契约 + 中文名策略 + facets + 版本索引 + 分类排序（30 项）
-pnpm check:locale    # 中文-only / 点击复制 / 页内查找 / 中英空格 / 更新日志 / 旧架构不得回来（94 项）
+pnpm check:locale    # 中文-only / 点击复制 / 页内查找 / 中英空格 / 更新日志 / 旧架构不得回来（105 项）
 pnpm check:versions  # 按版本视图的分类顺序核对（59/59 个 tab）
 . scripts\go-env.ps1; go vet ./...; go test ./...    # Go 静态检查 + 单元/黄金测试（6 个包）
 ```
@@ -216,13 +216,16 @@ release\WarframeRelicDB.exe --selftest    # 无界面自检，7 项，末行 RES
 
 ### 发版流程（CHANGELOG + tag 是硬要求）
 
-每次发版都必须写 CHANGELOG 并打 tag，缺一步 `scripts/release.ts` 会拒绝：
+每次发版都必须写两份 CHANGELOG 并打 tag，缺一步 `scripts/release.ts` 会拒绝：
+
+- `CHANGELOG.user.md` —— **用户视角**，写「你能看到什么变化」，会被编进程序、是弹出窗与 GitHub Release 的正文。
+- `CHANGELOG.md` —— 开发视角的完整记录，只给维护者看。
 
 ```powershell
 # 1) 改发版号（唯一来源）
 notepad version.json                  # "version": "2.0.1"
 
-# 2) 在 CHANGELOG.md 顶部写一节
+# 2) 在 CHANGELOG.user.md 与 CHANGELOG.md 顶部各写一节
 #    ## [2.0.1] - 2026-12-05
 #    ### 修复
 #    - ...
@@ -295,9 +298,10 @@ warframe-wiki/
 │  ├─ gen-icon.ps1          # 画 resources/icon.ico（System.Drawing，7 个尺寸）
 │  ├─ app-check.ts          # 自动挑 release/ 里最新 exe 跑 --selftest
 │  ├─ smoke-test.ts         # 冒烟测试（30 项）
-│  ├─ locale-check.ts       # 中文-only / 点击复制 / 页内查找 / 中英空格 / 更新日志 / 旧架构（94 项）
+│  ├─ locale-check.ts       # 中文-only / 点击复制 / 页内查找 / 中英空格 / 更新日志 / 旧架构（105 项）
 │  ├─ render-check.ts       # 按版本视图的分类顺序核对（59 个 tab）
 │  ├─ release.ts            # ★ 发版：校验 version + CHANGELOG → 提交 → 打 tag
+│  ├─ release-gh.mjs        # ★ 上传 GitHub Release（正文取 CHANGELOG.user.md）
 │  ├─ setup-go.mjs          # 下载仓库内 Go 工具链到 .tools/
 │  ├─ go-env.ps1            # 把 .tools/go 塞进当前 PowerShell 的 PATH
 │  ├─ esbuild-local-shim.mjs
@@ -311,7 +315,8 @@ warframe-wiki/
 ├─ archive/dictcy.json      # 灰机官方对照表（归档，不进产物）
 ├─ release/                 # exe 产物（gitignore）
 ├─ .tools/                  # 仓库内 Go SDK 与缓存（gitignore）
-└─ CHANGELOG.md             # ★ 每次发版都必须新增一节
+├─ CHANGELOG.user.md        # ★ 用户视角的更新日志（编进程序、Release 正文）
+└─ CHANGELOG.md             # ★ 开发视角的完整记录
 ```
 
 ---

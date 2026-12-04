@@ -32,10 +32,13 @@ var distFS embed.FS
 //go:embed data/relics.json data/versions.json data/names.json
 var embedDataFS embed.FS
 
-// changelogFS 把 CHANGELOG.md 也编进程序：装好的 exe 边上没有这个文件，
+// changelogFS 把 CHANGELOG.user.md 编进程序：装好的 exe 边上没有这个文件，
 // 「每个版本首次打开时显示更新日志」只能靠内嵌的那一份。
 //
-//go:embed CHANGELOG.md
+// 内嵌的是用户视角那份（CHANGELOG.user.md），不是开发用的 CHANGELOG.md：
+// 弹窗里写「新增了某个接口」对用的人没有意义，规则见 CHANGELOG.user.md 抬头。
+//
+//go:embed CHANGELOG.user.md
 var changelogFS embed.FS
 
 var (
@@ -53,11 +56,11 @@ func main() {
 		log.Fatalf("内嵌数据缺失：%v", err)
 	}
 
-	// 更新日志也要编进来一起验：装好的 exe 边上没有 CHANGELOG.md，内嵌那份
+	// 更新日志也要编进来一起验：装好的 exe 边上没有 CHANGELOG.user.md，内嵌那份
 	// 读不到就等于这个功能整体失效。读失败只记日志，自检里会判失败。
 	changelogText := ""
-	if raw, err := changelogFS.ReadFile("CHANGELOG.md"); err != nil {
-		log.Printf("读内嵌 CHANGELOG.md 失败（%v）；这次启动没有更新日志", err)
+	if raw, err := changelogFS.ReadFile("CHANGELOG.user.md"); err != nil {
+		log.Printf("读内嵌 CHANGELOG.user.md 失败（%v）；这次启动没有更新日志", err)
 	} else {
 		changelogText = string(raw)
 	}
