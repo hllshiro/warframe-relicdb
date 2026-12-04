@@ -1,29 +1,75 @@
-# Warframe 资料站
+# Warframe 资料库
 
-Go + [MyGo](https://github.com/egoist/mygo) + Vite + Vue 3 + TypeScript 构建的 Warframe 资料站。
-**后端、数据管线、窗口壳都在同一个 Go 进程里**，产物是**一个 exe**；前端与 Go 之间走进程内
+> 查遗物掉什么、某件 Prime 的零件在哪个遗物里、还差哪几个部件——一个 exe，离线可用。
+
+Windows 桌面应用，Go + [MyGo](https://github.com/egoist/mygo) 做壳与后端，Vue 3 + TypeScript 做界面。
+**单文件、免安装、无账号、无遥测**：后端、数据管线、窗口壳都在同一个 Go 进程里，前端走进程内
 IPC，没有 HTTP 服务、不监听端口。
 
-当前包含一个功能模块：
+## 下载
+
+| | |
+| --- | --- |
+| 最新版本 | [**Releases**](https://github.com/hllshiro/warframe-relicdb/releases/latest) |
+| 文件 | `WarframeRelicDB.exe`（单文件，约 15 MB） |
+| 系统要求 | Windows 10 1809+ / Windows 11；需要 [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)（Win11 与更新过的 Win10 自带） |
+| 安装 | 不需要。下载后双击即可运行，卸载就是删掉这个 exe |
+| 更新 | 应用内「设置 → 关于 → 检查更新」，发现新版可**一键下载并重启**；也可以直接下新版覆盖（数据在 `%AppData%\WarframeRelicDB`，覆盖 exe 不会丢） |
+
+数据是打包时**烘进程序**的，所以完全离线可用；应用不会自己去抓 wiki（见「数据同步」）。
+
+唯一会联网的地方是「设置 → 关于 → 检查更新」：点它才请求 `api.github.com`，启动时一次请求都不发。
+
+## 功能
 
 | 功能 | 路由 | 内容 |
 | --- | --- | --- |
-| 遗物数据库 | `/relics`、`/relics/parts`、`/relics/items` | 800 个遗物（41 个在库）、176 个 Prime 物品、607 个部件；多维筛选 / 详情抽屉 / CSV 导出 |
-| 按版本浏览 | `/relics/versions` | 162 件 Prime 物品按发布版本（59 个）分 tab，版本从新到旧；tab 内列出物品 → 零件 → 零件出处遗物 |
+| 遗物表 | `/relics` | 800 个遗物（41 个当前在库），按档位 / 稀有度 / 地图 / 任务类型多维筛选 |
+| 部件表 | `/relics/parts` | 607 个 Prime 部件，看某部件出自哪些遗物 |
+| 物品总览 | `/relics/items` | 176 件 Prime 物品，51 件当前可凑齐 |
+| 按版本浏览 | `/relics/versions` | 162 件物品按发布版本分 59 个 tab（新→旧），每个版本列出物品 → 零件 → 出处遗物 |
 
-界面**只显示中文**：没有中英并列的开关，也没有原文模式。想核对英文原名时——
-所有游戏文本**单击即复制**，`Ctrl+单击` 复制英文原名（见下文「点击复制」）。
+共同能力：详情抽屉（点击行）、CSV 导出、单击复制游戏文本、`Ctrl+F` 页内查找、
+**已拥有**计数（部件级，见下）、每个版本首次打开时弹更新日志。
 
-**已拥有**：每个部件可以单独记拥有数量（`− 数量 +`），物品的部件全齐才显示「✓ 已凑齐」；
-筛选面板的「拥有情况」可选 `全部 / 仅已拥有 / 隐藏已拥有`。记录由 Go 存在本机
-（`%AppData%\WarframeRelicDB\owns.json`），工具栏「已拥有」面板可导出/导入 JSON 备份。
+界面**只显示中文**：没有中英并列开关，也没有原文模式。需要核对英文原名时，`Ctrl+单击` 复制。
 
-架构预留了多模块扩展：再加功能只要在 `src/core/features.ts` 注册一项、新建
-`src/features/<id>/` 目录，导航与路由会自动跟着变。
+### 已拥有
+
+每个部件单独记数量（`− 数量 +`），同一件物品的部件**全齐**才算「✓ 已凑齐」——差一个仍然显示，
+方便继续刷。筛选面板的「拥有情况」可选 `全部 / 仅已拥有 / 隐藏已拥有`；按版本视图里已凑齐的
+卡片会半透明。记录由 Go 原子写入 `%AppData%\WarframeRelicDB\owns.json`，工具栏「已拥有」面板
+与设置页都能导出/导入 JSON 备份。
+
+### 快捷键与鼠标
+
+| 操作 | 效果 |
+| --- | --- |
+| `Ctrl+F` | 页内查找（全部命中高亮，`Enter` / `Shift+Enter` 或 ↑↓ 跳转，`Esc` 关闭） |
+| `F3` / `Shift+F3` | 下一个 / 上一个命中 |
+| 单击游戏文本 | 复制中文（如 `古纪 A1`、`后纪 S21`、`古纪 G14 · 虚空 · 虚空裂缝生存`） |
+| `Ctrl+单击` | 复制英文原名 |
+| `Alt+单击` 遗物/物品名 | 打开详情抽屉（不按 Alt 时只是复制） |
+| `/` | 聚焦表格筛选框（仅遗物/部件/物品视图） |
+| `Esc` | 关查找条 / 关抽屉 / 退出筛选框 |
+
+## 隐私
+
+没有账号、没有遥测、没有日志上传。唯一的外发请求是「检查更新」时访问 `api.github.com`
+（也可以在 hosts 或路由器层面禁掉，禁用后只是检查更新不可用，其余功能不受影响）。
+
+## 数据来源
+
+- 遗物与掉落：[WARFRAME Wiki](https://wiki.warframe.com/) 的 `Module:Void/data`、`Module:Void/DropTables`、`Module:Void/DropTables/Missions`。
+- 发布版本：Wiki 的六个数模块的 `Introduced` 字段。
+- 中文名：灰机 wiki 的社区词库 `Data:UserDict`（优先）与官方对照表 `Data:DictCY`（兜底）。
+- **只使用既有中文名，查不到就留空**，不推导、不拼接、不用国服译名；当前 116/176 件物品有中文名，缺的 60 件按英文原名显示。
+
+数据来源与管线的细节见 [数据来源与管线](references/01-数据来源与管线.md)。
 
 ---
 
-## 快速开始
+## 从源码构建
 
 ```powershell
 pnpm install                                 # 前端依赖
@@ -35,7 +81,7 @@ pnpm dev:web                                 # 终端 1：Vite，http://127.0.0.
 
 # 构建
 node scripts/build-local.ts                  # 前端 → dist/
-node scripts/build-app.mjs                   # → release/WarframeRelicDB-v<版本>.exe
+node scripts/build-app.mjs                   # → release/WarframeRelicDB.exe
 node scripts/app-check.ts                    # 自动挑最新 exe 跑 --selftest，末行 RESULT OK
 ```
 
@@ -66,7 +112,7 @@ node scripts/sync-data.mjs --only relics
 ```powershell
 pnpm typecheck       # vue-tsc（前端）+ tsc（scripts / shared）
 pnpm smoke           # 冒烟测试：数据契约 + 中文名策略 + facets + 版本索引 + 分类排序（30 项）
-pnpm check:locale    # 中文-only / 点击复制 / 页内查找 / 中英空格 / 更新日志 / 旧架构不得回来（88 项）
+pnpm check:locale    # 中文-only / 点击复制 / 页内查找 / 中英空格 / 更新日志 / 旧架构不得回来（94 项）
 pnpm check:versions  # 按版本视图的分类顺序核对（59/59 个 tab）
 . scripts\go-env.ps1; go vet ./...; go test ./...    # Go 静态检查 + 单元/黄金测试（6 个包）
 ```
@@ -79,7 +125,7 @@ pnpm 不可用时（本机是 Volta error）直接跑脚本，效果一致：`no
 `go test` 需要 `dist/index.html`（`main.go` 有 `//go:embed all:dist`），裸克隆后先跑一次
 `node scripts/build-local.ts`。
 
-### 点击复制
+### 点击复制的实现
 
 所有**游戏文本**（物品名、部件名、遗物名、档位、地图、任务类型、出处、掉落）都可以复制，
 界面按钮/标题等说明文字**不在**复制范围：
@@ -101,7 +147,7 @@ v2.3.1 起详情抽屉里不再有「中英对照」表——它把同一份数�
 「迅发电浆炮Prime」，由 Go 管线 `spacedCN()` 在生成时按「汉字 ↔ 拉丁字母/数字之间恰好一个空格」
 补好，所以界面、复制、CSV 三处天然一致。
 
-### 页内查找（Ctrl+F）
+### 页内查找的实现
 
 桌面版没有浏览器工具栏，所以 Ctrl+F 是自己实现的，**所有页面都能用**（含按版本视图与设置页）：
 
@@ -117,7 +163,7 @@ v2.3.1 起详情抽屉里不再有「中英对照」表——它把同一份数�
 （`CSS.highlights`），**不往 DOM 插 `<mark>`** —— 插标签会和 Vue 的文本 patch 抢节点。
 注意它与工具栏那个 `#search`（筛表格用）是两件事，互不影响。
 
-### 已拥有
+### 已拥有的实现
 
 每个**部件**可以单独记拥有数量——因为实际刷取就是一部件一部件地刷，
 「只差系统蓝图」不该让整件物品显示成没刷过。
@@ -143,9 +189,9 @@ v2.3.1 起详情抽屉里不再有「中英对照」表——它把同一份数�
 
 ```powershell
 node scripts/build-local.ts                      # 先出 dist/（main.go 有 //go:embed all:dist）
-node scripts/build-app.mjs                       # 生成 Windows 图标/版本资源 + 编译 → release/WarframeRelicDB-v<版本>.exe
-release\WarframeRelicDB-v2.0.2.exe --version     # 打印注入的发版号
-release\WarframeRelicDB-v2.4.0.exe --selftest    # 无界面自检，7 项，末行 RESULT OK pass=7 fail=0 skip=0
+node scripts/build-app.mjs                       # 生成 Windows 图标/版本资源 + 编译 → release/WarframeRelicDB.exe
+release\WarframeRelicDB.exe --version     # 打印注入的发版号
+release\WarframeRelicDB.exe --selftest    # 无界面自检，7 项，末行 RESULT OK pass=7 fail=0 skip=0
 ```
 
 > 需要 WebView2 Runtime（Windows 11 自带；Windows 10 及更早的系统要先装
@@ -245,11 +291,11 @@ warframe-wiki/
 │     └─ settings/          # 设置页：数据状态 / 已拥有 / 关于
 ├─ scripts/                 # 校验、构建与发版（不产出 data/）
 │  ├─ build-local.ts        # 沙箱友好的前端构建（esbuild 垫片）
-│  ├─ build-app.mjs         # ★ 图标/版本资源 + go build → release/WarframeRelicDB-v<版本>.exe
+│  ├─ build-app.mjs         # ★ 图标/版本资源 + go build → release/WarframeRelicDB.exe
 │  ├─ gen-icon.ps1          # 画 resources/icon.ico（System.Drawing，7 个尺寸）
 │  ├─ app-check.ts          # 自动挑 release/ 里最新 exe 跑 --selftest
 │  ├─ smoke-test.ts         # 冒烟测试（30 项）
-│  ├─ locale-check.ts       # 中文-only / 点击复制 / 页内查找 / 中英空格 / 更新日志 / 旧架构（88 项）
+│  ├─ locale-check.ts       # 中文-only / 点击复制 / 页内查找 / 中英空格 / 更新日志 / 旧架构（94 项）
 │  ├─ render-check.ts       # 按版本视图的分类顺序核对（59 个 tab）
 │  ├─ release.ts            # ★ 发版：校验 version + CHANGELOG → 提交 → 打 tag
 │  ├─ setup-go.mjs          # 下载仓库内 Go 工具链到 .tools/
@@ -401,3 +447,12 @@ Go 返回 error 时 Promise 以 `CallError` reject。完整签名与用户数据
 | [架构与交互契约](references/04-架构与交互契约.md) | 功能注册、状态管理、必须保留的交互、IPC 方法表、踩坑记录 |
 | [应用与构建](references/05-应用与构建.md) | 单 exe 构建、发版号注入、用户数据目录、自检、打包坑表 |
 | [验证与发版](references/06-验证与发版.md) | 校验脚本覆盖范围、发版流程、git 约定、待办、版本历史 |
+
+---
+
+## 许可与致谢
+
+- 本项目源码以 MIT 许可发布，见 [LICENSE](LICENSE)。
+- Warframe 与其中的名称、图标、数据归 Digital Extremes 所有；本项目是非官方粉丝工具，与 DE 无关。
+- 数据来自 [WARFRAME Wiki](https://wiki.warframe.com/)（Fandom）与 [灰机 wiki](https://warframe.huijiwiki.com/) 的社区整理。
+- 桌面壳用的是 [MyGo](https://github.com/egoist/mygo)（Go + 系统 WebView2）。
