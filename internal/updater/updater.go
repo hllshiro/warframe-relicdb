@@ -52,14 +52,46 @@ type Client struct {
 }
 
 // NewClient 返回走默认配置的客户端（10 秒超时，够慢网络用）。
+// apiTimeout 是查询发布信息的整体超时。只调一次小接口，短点没关系。
+const apiTimeout = 10 * time.Second
+
 func NewClient() *Client {
 	return &Client{
 		BaseURL:   DefaultBaseURL,
 		Owner:     Owner,
 		Repo:      Repo,
-		HTTP:      &http.Client{Timeout: 10 * time.Second},
+		HTTP:      &http.Client{Timeout: apiTimeout, Transport: newTransport()},
 		UserAgent: "WarframeRelicDB-updater",
 	}
+}
+
+// Downloader 返回下载资产用的 HTTP 客户端：不设整体超时。
+//
+// http.Client.Timeout 覆盖从建连到读完响应体的全过程。用它限制十几 MB 的
+// 下载，等于要求网速常年跑满：走代理或家宽时中途必被掐断，现象就是
+// "context deadline exceeded (Client.Timeout ... while reading body)" ——
+// 用户看到的「写入下载文件失败」正是这一条。
+//
+// 这里只保留分段超时：连不上、TLS 握手不动、迟迟不返回响应头仍然会失败，
+// 但「下载慢」不再是失败的理由。
+func (c *Client) Downloader() *http.Client {
+	return &http.Client{Transport: newTransport()}
+}
+
+// newTransport 复制默认 Transport（保留环境变量代理），只收紧分段超时。
+func newTransport() *http.Transport {
+	base, ok := http.DefaultTransport.(*http.Transport)
+	if !ok {
+		return &http.Transport{
+			TLSHandshakeTimeout:   20 * time.Second,
+			ResponseHeaderTimeout: 60 * time.Second,
+		}
+	}
+	t := base.Clone()
+	t.TLSHandshakeTimeout = 20 * time.Second
+	t.ResponseHeaderTimeout = 60 * time.Second
+	t.ExpectContinueTimeout = 5 * time.Second
+	return t
 }
 
 // apiRelease 只声明用得到的字段；GitHub 返回的其它字段忽略。

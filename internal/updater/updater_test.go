@@ -322,3 +322,82 @@ func TestSwapAndCleanup(t *testing.T) {
 		t.Errorf("没有 .old 时 CleanupOld 不该报错：%v", err)
 	}
 }
+
+// TestDownloaderIgnoresSlowPeer 钉住超时设置的区别：整体超时会在读完响应体前
+// 掐断下载，而 Downloader() 只设分段超时，「慢」不再算失败。
+func TestDownloaderIgnoresSlowPeer(t *testing.T) {
+	payload := make([]byte, 256*1024)
+	for i := range payload {
+		payload[i] = byte('a' + i%26)
+	}
+	payload[0], payload[1] = 'M', 'Z'
+	// 慢对端：分四批发，每批之间歇 80ms，总共约 320ms。
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Length", fmt.Sprint(len(payload)))
+		flusher, _ := w.(http.Flusher)
+		quarter := len(payload) / 4
+		for i := 0; i < 4; i++ {
+			_, _ = w.Write(payload[i*quarter : (i+1)*quarter])
+			if flusher != nil {
+				flusher.Flush()
+			}
+			time.Sleep(80 * time.Millisecond)
+		}
+	}))
+	defer srv.Close()
+
+	dir := t.TempDir()
+	// 旧代码用的就是 10 秒整体超时的客户端；这里缩到 40ms 复现同一个失败。
+	fast := &http.Client{Timeout: 40 * time.Millisecond}
+	badDest := filepath.Join(dir, "bad.exe")
+	if _, err := Download(context.Background(), fast, srv.URL, badDest, int64(len(payload))); err == nil {
+		t.Fatal("40 毫秒整体超时的客户端应该下载失败")
+	} else if !strings.Contains(err.Error(), "超时") {
+		t.Fatalf("超时应被翻译成中文提示，得到：%v", err)
+	}
+	if _, err := os.Stat(badDest); !os.IsNotExist(err) {
+		t.Fatal("下载失败后不应留下正式文件")
+	}
+
+	// 换成 Downloader()（不设整体超时）就该成功。
+	dest := filepath.Join(dir, "app.exe")
+	got, err := Download(context.Background(), NewClient().Downloader(), srv.URL, dest, int64(len(payload)))
+	if err != nil {
+		t.Fatalf("慢速对端在 Downloader() 下应能下完，得到：%v", err)
+	}
+	if got != int64(len(payload)) {
+		t.Fatalf("写入字节数 = %d，期望 %d", got, len(payload))
+	}
+}
+
+// TestDownloadInterruptReportsProgress 断在对端半途关闭时，错误里要带上已写入的字节数。
+func TestDownloadInterruptReportsProgress(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		hj, ok := w.(http.Hijacker)
+		if !ok {
+			return
+		}
+		conn, buf, err := hj.Hijack()
+		if err != nil {
+			return
+		}
+		// 声明 200 字节，只发 100 字节就断开。
+		_, _ = buf.WriteString("HTTP/1.1 200 OK\r\nContent-Length: 200\r\n\r\n")
+		_, _ = buf.WriteString(strings.Repeat("x", 100))
+		_ = buf.Flush()
+		_ = conn.Close()
+	}))
+	defer srv.Close()
+
+	dest := filepath.Join(t.TempDir(), "app.exe")
+	_, err := Download(context.Background(), NewClient().Downloader(), srv.URL, dest, 200)
+	if err == nil {
+		t.Fatal("半途断开应报错")
+	}
+	if !strings.Contains(err.Error(), "已写入") {
+		t.Fatalf("错误里应带上已写入的字节数，得到：%v", err)
+	}
+	if _, statErr := os.Stat(dest); !os.IsNotExist(statErr) {
+		t.Fatal("半途失败不应留下正式文件")
+	}
+}

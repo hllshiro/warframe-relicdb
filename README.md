@@ -112,7 +112,7 @@ node scripts/sync-data.mjs --only relics
 ```powershell
 pnpm typecheck       # vue-tsc（前端）+ tsc（scripts / shared）
 pnpm smoke           # 冒烟测试：数据契约 + 中文名策略 + facets + 版本索引 + 分类排序（30 项）
-pnpm check:locale    # 中文-only / 点击复制 / 页内查找 / 中英空格 / 更新日志 / 旧架构不得回来（105 项）
+pnpm check:locale    # 中文-only / 点击复制 / 页内查找 / 中英空格 / 更新日志 / 旧架构不得回来（108 项）
 pnpm check:versions  # 按版本视图的分类顺序核对（59/59 个 tab）
 . scripts\go-env.ps1; go vet ./...; go test ./...    # Go 静态检查 + 单元/黄金测试（6 个包）
 ```
@@ -298,7 +298,7 @@ warframe-wiki/
 │  ├─ gen-icon.ps1          # 画 resources/icon.ico（System.Drawing，7 个尺寸）
 │  ├─ app-check.ts          # 自动挑 release/ 里最新 exe 跑 --selftest
 │  ├─ smoke-test.ts         # 冒烟测试（30 项）
-│  ├─ locale-check.ts       # 中文-only / 点击复制 / 页内查找 / 中英空格 / 更新日志 / 旧架构（105 项）
+│  ├─ locale-check.ts       # 中文-only / 点击复制 / 页内查找 / 中英空格 / 更新日志 / 旧架构（108 项）
 │  ├─ render-check.ts       # 按版本视图的分类顺序核对（59 个 tab）
 │  ├─ release.ts            # ★ 发版：校验 version + CHANGELOG → 提交 → 打 tag
 │  ├─ release-gh.mjs        # ★ 上传 GitHub Release（正文取 CHANGELOG.user.md）

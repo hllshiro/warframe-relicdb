@@ -119,7 +119,7 @@ func (a *API) ApplyUpdate(ctx context.Context) (UpdateResult, error) {
 		return UpdateResult{PageURL: rel.PageURL}, err
 	}
 	dest := filepath.Join(dir, updater.AssetName)
-	if _, err := updater.Download(ctx, a.updateHTTPClient(), rel.AssetURL, dest, rel.AssetSize); err != nil {
+	if _, err := updater.Download(ctx, a.downloadHTTPClient(), rel.AssetURL, dest, rel.AssetSize); err != nil {
 		return UpdateResult{PageURL: rel.PageURL}, err
 	}
 
@@ -173,10 +173,14 @@ func (a *API) updateDir() (string, error) {
 	return dir, nil
 }
 
-// updateHTTPClient 复用更新客户端的 HTTP 客户端（下载 15 MB 的 exe 要更长的超时）。
-func (a *API) updateHTTPClient() *http.Client {
+// downloadHTTPClient 是下载资产用的客户端：不设整体超时。
+//
+// 不能拿 updateHTTPClient 那个（10 秒整体超时）去下十几 MB 的 exe —— 那会
+// 在读完响应体之前被 http.Client.Timeout 掐断，报的正是
+// "context deadline exceeded (Client.Timeout ... while reading body)"。
+func (a *API) downloadHTTPClient() *http.Client {
 	if c := a.update(); c != nil {
-		return c.HTTP
+		return c.Downloader()
 	}
 	return nil
 }

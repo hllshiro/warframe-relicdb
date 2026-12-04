@@ -567,6 +567,21 @@ async function main(): Promise<void> {
       '设置页有「检查更新」与「下载并重启」',
       /检查更新/.test(settingsSrc) && /下载并重启/.test(settingsSrc),
     );
+    check(
+      '下载走不设整体超时的客户端（10 秒会掐断十几 MB 的下载）',
+      /func \(c \*Client\) Downloader\(\) \*http\.Client \{/.test(updaterSrc) &&
+        /Download\(ctx,\s*a\.downloadHTTPClient\(\)/.test(appUpdateSrc),
+    );
+    check(
+      '查询发布信息与下载用两套超时（只有前者带整体 Timeout）',
+      /const apiTimeout = 10 \* time\.Second/.test(updaterSrc) &&
+        /HTTP:\s*&http\.Client\{Timeout: apiTimeout/.test(updaterSrc) &&
+        !/Timeout: 10 \* time\.Second/.test(appUpdateSrc),
+    );
+    check(
+      '下载中断的报错带已写入字节数',
+      /func downloadInterrupt\(/.test(applySrc) && /已写入/.test(applySrc),
+    );
   }
 
   console.log('\n[13] 复制部件名要带上物品前缀 / 更新日志写给人看');

@@ -2,11 +2,13 @@ package updater
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
 	"os"
 	"path/filepath"
+	"strings"
 )
 
 // partSuffix / newSuffix 是同目录下的中间文件：先写中间文件再改名，
@@ -58,17 +60,20 @@ func Download(ctx context.Context, client *http.Client, url, dest string, wantSi
 	written, copyErr := io.Copy(f, resp.Body)
 	syncErr := f.Sync()
 	closeErr := f.Close()
-	if copyErr != nil || syncErr != nil || closeErr != nil {
+	if copyErr != nil {
 		_ = os.Remove(part)
-		for _, e := range []error{copyErr, syncErr, closeErr} {
-			if e != nil {
-				return 0, fmt.Errorf("写入下载文件失败：%w", e)
-			}
+		return written, downloadInterrupt(copyErr, written, wantSize)
+	}
+	if syncErr != nil || closeErr != nil {
+		_ = os.Remove(part)
+		if syncErr != nil {
+			return written, fmt.Errorf("把下载文件写进磁盘失败（已写入 %s）：%w", humanBytes(written), syncErr)
 		}
+		return written, fmt.Errorf("收尾下载文件失败（已写入 %s）：%w", humanBytes(written), closeErr)
 	}
 	if wantSize > 0 && written != wantSize {
 		_ = os.Remove(part)
-		return 0, fmt.Errorf("下载不完整：%d / %d 字节，请重试", written, wantSize)
+		return written, fmt.Errorf("下载不完整：只收到 %s / 共 %s，请重试或到发布页手动下载", humanBytes(written), humanBytes(wantSize))
 	}
 	if err := checkPE(part); err != nil {
 		_ = os.Remove(part)
@@ -79,6 +84,37 @@ func Download(ctx context.Context, client *http.Client, url, dest string, wantSi
 		return 0, fmt.Errorf("落盘失败：%w", err)
 	}
 	return written, nil
+}
+
+// downloadInterrupt 把读取响应体时的中断翻译成看得懂的一句话。
+//
+// 以前这里直接把 io.Copy 的错误套上「写入下载文件失败」原样抛出，用户拿到的是
+// "context deadline exceeded (Client.Timeout ... while reading body)"，
+// 既不知道是自己的网络慢，也不知道已经下了多少。
+func downloadInterrupt(err error, written, total int64) error {
+	got := humanBytes(written)
+	if total > 0 {
+		got = got + " / 共 " + humanBytes(total)
+	}
+	if errors.Is(err, context.Canceled) {
+		return fmt.Errorf("下载被取消（已写入 %s）", got)
+	}
+	if errors.Is(err, context.DeadlineExceeded) || strings.Contains(err.Error(), "Client.Timeout") {
+		return fmt.Errorf("下载超时（已写入 %s）。网络太慢或连接被中断，重试一次，或到发布页手动下载", got)
+	}
+	return fmt.Errorf("下载中断（已写入 %s）：%v", got, err)
+}
+
+// humanBytes 把字节数写成 MB/KB，日志与报错里比裸数字好读。
+func humanBytes(n int64) string {
+	const mb = 1024 * 1024
+	if n >= mb {
+		return fmt.Sprintf("%.1f MB", float64(n)/mb)
+	}
+	if n <= 0 {
+		return "0 KB"
+	}
+	return fmt.Sprintf("%.0f KB", float64(n)/1024)
 }
 
 // checkPE 读头两个字节确认是 Windows 可执行文件。
