@@ -12,8 +12,7 @@ IPC，没有 HTTP 服务、不监听端口。
 | 按版本浏览 | `/relics/versions` | 162 件 Prime 物品按发布版本（59 个）分 tab，版本从新到旧；tab 内列出物品 → 零件 → 零件出处遗物 |
 
 界面**只显示中文**：没有中英并列的开关，也没有原文模式。想核对英文原名时——
-详情抽屉底部有「中英对照」表（中文 ↔ 英文原名，未收录的标「未译」）；
-所有游戏文本**单击即复制**，`Ctrl+单击` 复制英文原名（见下文「点击复制与中英对照」）。
+所有游戏文本**单击即复制**，`Ctrl+单击` 复制英文原名（见下文「点击复制」）。
 
 **已拥有**：每个部件可以单独记拥有数量（`− 数量 +`），物品的部件全齐才显示「✓ 已凑齐」；
 筛选面板的「拥有情况」可选 `全部 / 仅已拥有 / 隐藏已拥有`。记录由 Go 存在本机
@@ -64,7 +63,7 @@ node scripts/app-check.ts                    # 自动挑最新 exe 跑 --selftes
 ```powershell
 pnpm typecheck       # vue-tsc（前端）+ tsc（scripts / shared）
 pnpm smoke           # 冒烟测试：数据契约 + 中文名策略 + facets + 版本索引 + 分类排序（30 项）
-pnpm check:locale    # 中文-only / 点击复制 / 页内查找 / 中英空格 / 更新日志 / 旧架构不得回来（93 项）
+pnpm check:locale    # 中文-only / 点击复制 / 页内查找 / 中英空格 / 更新日志 / 旧架构不得回来（86 项）
 pnpm check:versions  # 按版本视图的分类顺序核对（59/59 个 tab）
 . scripts\go-env.ps1; go vet ./...; go test ./...    # Go 静态检查 + 单元/黄金测试（6 个包）
 ```
@@ -77,7 +76,7 @@ pnpm 不可用时（本机是 Volta error）直接跑脚本，效果一致：`no
 `go test` 需要 `dist/index.html`（`main.go` 有 `//go:embed all:dist`），裸克隆后先跑一次
 `node scripts/build-local.ts`。
 
-### 点击复制与中英对照
+### 点击复制
 
 所有**游戏文本**（物品名、部件名、遗物名、档位、地图、任务类型、出处、掉落）都可以复制，
 界面按钮/标题等说明文字**不在**复制范围：
@@ -91,9 +90,9 @@ pnpm 不可用时（本机是 Volta error）直接跑脚本，效果一致：`no
 实现：任意元素加 `data-copy="文本"` 即可，`src/core/copy.ts` 在 `App.vue` 里挂一次全局委托监听，
 不需要逐个绑定。拖选文字时不抢复制；剪贴板 API 不可用时回落到 `execCommand`。
 
-中英对照表在详情抽屉底部，由页面已有字段直接生成（物品 `itemCN↔item`、部件 `partCN↔part`、
-地图 `planetCN↔planet`、任务类型 `typeCN↔type`）。**遗物名官方没有中文译名**，所以不出现在表里；
-查不到的条目显示红色「未译」，绝不推导或拼接译名（沿用中文名铁律）。
+界面只显示中文；**英文原名不进正文**，需要时用 `Ctrl+单击` 复制（元素上有 `data-copy-en` 时）。
+v2.3.1 起详情抽屉里不再有「中英对照」表——它把同一份数据排了两遍，抽屉因此变长，
+而核对英文原名本来就用复制解决。查不到中文的条目仍显示「未译」，绝不推导或拼接译名。
 
 中文名里的空格是**数据本身**带的：「迅发电浆炮 Prime」，不是前端拼的。灰机词库给的是紧贴的
 「迅发电浆炮Prime」，由 Go 管线 `spacedCN()` 在生成时按「汉字 ↔ 拉丁字母/数字之间恰好一个空格」
@@ -247,7 +246,7 @@ warframe-wiki/
 │  ├─ gen-icon.ps1          # 画 resources/icon.ico（System.Drawing，7 个尺寸）
 │  ├─ app-check.ts          # 自动挑 release/ 里最新 exe 跑 --selftest
 │  ├─ smoke-test.ts         # 冒烟测试（30 项）
-│  ├─ locale-check.ts       # 中文-only / 点击复制 / 页内查找 / 中英空格 / 更新日志 / 旧架构（93 项）
+│  ├─ locale-check.ts       # 中文-only / 点击复制 / 页内查找 / 中英空格 / 更新日志 / 旧架构（86 项）
 │  ├─ render-check.ts       # 按版本视图的分类顺序核对（59 个 tab）
 │  ├─ release.ts            # ★ 发版：校验 version + CHANGELOG → 提交 → 打 tag
 │  ├─ setup-go.mjs          # 下载仓库内 Go 工具链到 .tools/
@@ -321,7 +320,7 @@ Go 返回 error 时 Promise 以 `CallError` reject。完整签名与用户数据
   不推导、不拼接、不使用国服译名。当前 176 个物品里 **116 个有中文名**。
   未收录清单见 `data/relics.json` 的 `meta.cnCoverage.missing`
   （60 个 = 51 个战甲（国际服战甲名不翻译）+ 8 个安魂 MOD + `Forma`）。
-- **只有中文显示**：英文原名通过详情抽屉的中英对照表与 `Ctrl+单击` 复制查看。
+- **只有中文显示**：英文原名只能靠 `Ctrl+单击` 复制查看（详情抽屉的中英对照表已在 v2.3.1 去掉）。
 
 ---
 

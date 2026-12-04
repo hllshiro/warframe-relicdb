@@ -89,38 +89,6 @@ interface DatasetShape {
   items: ItemShape[];
 }
 
-/**
- * 复算详情抽屉的中英对照表（与 DetailDrawer.vue 里 transRows 的逻辑保持一致）。
- * 改那边的逻辑时记得同步这里。
- */
-function transRows(
-  relic: RelicShape | null,
-  item: ItemShape | null,
-): Array<{ kind: string; cn: string; en: string; missing: boolean }> {
-  const rows: Array<{ kind: string; cn: string; en: string; missing: boolean }> = [];
-  const seen = new Set<string>();
-  const push = (kind: string, en: string, cn: string | null | undefined): void => {
-    const key = `${kind}\u0000${en}`;
-    if (seen.has(key)) return;
-    seen.add(key);
-    const zh = (cn ?? '').trim();
-    rows.push({ kind, cn: zh, en, missing: !zh });
-  };
-
-  if (relic) {
-    push('档位', relic.tier, relic.tierCN);
-    for (const loc of relic.locations) {
-      push('地图', loc.planet, loc.planetCN);
-      if (loc.type) push('任务类型', loc.type, loc.typeCN);
-    }
-  }
-  if (item) {
-    push('物品', item.item, item.itemCN);
-    for (const p of item.parts) push('部件', p.part, p.partCN);
-  }
-  return rows;
-}
-
 async function main(): Promise<void> {
   const data = JSON.parse(
     await readFile(path.join(ROOT, 'data', 'relics.json'), 'utf8'),
@@ -163,44 +131,14 @@ async function main(): Promise<void> {
   const appSrc = bodies.get(path.join(ROOT, 'src', 'App.vue')) ?? '';
   check('全局复制监听已挂载', /useCopyOnClick\(\)/.test(appSrc));
 
-  console.log('\n[3] 中英对照表算得出来（用真实数据复算）');
-  const relic = data.relics.find((r) => r.locations.length > 0) ?? data.relics[0];
-  check('找到可用于核对的遗物', Boolean(relic), relic?.name ?? '');
-
-  if (relic) {
-    const rows = transRows(relic, null);
-    check('遗物抽屉有对照行', rows.length > 0, `${rows.length} 行`);
-    check('档位有中文', rows.some((r) => r.kind === '档位' && r.cn === '古纪' || r.kind === '档位' && !r.missing));
-    const planetRows = rows.filter((r) => r.kind === '地图');
-    check('地图行有中文', planetRows.length > 0 && planetRows.every((r) => !r.missing), `${planetRows.length} 个地图`);
-    const typeRows = rows.filter((r) => r.kind === '任务类型');
-    check('任务类型行有中文', typeRows.length > 0 && typeRows.every((r) => !r.missing), `${typeRows.length} 个类型`);
-  }
-
-  const item = data.items.find((it) => it.itemCN && it.parts.some((p) => p.partCN));
-  check('找到可用于核对的物品', Boolean(item), item?.item ?? '');
-  if (item) {
-    const rows = transRows(null, item);
-    check('物品抽屉有对照行', rows.length > 0, `${rows.length} 行`);
-    check('物品行中英不同', rows[0]!.kind === '物品' && rows[0]!.cn !== rows[0]!.en, `${rows[0]!.cn} ↔ ${rows[0]!.en}`);
-    const partRows = rows.filter((r) => r.kind === '部件');
-    check('部件行都有中文', partRows.length > 0 && partRows.every((r) => !r.missing), `${partRows.length} 个部件`);
-    check('对照表无重复行', new Set(rows.map((r) => `${r.kind}-${r.en}`)).size === rows.length);
-  }
-
-  // 全量：未译行只允许出现在没有中文来源的地方，不能凭空造出中文
-  let totalRows = 0;
-  let missingRows = 0;
-  for (const it of data.items) {
-    const rows = transRows(null, it);
-    totalRows += rows.length;
-    missingRows += rows.filter((r) => r.missing).length;
-  }
-  check(
-    '物品侧未译行只来自确实没有中文的字段',
-    missingRows <= totalRows,
-    `${totalRows - missingRows}/${totalRows} 行有中文`,
-  );
+  console.log('\n[3] 详情抽屉不再有中英对照表');
+  const drawerSrc =
+    bodies.get(path.join(ROOT, 'src', 'features', 'relics', 'components', 'DetailDrawer.vue')) ?? '';
+  check('抽屉里没有对照表实现', !/TransRow|transRows|transStats|trtable/.test(drawerSrc));
+  const cssSrc = bodies.get(path.join(ROOT, 'src', 'style.css')) ?? '';
+  check('样式里没有对照表规则', !/\.trtable|\.trkind|\.trcn|\.tren|\.trnone|\.trnote/.test(cssSrc));
+  check('抽屉仍有掉落段（含每项数量控件）', /掉落（/.test(drawerSrc) && /OwnStep/.test(drawerSrc));
+  check('Ctrl+单击复制英文原名仍在', /data-copy-en/.test(drawerSrc));
 
   console.log('\n[4] 档位单词不许出现在界面上（Lith / Meso / Neo / Axi）');
   {

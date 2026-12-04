@@ -112,71 +112,6 @@ function relicLabel(name: string): string {
   return relicIndex.value.get(name)?.nameCN ?? dRelic(name);
 }
 
-/**
- * 中英对照表：全站界面只显示中文，想核对英文原名时看这里。
- *
- * 数据来源就是页面已有的字段，不需要额外请求：
- *  - 物品 / 部件：`itemCN` ↔ `item`、`partCN` ↔ `part`
- *  - 地图 / 任务类型：`planetCN` ↔ `planet`、`typeCN` ↔ `type`
- *  - 遗物名：官方没有中文译名（names.json 里没有 "Lith A1" 这类条目），
- *    所以这一行的中文列会空着，按"未译"标出来，而不是硬编一个译名。
- *  - 分类（战甲 / 主武器…）本来就是中文维度，没有英文原文，不放进对照表。
- */
-interface TransRow {
-  kind: string;
-  cn: string;
-  en: string;
-  /** 中文名是否缺失（缺失时高亮为"未译"，绝不推导译文） */
-  missing: boolean;
-}
-
-const transRows = computed<TransRow[]>(() => {
-  const rows: TransRow[] = [];
-  // 去重：同一地图、同一任务类型只列一行
-  const seen = new Set<string>();
-  /**
-   * @param translated 是否属于「数据驱动、查不到就必须标未译」的词条
-   *
-   * 档位（古纪/前纪/中纪/后纪/安魂）是界面固定词表（`TIER_CN`），
-   * 原文本身就是英文（Lith/Meso/Neo/Axi/Requiem），所以它们在对照表里
-   * 始终算有中文，不该被标成「未译」。
-   */
-  const push = (
-    kind: string,
-    en: string,
-    cn: string | null | undefined,
-    translated = true,
-  ): void => {
-    const key = `${kind}\u0000${en}`;
-    if (seen.has(key)) return;
-    seen.add(key);
-    const zh = (cn ?? '').trim();
-    rows.push({ kind, cn: zh, en, missing: translated && !zh });
-  };
-
-  const r = relic.value;
-  if (r) {
-    push('档位', r.tier, r.tierCN || TIER_CN[r.tier], false);
-    for (const loc of r.locations) {
-      push('地图', loc.planet, loc.planetCN);
-      if (loc.type) push('任务类型', loc.type, loc.typeCN);
-    }
-  }
-
-  const it = item.value;
-  if (it) {
-    push('物品', it.item, it.itemCN);
-    for (const p of it.parts) push('部件', p.part, p.partCN);
-  }
-
-  return rows;
-});
-
-/** 真正有中文（且和英文不同）的行数，用于标题提示 */
-const transStats = computed(() => {
-  const all = transRows.value;
-  return { total: all.length, done: all.filter((x) => !x.missing).length };
-});
 </script>
 
 <template>
@@ -306,41 +241,6 @@ const transStats = computed(() => {
         </div>
       </template>
 
-      <!-- ================= 中英对照（两个分支共用） ================= -->
-      <div v-if="transRows.length" class="dsec">
-        <h3>
-          中英对照
-          <span class="muted transtat">{{ transStats.done }}/{{ transStats.total }} 条有中文名</span>
-        </h3>
-        <table class="trtable">
-          <thead>
-            <tr>
-              <th>类型</th>
-              <th>中文</th>
-              <th>英文原名</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="row in transRows" :key="`${row.kind}-${row.en}`">
-              <td class="trkind">{{ row.kind }}</td>
-              <td
-                v-if="!row.missing"
-                class="trcn"
-                :data-copy="row.cn"
-                :data-copy-en="row.en"
-                title="单击复制中文 · Ctrl+单击复制英文"
-              >
-                {{ row.cn }}
-              </td>
-              <td v-else class="trnone" title="灰机词库与该物品的对照表里都没有中文名，按规则留空而不是自己编">未译</td>
-              <td class="tren" :data-copy="row.en" title="单击复制英文原名">{{ row.en }}</td>
-            </tr>
-          </tbody>
-        </table>
-        <p class="trnote">
-          物品、部件、地图、任务类型的中文名只取灰机 UserDict / DictCY 里确实存在的条目，查不到就标「未译」，不推导、不拼接、不用国服译名。档位（古纪 / 前纪 / 中纪 / 后纪 / 安魂）是界面固定词表，直接给出。
-        </p>
-      </div>
     </div>
   </aside>
 </template>

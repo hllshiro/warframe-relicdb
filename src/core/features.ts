@@ -37,7 +37,7 @@ export const FEATURES: FeatureDefinition[] = [
   {
     id: 'relics',
     title: '遗物数据库',
-    description: 'Warframe 遗物、掉落物与出处，中英对照、多维筛选',
+    description: 'Warframe 遗物、掉落物与出处，多维筛选',
     routes: [
       {
         name: 'relics',
