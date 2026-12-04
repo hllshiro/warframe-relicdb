@@ -93,6 +93,8 @@ type Options struct {
 	// data/raw、../data/raw、../../data/raw。探测不到就跳过该项（打印 SKIP，
 	// 不计失败）：发行版被复制到别处运行时环境就没有这份缓存。
 	RawDir string
+	// Changelog 是编进程序的 CHANGELOG.md 原文；为空说明内嵌漏了，对应检查项判失败。
+	Changelog string
 }
 
 // 检查项名字固定成常量：报告与 app-check 都按名字对齐。
@@ -106,6 +108,8 @@ const (
 	checkOwnsSet     = "IPC API.SetOwn 写入后 API.Owns 可读"
 	checkOwnsPersist = "已拥有重启后仍在"
 	checkOwnsBackup  = "owns.json 损坏时从 .bak 恢复"
+
+	checkChangelog = "更新日志已内嵌（每个版本首次打开时要弹）"
 )
 
 // Run 跑完全部检查项并返回失败数（0 表示全过）。它不建窗口。
@@ -114,6 +118,7 @@ func Run(opts Options) int {
 	checkIPC(c, opts.Data)
 	runSyncCheck(c, opts.TempDir, opts.Data, opts.RawDir)
 	checkOwns(c, opts.TempDir)
+	checkChangelogEmbed(c, opts.Changelog)
 	c.Report(os.Stdout)
 	return c.Fail
 }
@@ -355,4 +360,54 @@ func checkOwns(c *Checker, tmpDir string) {
 	}
 	n := recovered.Snapshot().Counts["Ash Prime|Blueprint"]
 	c.Check(checkOwnsBackup, n == 1, fmt.Sprintf("从 .bak 恢复 count=%d", n))
+}
+
+// checkChangelogEmbed 确认 CHANGELOG.md 真的被编进了程序、且能被前端解析出至少一个
+// 版本号。
+//
+// 这条不是冗余：装好的 exe 边上没有 CHANGELOG.md，内嵌那份读不到就等于「每个版本
+// 首次打开弹更新日志」这个功能整体失效，而且它只在 main.go 的 go:embed 与调用链
+// 上出错时才失效——那正是重构后最容易漏的一环。
+func checkChangelogEmbed(c *Checker, md string) {
+	if strings.TrimSpace(md) == "" {
+		c.Check(checkChangelog, false, "内嵌 CHANGELOG.md 缺失或为空（main.go 的 go:embed 与 selftest.Options.Changelog 是否都没传？）")
+		return
+	}
+	// 按行判断，不靠 "\n## " 这种前导换行：文件可能第一行就是版本段。
+	hasSection := false
+	for _, line := range strings.Split(md, "\n") {
+		if strings.HasPrefix(line, "### ") {
+			hasSection = true
+			break
+		}
+	}
+	if !hasSection {
+		c.Check(checkChangelog, false, "内嵌 CHANGELOG.md 里没有 `### 小节`（弹窗会渲染成空列表）")
+		return
+	}
+	// 只认第一段 `## ` 后面的版本号形状，与前端 parseChangelog 的口径一致。
+	version := ""
+	sections := 0
+	for _, line := range strings.Split(md, "\n") {
+		if strings.HasPrefix(line, "### ") {
+			sections++
+		}
+		if version != "" || !strings.HasPrefix(line, "## ") {
+			continue
+		}
+		head := strings.TrimSpace(strings.TrimPrefix(line, "## "))
+		head = strings.TrimPrefix(head, "[")
+		if i := strings.IndexAny(head, "] "); i > 0 {
+			head = head[:i]
+		}
+		if head == "Unreleased" {
+			continue
+		}
+		version = head
+	}
+	if version == "" {
+		c.Check(checkChangelog, false, "内嵌 CHANGELOG.md 里找不到可显示的版本号（只有 Unreleased？）")
+		return
+	}
+	c.Check(checkChangelog, true, fmt.Sprintf("最新版本 v%s，共 %d 个小节", version, sections))
 }

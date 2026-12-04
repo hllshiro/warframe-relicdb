@@ -9,6 +9,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import type { AppInfo, DatasetStatusResponse, SyncProgress, SyncResult } from '@shared/types.ts';
 import { call, on } from '@/core/bridge.ts';
+import { openChangelog } from '@/core/changelog.ts';
 import {
   clearOwns,
   dismissRecovered,
@@ -29,6 +30,11 @@ import {
   ownedItemCount,
   refreshStatus,
 } from '../relics/store.ts';
+
+/** 「关于」区的「重新查看更新日志」：和启动时自动弹的是同一个弹窗。 */
+function showChangelog(): void {
+  void openChangelog();
+}
 
 const info = ref<AppInfo | null>(null);
 const dataStatus = ref<DatasetStatusResponse | null>(null);
@@ -361,6 +367,11 @@ function formatBytes(n: number): string {
             <span class="k">用户数据目录</span>
             <span class="v">{{ info?.dataPath || '不可用' }}</span>
           </div>
+          <p class="set-note">
+            每个版本第一次打开时会自动弹出更新日志。<button class="set-link" @click="showChangelog">
+              重新查看更新日志
+            </button>
+          </p>
         </section>
 
         <p class="set-note set-foot">数据来自 Warframe 中文 wiki，仅用于本地查询。</p>

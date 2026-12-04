@@ -131,6 +131,8 @@ type API struct {
 	rawDir string
 	// version 是「关于」区显示的版本号，main 里由 -ldflags 注入。
 	version string
+	// changelog 是编译进程序的 CHANGELOG.md 原文，见 WithChangelog。
+	changelog string
 	// syncMu 串行化同步与中文名导入：两条流程都会写 data/ 下的文件、还会各自
 	// 让 Store 重新加载，交错执行会互相覆盖或读到半成品。
 	syncMu sync.Mutex

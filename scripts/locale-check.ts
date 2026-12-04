@@ -449,6 +449,97 @@ async function main(): Promise<void> {
     check('空格由管线统一补齐（spacedCN）', /func spacedCN\(/.test(pipelineSrc) && /spacedCN\(/.test(pipelineSrc));
   }
 
+
+  console.log('\n[11] 更新日志（每个版本首次打开时弹出）');
+  {
+    const clPath = path.join(ROOT, 'src', 'core', 'changelog.ts');
+    const modalPath = path.join(ROOT, 'src', 'components', 'ChangelogModal.vue');
+    const readIf = async (p: string): Promise<string> => (existsSync(p) ? readFile(p, 'utf8') : '');
+    check('changelog.ts 与 ChangelogModal.vue 存在', existsSync(clPath) && existsSync(modalPath));
+
+    const clSrc = await readIf(clPath);
+    const modalSrc = await readIf(modalPath);
+    const appSrc = await readIf(path.join(ROOT, 'src', 'App.vue'));
+    const mainSrc = await readIf(path.join(ROOT, 'main.go'));
+    const apiSrc = await readIf(path.join(ROOT, 'internal', 'app', 'changelog.go'));
+
+    // CHANGELOG.md 必须真的编进程序：装好的 exe 边上没有这个文件
+    check('main.go 内嵌 CHANGELOG.md 并交给 API', /go:embed CHANGELOG\.md/.test(mainSrc) && /WithChangelog\(/.test(mainSrc));
+    check('Go 提供 API.Changelog / API.UiState / MarkVersionSeen', /func \(a \*API\) Changelog\(\)/.test(apiSrc) && /func \(a \*API\) UiState\(\)/.test(apiSrc) && /func \(a \*API\) MarkVersionSeen\(\)/.test(apiSrc));
+    // 「首次打开」的记账必须落在用户目录的文件里：放 localStorage 会因 origin 不同各记各的
+    check('已读版本写在用户目录的 ui-state.json（不是 localStorage）', /ui-state\.json/.test(apiSrc) && !/localStorage/.test(clSrc));
+
+    check('App.vue 挂载弹窗并调用 maybeShowChangelog', /<ChangelogModal \/>/.test(appSrc) && /maybeShowChangelog\(\)/.test(appSrc));
+    check('同一版本只弹一次，弹完记已读', /state\.lastSeenVersion === info\.version/.test(clSrc) && /MarkVersionSeen/.test(clSrc));
+    check('读不到日志时只提示不抛错', /changelogError/.test(clSrc) && /API\.Changelog/.test(clSrc));
+    check('弹窗白名单渲染、没有 v-html、Esc 可关', !/v-html/.test(modalSrc) && /'Escape'/.test(modalSrc) && /closeChangelog/.test(modalSrc));
+    check('设置页可以重新打开更新日志', /openChangelog/.test(await readIf(path.join(ROOT, 'src', 'features', 'settings', 'SettingsFeature.vue'))));
+
+    // 用真模块验解析（纯函数，不碰 DOM）。动态路径 + new Function 绕开 tsc 静态分析。
+    type ChangelogEntry = { version: string; date: string; summary: string; sections: Array<{ title: string; items: Array<{ text: string; children: string[] }> }> };
+    const load = new Function('p', 'return import(p)') as (p: string) => Promise<{
+      parseChangelog: (md: string) => ChangelogEntry[];
+      parseInline: (text: string) => Array<{ kind: string; text: string; href?: string }>;
+    }>;
+    const mod = await load(pathToFileURL(clPath).href);
+
+    const sample = [
+      '# Changelog',
+      '',
+      '规则说明段落（在第一个版本之前，应被忽略）',
+      '',
+      '## [Unreleased]',
+      '',
+      '- 这条不该出现',
+      '',
+      '## [9.9.9] - 2026-01-01',
+      '',
+      '这是一句版本摘要。',
+      '',
+      '### 新增',
+      '',
+      '- **加粗开头**：正文里有 `代码` 和 [链接](https://example.com/x)，',
+      '  折行继续写。',
+      '  - 子条目一',
+      '  - 子条目二',
+      '- 第二条',
+      '',
+      '### 修复',
+      '',
+      '- 只此一条',
+      '',
+      '---',
+      '',
+      '## [9.9.8] - 2025-12-31',
+      '',
+      '### 变更',
+      '',
+      '- 旧版本一条',
+    ].join('\n');
+    const parsed = mod.parseChangelog(sample);
+    check('版本按出现顺序排列、跳过 Unreleased', parsed.map((e) => e.version).join(',') === '9.9.9,9.9.8', parsed.map((e) => e.version).join(','));
+
+    const first = parsed[0];
+    check('版本日期与摘要解析正确', first?.date === '2026-01-01' && first.summary === '这是一句版本摘要。', `${first?.date} / ${first?.summary}`);
+    check('小节与条目数正确', first?.sections.length === 2 && first.sections[0]?.items.length === 2, JSON.stringify(first?.sections.map((s) => [s.title, s.items.length])));
+
+    const item0 = first?.sections[0]?.items[0];
+    check(
+      '折行续写拼回同一条目',
+      item0?.text === '**加粗开头**：正文里有 `代码` 和 [链接](https://example.com/x)，折行继续写。',
+      item0?.text ?? '',
+    );
+    check('子条目挂到上一条，且不吞后续条目', item0?.children.length === 2 && item0.children[1] === '子条目二' && first.sections[0]?.items[1]?.text === '第二条' && first.sections[0].items[1].children.length === 0);
+
+    const inline = mod.parseInline('**粗** 和 `码` 与 [名](https://a.b/c) 尾');
+    check(
+      '行内语法解析为 文本/粗体/代码/链接',
+      inline.map((s) => s.kind).join(',') === 'bold,text,code,text,link,text' && inline.find((s) => s.kind === 'link')?.href === 'https://a.b/c',
+      inline.map((s) => `${s.kind}:${s.text}`).join('|'),
+    );
+    check('没有语法时原样返回一段文本', JSON.stringify(mod.parseInline('纯文本')) === JSON.stringify([{ kind: 'text', text: '纯文本' }]));
+  }
+
   console.log(`\n结果：${pass} 通过 / ${fail} 失败`);
   if (fail > 0) process.exitCode = 1;
 }

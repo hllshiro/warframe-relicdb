@@ -64,7 +64,7 @@ node scripts/app-check.ts                    # 自动挑最新 exe 跑 --selftes
 ```powershell
 pnpm typecheck       # vue-tsc（前端）+ tsc（scripts / shared）
 pnpm smoke           # 冒烟测试：数据契约 + 中文名策略 + facets + 版本索引 + 分类排序（30 项）
-pnpm check:locale    # 中文-only / 点击复制 / 页内查找 / 中英空格 / 旧架构不得回来（77 项）
+pnpm check:locale    # 中文-only / 点击复制 / 页内查找 / 中英空格 / 更新日志 / 旧架构不得回来（93 项）
 pnpm check:versions  # 按版本视图的分类顺序核对（59/59 个 tab）
 . scripts\go-env.ps1; go vet ./...; go test ./...    # Go 静态检查 + 单元/黄金测试（6 个包）
 ```
@@ -143,7 +143,7 @@ pnpm 不可用时（本机是 Volta error）直接跑脚本，效果一致：`no
 node scripts/build-local.ts                      # 先出 dist/（main.go 有 //go:embed all:dist）
 node scripts/build-app.mjs                       # 生成 Windows 图标/版本资源 + 编译 → release/WarframeRelicDB-v<版本>.exe
 release\WarframeRelicDB-v2.0.2.exe --version     # 打印注入的发版号
-release\WarframeRelicDB-v2.0.2.exe --selftest    # 无界面自检，7 项，末行 RESULT OK pass=7 fail=0 skip=0
+release\WarframeRelicDB-v2.0.2.exe --selftest    # 无界面自检，8 项，末行 RESULT OK pass=8 fail=0 skip=0
 ```
 
 > 需要 WebView2 Runtime（Windows 11 自带；Windows 10 及更早的系统要先装
@@ -158,7 +158,7 @@ release\WarframeRelicDB-v2.0.2.exe --selftest    # 无界面自检，7 项，末
 `FileVersion`（v2.0.2 起由 `go-winres` 写进 PE 资源）、`--version`、`--selftest` 与设置页「关于」里。
 
 `--selftest` 不建窗口、不碰真实用户目录（需要落盘的检查项各自在 `os.TempDir()` 下建临时
-目录、跑完即删），7 项检查覆盖内嵌
+目录、跑完即删），8 项检查覆盖内嵌
 数据集/状态/版本索引、用 `data/raw/` 离线重跑一次遗物同步（条目数不减、`Revision` +1、中文名仍在、
 内嵌字节不变）、`owns.json` 的写入/重启/损坏恢复。找不到 `data/raw` 时同步那项输出 `SKIP`
 （`RESULT OK pass=6 fail=0 skip=1`），不算失败。
@@ -213,7 +213,7 @@ warframe-wiki/
 │  ├─ dataset/              # 内嵌 vs 用户目录数据的读取、状态与 Golden 解析
 │  ├─ owns/                 # 已拥有存储（原子写 + .bak + 损坏留档）
 │  ├─ pipeline/             # 三条数据管线 + Lua 解析 + wiki 模块抓取 + 黄金测试
-│  └─ selftest/             # --selftest 的 7 项检查
+│  └─ selftest/             # --selftest 的 8 项检查
 ├─ index.html               # Vite 入口
 ├─ vite.config.ts           # 别名 @ → src、@shared → shared；端口 4173 只服务前端开发
 ├─ tsconfig*.json           # app(DOM) / node(scripts 与 shared) 两套配置
@@ -247,7 +247,7 @@ warframe-wiki/
 │  ├─ gen-icon.ps1          # 画 resources/icon.ico（System.Drawing，7 个尺寸）
 │  ├─ app-check.ts          # 自动挑 release/ 里最新 exe 跑 --selftest
 │  ├─ smoke-test.ts         # 冒烟测试（30 项）
-│  ├─ locale-check.ts       # 中文-only / 点击复制 / 页内查找 / 中英空格 / 旧架构（77 项）
+│  ├─ locale-check.ts       # 中文-only / 点击复制 / 页内查找 / 中英空格 / 更新日志 / 旧架构（93 项）
 │  ├─ render-check.ts       # 按版本视图的分类顺序核对（59 个 tab）
 │  ├─ release.ts            # ★ 发版：校验 version + CHANGELOG → 提交 → 打 tag
 │  ├─ setup-go.mjs          # 下载仓库内 Go 工具链到 .tools/

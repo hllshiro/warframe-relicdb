@@ -32,6 +32,12 @@ var distFS embed.FS
 //go:embed data/relics.json data/versions.json data/names.json
 var embedDataFS embed.FS
 
+// changelogFS 把 CHANGELOG.md 也编进程序：装好的 exe 边上没有这个文件，
+// 「每个版本首次打开时显示更新日志」只能靠内嵌的那一份。
+//
+//go:embed CHANGELOG.md
+var changelogFS embed.FS
+
 var (
 	showVersion = flag.Bool("version", false, "打印版本号后退出")
 	runSelftest = flag.Bool("selftest", false, "跑自检，不开窗口")
@@ -47,13 +53,22 @@ func main() {
 		log.Fatalf("内嵌数据缺失：%v", err)
 	}
 
+	// 更新日志也要编进来一起验：装好的 exe 边上没有 CHANGELOG.md，内嵌那份
+	// 读不到就等于这个功能整体失效。读失败只记日志，自检里会判失败。
+	changelogText := ""
+	if raw, err := changelogFS.ReadFile("CHANGELOG.md"); err != nil {
+		log.Printf("读内嵌 CHANGELOG.md 失败（%v）；这次启动没有更新日志", err)
+	} else {
+		changelogText = string(raw)
+	}
+
 	if *showVersion {
 		fmt.Println(appVersion)
 		return
 	}
 	if *runSelftest {
 		// 自检不建窗口、不写用户目录，所以数据只从内嵌副本读。
-		os.Exit(selftest.Run(selftest.Options{TempDir: os.TempDir(), Data: dataFS}))
+		os.Exit(selftest.Run(selftest.Options{TempDir: os.TempDir(), Data: dataFS, Changelog: changelogText}))
 	}
 
 	// 必须在 WhenReady 之前设置：MyGo 用它决定用户数据目录的名字。
@@ -88,7 +103,7 @@ func main() {
 		ow = nil
 	}
 	// 服务名由类型名生成：*app.API → "API"，于是前端调 API.Dataset / API.Status / API.Versions。
-	mygo.Bind(app.NewAPI(ds, ow, app.WithVersion(appVersion)))
+	mygo.Bind(app.NewAPI(ds, ow, app.WithVersion(appVersion), app.WithChangelog(changelogText)))
 
 	mygo.App.WhenReady(func() {
 		// 缺 WebView2 Runtime 时 NewWindow 会 panic；而产物是 -H=windowsgui，

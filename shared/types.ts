@@ -232,6 +232,17 @@ export interface AppInfo {
   namesSource: 'user' | 'embedded' | 'none';
 }
 
+/**
+ * API.UiState 的返回（与 Go 的 app.UiState 同形）。
+ *
+ * 只记跨启动的界面小事，存在用户数据目录的 `ui-state.json`：不能放 localStorage，
+ * 因为开发态 devUrl 与构建后的 mygo:// 是不同 origin，会各记各的。
+ */
+export interface UiState {
+  /** 上次启动时弹过更新日志的版本号；空串表示还没记过（等同于首次启动） */
+  lastSeenVersion: string;
+}
+
 /* ---------------- Prime 物品发布版本 ---------------- */
 
 export interface ItemVersionEntry {
