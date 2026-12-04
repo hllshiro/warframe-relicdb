@@ -24,6 +24,23 @@ v2.0.0–v2.4.0 的产物名是 `WarframeRelicDB-v<版本>.exe`，v1.2.x 及更�
 
 ---
 
+## [2.5.2] - 2026-12-05
+
+修应用内更新的下载超时：`http.Client.Timeout` 覆盖整个响应体读取，10 秒必然掐断十几 MB 的下载。
+
+### 修复
+
+- **下载不再被整体超时掐断**：`internal/updater/updater.go` 新增 `(*Client) Downloader()`，返回不设整体 `Timeout` 的客户端（只保留分段超时：TLS 握手 20s、等响应头 60s、`ExpectContinue` 5s，Transport 由 `http.DefaultTransport` 克隆以保留环境代理）；`Latest()` 仍用 10 秒的 `(*Client).HTTP`。`internal/app/update.go` 的下载从 `updateHTTPClient()` 改走 `downloadHTTPClient()`（并删掉前者）。
+- **下载中断的报错带进度**：`internal/updater/apply.go` 新增 `downloadInterrupt(err, written, total)` 与 `humanBytes`，把 `io.Copy` 的中断翻译成「下载超时（已写入 4.7 MB / 共 15.8 MB）。网络太慢或连接被中断……」/「下载被取消（已写入 …）」/「下载中断（已写入 …）」；`Sync`/`Close` 失败也带上已写入字节数；大小不符的提示从裸字节数改成 MB。
+- 测试：`TestDownloaderIgnoresSlowPeer`（慢对端分四批共约 320ms：40ms 整体超时的客户端必失败且错误里含「超时」、`Downloader()` 能下完且字节数正确、失败不留正式文件）、`TestDownloadInterruptReportsProgress`（`Hijacker` 半途断开：错误里必须含「已写入」，不留正式文件）。
+- `scripts/locale-check.ts` 第 [12] 组加 3 条守卫：下载走 `(*Client) Downloader()` 且应用层调 `downloadHTTPClient()`、查询与下载两套超时不可合并（`apiTimeout` 只给 API 客户端）、`downloadInterrupt` 存在且报错含「已写入」。总数 105 → 108。
+
+### 变更
+
+- `references/05-应用与构建.md` 新增「更新的两个超时（别合并）」表格，写清两个客户端各自的时间预算与那个经典报错的出处。
+
+---
+
 ## [2.5.1] - 2026-12-04
 
 部件名复制补上物品前缀；应用内的更新日志改成用户视角。
