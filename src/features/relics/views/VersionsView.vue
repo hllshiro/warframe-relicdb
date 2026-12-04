@@ -5,7 +5,7 @@
  */
 import { computed, onMounted, ref, watch } from 'vue';
 import { RARITY_CN, TIER_CN } from '@shared/constants.ts';
-import { dItem, dRelic } from '@/core/format.ts';
+import { dItem, dRelic, partCopyCN, partCopyEN } from '@/core/format.ts';
 import { ownCount, ownedEntryCount, partFilled } from '@/core/owns.ts';
 import { rarityClass } from '@/components/cells.ts';
 import OwnStep from '@/components/OwnStep.ts';
@@ -165,12 +165,17 @@ onMounted(() => {
                     <OwnStep
                       :count="ownCount(it.item, p.part)"
                       :filled="partFilled(it.item, p.part)"
-                      :label="p.partCN"
+                      :label="partCopyCN(it.item, it.itemCN, p.partCN)"
                       @minus="bumpOwnCount(it.item, p.part, -1)"
                       @plus="bumpOwnCount(it.item, p.part, 1)"
                     />
                   </td>
-                  <td class="vp-name" :data-copy="p.partCN" :data-copy-en="p.part" title="单击复制">
+                  <td
+          class="vp-name"
+          :data-copy="partCopyCN(it.item, it.itemCN, p.partCN)"
+          :data-copy-en="partCopyEN(it.item, p.part, p.full)"
+          title="单击复制"
+        >
                     {{ p.partCN }}
                   </td>
                   <td class="vp-rar">

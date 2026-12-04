@@ -14,7 +14,7 @@ import {
   ownStepper,
   relicChip,
 } from '@/components/cells.ts';
-import { dItem, dRelic } from '@/core/format.ts';
+import { dItem, dRelic, partCopyCN, partCopyEN } from '@/core/format.ts';
 import { itemOwned, ownCount, partFilled } from '@/core/owns.ts';
 import { RARITY_CN } from '@shared/constants.ts';
 import {
@@ -119,7 +119,15 @@ export const partColumns: Array<Column<PartRow>> = [
     key: 'part',
     label: '部件',
     sortable: true,
-    cell: (p) => h('span', { 'data-copy': p.partCN, 'data-copy-en': p.part }, p.partCN),
+    cell: (p) =>
+      h(
+        'span',
+        {
+          'data-copy': partCopyCN(p.item, p.itemCN, p.partCN),
+          'data-copy-en': partCopyEN(p.item, p.part, p.full),
+        },
+        p.partCN,
+      ),
   },
   {
     key: 'category',
@@ -141,7 +149,7 @@ export const partColumns: Array<Column<PartRow>> = [
       ownStepper({
         count: ownCount(p.item, p.part),
         filled: partFilled(p.item, p.part),
-        label: `${dItem(p.item, p.itemCN)} ${p.partCN}`,
+        label: partCopyCN(p.item, p.itemCN, p.partCN),
         onMinus: () => bumpOwnCount(p.item, p.part, -1),
         onPlus: () => bumpOwnCount(p.item, p.part, 1),
       }),

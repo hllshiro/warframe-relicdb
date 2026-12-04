@@ -4,7 +4,7 @@
  * 只显示当前这一个（不记浏览历史，跳过去就是跳过去）。
  */
 import { computed } from 'vue';
-import { dItem, dRelic } from '@/core/format.ts';
+import { dItem, dRelic, partCopyCN, partCopyEN } from '@/core/format.ts';
 import { itemOwned, ownCount, partFilled } from '@/core/owns.ts';
 import { RARITY_CN, TIER_CN } from '@shared/constants.ts';
 import type { Rarity, RelicDrop, RelicLocation } from '@shared/types.ts';
@@ -219,13 +219,19 @@ function relicLabel(name: string): string {
             <span class="muted transtat">{{ ownedText }}</span>
           </h3>
           <div v-for="(p, idx) in item.parts" :key="`${p.part}-${idx}`" class="drow">
-            <span class="k" :data-copy="p.partCN" :data-copy-en="p.part" title="单击复制中文 · Ctrl+单击复制英文">{{ p.partCN }}</span>
+            <span
+              class="k"
+              :data-copy="partCopyCN(item.item, item.itemCN, p.partCN)"
+              :data-copy-en="partCopyEN(item.item, p.part, p.full)"
+              title="单击复制中文 · Ctrl+单击复制英文"
+              >{{ p.partCN }}</span
+            >
             <span class="v">
               <span class="owncell">
                 <OwnStep
                   :count="ownCount(item.item, p.part)"
                   :filled="partFilled(item.item, p.part)"
-                  :label="`${dItem(item.item, item.itemCN)} ${p.partCN}`"
+                  :label="partCopyCN(item.item, item.itemCN, p.partCN)"
                   @minus="bumpOwnCount(item.item, p.part, -1)"
                   @plus="bumpOwnCount(item.item, p.part, 1)"
                 />

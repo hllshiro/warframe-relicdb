@@ -42,6 +42,25 @@ export const dType = (type: string, typeCN: string | null): string => dName(type
  * 没有中文档位的（`Vanguard C1`）原样返回。
  * 输入可以是英文原始名，也可以已经是中文名（幂等）。
  */
+/**
+ * 部件复制出来的中文全名：物品中文名 + 一个空格 + 部件中文名。
+ * 只复制部件名（「刀刃」）会丢掉它属于谁，粘出去没法看；物品名走 dItem，
+ * 所以未译物品会退化成英文名，与界面上显示的一致。
+ */
+export function partCopyCN(item: string, itemCN: string | null, partCN: string): string {
+  const label = dItem(item, itemCN);
+  const part = (partCN ?? '').trim();
+  return part ? `${label} ${part}` : label;
+}
+
+/** 部件复制出来的英文全名（没有 full 时用「物品名 + 空格 + 部件名」兜底）。 */
+export function partCopyEN(item: string, part: string, full: string): string {
+  const name = (part ?? '').trim();
+  if (!name) return item;
+  const whole = (full ?? '').trim();
+  return whole || `${item} ${name}`;
+}
+
 export function dRelic(name: string): string {
   const head = name.split(' ')[0] ?? '';
   const cn = TIER_CN[head];
