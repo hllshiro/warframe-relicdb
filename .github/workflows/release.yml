@@ -29,18 +29,19 @@ jobs:
         with:
           fetch-depth: 0 # release-gh.mjs 要读 tag 与提交，浅克隆会让它判空
 
-      - uses: pnpm/action-setup@v4
-        with:
-          version: 9
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-          cache: pnpm
       # go.mod 要求 1.27.3（mygo v0.11.1 自己也是这个下限）
       - uses: actions/setup-go@v5
         with:
           go-version: "1.27.3"
           cache: true
+
+      # 不用 pnpm/action-setup：它的 self-installer 在 windows-latest 上会撞
+      # `ENOENT: mkdir '\\?'` 而失败（v4 的已知问题）。走 npm 装同一个 pnpm 更稳。
+      - name: 安装 pnpm
+        run: npm install -g pnpm@9
 
       - name: 安装依赖
         run: pnpm install --frozen-lockfile
