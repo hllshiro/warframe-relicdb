@@ -9,9 +9,11 @@
  *   node scripts/build-app.mjs --skip-web      # 跳过前端（dist/ 已是最新时）
  *   node scripts/build-app.mjs --out release   # 换输出目录（默认 release）
  *
- * 为什么自己设环境：Go 工具链装在仓库内的 .tools/go（不在 PATH 里），缓存也一律放进
- * .tools/，避免写到 %USERPROFILE% 被沙箱拒绝。所以本脚本不假设调用者先
- * `. scripts/go-env.ps1`，环境变量全部自己设（与 scripts/go-env.ps1 保持一致）。
+ * 为什么自己设环境：本地沙箱下 Go 工具链装在仓库内的 .tools/go（不在 PATH 里），缓存也
+ * 一律放进 .tools/，避免写到 %USERPROFILE% 被沙箱拒绝；CI 里则直接用 setup-go 放进
+ * PATH 的那份 go。所以本脚本不假设调用者先 `. scripts/go-env.ps1`，两种环境的变量都自己算。
+ * 判据是「工具链实际在哪」（.tools/go 是否存在 / PATH 上有没有 go），不看 GOROOT ——
+ * setup-go 并不保证导出它。
  *
  * 版本号唯一来源：仓库根 version.json 的 version 字段，
  * 用 -ldflags "-X main.appVersion=..." 注入 main.appVersion。
@@ -26,23 +28,31 @@ import { fileURLToPath } from 'node:url';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const VERSION_FILE = join(ROOT, 'version.json');
 const TOOLS = join(ROOT, '.tools');
-// CI（actions/setup-go）已经装好 Go 并设了 GOROOT；本地沙箱里没有，工具链在
-// .tools/go（见 scripts/setup-go.mjs）。两种情形都要能构建：有现成的就用现成的，
-// 不去碰 .tools 里可能不存在的路径。
-const EXTERNAL_GO = Boolean(process.env.GOROOT);
-const LOCAL_GOROOT = join(TOOLS, 'go');
-const GOPATH = process.env.GOPATH || join(TOOLS, 'gopath');
-const GO_EXE = EXTERNAL_GO
-  ? process.platform === 'win32'
-    ? 'go.exe'
-    : 'go'
-  : join(LOCAL_GOROOT, 'bin', process.platform === 'win32' ? 'go.exe' : 'go');
 
-/** Go 工具链环境：不依赖调用者的 shell 配置，也不会写到用户目录 */
-const ENV = EXTERNAL_GO
-  ? // CI：GOROOT/GOPATH 由 setup-go 给好，原样继承，只补 cgo 开关。
-    { ...process.env, CGO_ENABLED: '0' }
-  : {
+function goExeName() {
+  return process.platform === 'win32' ? 'go.exe' : 'go';
+}
+
+/** `.tools/go/bin/go` 存在就用它（本地沙箱下的默认形态） */
+const LOCAL_GOROOT = join(TOOLS, 'go');
+const LOCAL_GO = join(LOCAL_GOROOT, 'bin', goExeName());
+
+/** PATH 上有没有可用的 go —— CI 里由 actions/setup-go 装好 */
+function probePathGo() {
+  const result = spawnSync(goExeName(), ['version'], { stdio: 'ignore' });
+  return !result.error && result.status === 0;
+}
+
+// 两种环境都要能构建，判据只看「工具链实际在哪」：
+//  - 本地：`node scripts/setup-go.mjs` 把 Go 装在 .tools/go，PATH 里没有；
+//  - CI：setup-go 把 go 放进 PATH（GOROOT 未必被导出，不能拿它当判据）。
+const USE_LOCAL_GO = existsSync(LOCAL_GO);
+const GO_EXE = USE_LOCAL_GO ? LOCAL_GO : goExeName();
+const GOPATH = process.env.GOPATH || join(TOOLS, 'gopath');
+
+/** Go 工具链环境：本地不依赖调用者的 shell 配置，也不会写到用户目录 */
+const ENV = USE_LOCAL_GO
+  ? {
       ...process.env,
       GOROOT: LOCAL_GOROOT,
       GOPATH,
@@ -58,6 +68,13 @@ const ENV = EXTERNAL_GO
       GOPROXY: process.env.GOPROXY || 'https://goproxy.cn,https://proxy.golang.org,direct',
       // 把工具链的 bin 前置，`go` 与它拉起的工具都能找到
       PATH: [join(LOCAL_GOROOT, 'bin'), process.env.PATH ?? ''].filter(Boolean).join(delimiter),
+    }
+  : // CI：setup-go 的环境原样继承，只把 GOPATH/bin（go-winres 装在这）前置。
+    {
+      ...process.env,
+      GOPATH,
+      CGO_ENABLED: '0',
+      PATH: [join(GOPATH, 'bin'), process.env.PATH ?? ''].filter(Boolean).join(delimiter),
     };
 
 /** 读仓库根 version.json 的 version 字段 */
@@ -106,9 +123,16 @@ function main() {
 
   // ── 2. 读版本号 + 检查工具链 ──────────────────────────────────────────────
   const version = readVersion();
-  // CI 里 go 由 setup-go 放进 PATH；本地则必须是 .tools/go 下那份。
-  if (!EXTERNAL_GO && !existsSync(GO_EXE)) {
-    throw new Error(`找不到 Go 工具链：${GO_EXE}。先运行：node scripts/setup-go.mjs`);
+  // 本地：.tools/go 必须存在；CI：PATH 上必须有 go。
+  if (!USE_LOCAL_GO && !probePathGo()) {
+    throw new Error(
+      `找不到 Go 工具链：${LOCAL_GO} 不存在，PATH 上也没有 go。先运行：node scripts/setup-go.mjs`,
+    );
+  }
+  if (USE_LOCAL_GO) {
+    console.log(`  · Go 工具链：${LOCAL_GO}`);
+  } else {
+    console.log('  · Go 工具链：PATH 上的 go（CI）');
   }
   const outDirAbs = resolve(ROOT, outDir);
   // 产物名不带版本号：应用内「一键更新」要按固定文件名原地替换自己，
