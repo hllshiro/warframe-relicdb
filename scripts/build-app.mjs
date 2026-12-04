@@ -26,25 +26,39 @@ import { fileURLToPath } from 'node:url';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const VERSION_FILE = join(ROOT, 'version.json');
 const TOOLS = join(ROOT, '.tools');
-const GOROOT = join(TOOLS, 'go');
-const GOPATH = join(TOOLS, 'gopath');
-const GO_EXE = join(GOROOT, 'bin', process.platform === 'win32' ? 'go.exe' : 'go');
+// CI（actions/setup-go）已经装好 Go 并设了 GOROOT；本地沙箱里没有，工具链在
+// .tools/go（见 scripts/setup-go.mjs）。两种情形都要能构建：有现成的就用现成的，
+// 不去碰 .tools 里可能不存在的路径。
+const EXTERNAL_GO = Boolean(process.env.GOROOT);
+const LOCAL_GOROOT = join(TOOLS, 'go');
+const GOPATH = process.env.GOPATH || join(TOOLS, 'gopath');
+const GO_EXE = EXTERNAL_GO
+  ? process.platform === 'win32'
+    ? 'go.exe'
+    : 'go'
+  : join(LOCAL_GOROOT, 'bin', process.platform === 'win32' ? 'go.exe' : 'go');
 
 /** Go 工具链环境：不依赖调用者的 shell 配置，也不会写到用户目录 */
-const ENV = {
-  ...process.env,
-  GOROOT,
-  GOPATH,
-  GOMODCACHE: join(GOPATH, 'pkg', 'mod'),
-  GOCACHE: join(TOOLS, 'gocache'),
-  CGO_ENABLED: '0',
-  GOFLAGS: '-modcacherw',
-  // 模块缓存在 .tools/ 下，冷环境里第一次拉 mygo 走默认源会超时；与
-  // scripts/go-env.ps1 保持同一个代理，允许调用者用 GOPROXY 覆盖。
-  GOPROXY: process.env.GOPROXY || 'https://goproxy.cn,https://proxy.golang.org,direct',
-  // 把工具链的 bin 前置，`go` 与它拉起的工具都能找到
-  PATH: [join(GOROOT, 'bin'), process.env.PATH ?? ''].filter(Boolean).join(delimiter),
-};
+const ENV = EXTERNAL_GO
+  ? // CI：GOROOT/GOPATH 由 setup-go 给好，原样继承，只补 cgo 开关。
+    { ...process.env, CGO_ENABLED: '0' }
+  : {
+      ...process.env,
+      GOROOT: LOCAL_GOROOT,
+      GOPATH,
+      GOMODCACHE: join(GOPATH, 'pkg', 'mod'),
+      GOCACHE: join(TOOLS, 'gocache'),
+      // %TEMP% 在某些受限环境里对子进程不可写（go build 会在里面建 work dir）；
+      // 统一挪进仓库，和 GOCACHE 一样。
+      GOTMPDIR: join(TOOLS, 'gotmp'),
+      CGO_ENABLED: '0',
+      GOFLAGS: '-modcacherw',
+      // 模块缓存在 .tools/ 下，冷环境里第一次拉 mygo 走默认源会超时；与
+      // scripts/go-env.ps1 保持同一个代理，允许调用者用 GOPROXY 覆盖。
+      GOPROXY: process.env.GOPROXY || 'https://goproxy.cn,https://proxy.golang.org,direct',
+      // 把工具链的 bin 前置，`go` 与它拉起的工具都能找到
+      PATH: [join(LOCAL_GOROOT, 'bin'), process.env.PATH ?? ''].filter(Boolean).join(delimiter),
+    };
 
 /** 读仓库根 version.json 的 version 字段 */
 function readVersion() {
@@ -92,7 +106,8 @@ function main() {
 
   // ── 2. 读版本号 + 检查工具链 ──────────────────────────────────────────────
   const version = readVersion();
-  if (!existsSync(GO_EXE)) {
+  // CI 里 go 由 setup-go 放进 PATH；本地则必须是 .tools/go 下那份。
+  if (!EXTERNAL_GO && !existsSync(GO_EXE)) {
     throw new Error(`找不到 Go 工具链：${GO_EXE}。先运行：node scripts/setup-go.mjs`);
   }
   const outDirAbs = resolve(ROOT, outDir);

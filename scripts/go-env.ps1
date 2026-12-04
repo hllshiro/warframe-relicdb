@@ -21,6 +21,8 @@ $env:GOROOT = $goroot
 $env:GOPATH = Join-Path $tools 'gopath'
 $env:GOMODCACHE = Join-Path $env:GOPATH 'pkg\mod'
 $env:GOCACHE = Join-Path $tools 'gocache'
+# %TEMP% 在受限环境里可能对子进程不可写（go build 会在里面建 work dir），一起挪进仓库。
+$env:GOTMPDIR = Join-Path $tools 'gotmp'
 # MyGo 不依赖 cgo，关掉它让构建更可移植。
 $env:CGO_ENABLED = '0'
 if (-not $env:GOPROXY) {

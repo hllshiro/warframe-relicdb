@@ -1,0 +1,58 @@
+# 推 tag 即发布：构建 Windows 单文件 exe → 跑自检 → 上传到 GitHub Release。
+#
+# 为什么放在 CI：Release 的创建与资产上传都走 `gh`（GitHub API），本机做这件事
+# 要网络出口与凭据，容易卡在环境问题上。CI 里 GITHUB_TOKEN 直接可用，
+# 发版就退化成「改版本号 + 打 tag + push」三件事。
+#
+# 正文来自 CHANGELOG.user.md 对应小节（scripts/release-gh.mjs 负责切片）。
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  # 手动重跑：用于「tag 推上去了但构建失败的补救」，只在默认分支上可用。
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # release-gh.mjs 要读 tag 与提交，浅克隆会让它判空
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+      # go.mod 要求 1.27.3（mygo v0.11.1 自己也是这个下限）
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.27.3"
+          cache: true
+
+      - name: 安装依赖
+        run: pnpm install --frozen-lockfile
+
+      # build-app.mjs 会自己判断：有 GOROOT（CI）就用现成的 Go，没有才落 .tools/go
+      - name: 构建（前端 → Windows 资源 → Go）
+        run: node scripts/build-app.mjs
+
+      - name: 自检（无界面，7 项）
+        run: .\release\WarframeRelicDB.exe --selftest
+
+      - name: 发布到 GitHub Release
+        run: node scripts/release-gh.mjs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

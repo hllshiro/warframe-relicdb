@@ -7,6 +7,7 @@ import (
 	"io/fs"
 	"log"
 	"os"
+	"path/filepath"
 
 	"github.com/egoist/mygo"
 
@@ -71,7 +72,7 @@ func main() {
 	}
 	if *runSelftest {
 		// 自检不建窗口、不写用户目录，所以数据只从内嵌副本读。
-		os.Exit(selftest.Run(selftest.Options{TempDir: os.TempDir(), Data: dataFS, Changelog: changelogText}))
+		os.Exit(selftest.Run(selftest.Options{TempDir: selftestTempDir(), Data: dataFS, Changelog: changelogText}))
 	}
 
 	// 必须在 WhenReady 之前设置：MyGo 用它决定用户数据目录的名字。
@@ -145,4 +146,29 @@ func main() {
 	if err := mygo.App.Run(); err != nil {
 		log.Fatal(err)
 	}
+}
+
+// selftestTempDir 挑一个自检能写的临时根目录。
+//
+// 以前直接用 os.TempDir()（%TEMP%），但在受限的沙箱/企业环境里，子进程往
+// %TEMP% 建目录会被拒；自检本身不该依赖这个。所以先试 exe 同级的 .selftest，
+// 不行再退回系统临时目录 —— 两个都不行就别挑了，让检查项如实失败。
+func selftestTempDir() string {
+	var candidates []string
+	if exe, err := os.Executable(); err == nil {
+		candidates = append(candidates, filepath.Join(filepath.Dir(exe), ".selftest"))
+	}
+	candidates = append(candidates, os.TempDir())
+	for _, dir := range candidates {
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			continue
+		}
+		probe, err := os.MkdirTemp(dir, "probe-")
+		if err != nil {
+			continue
+		}
+		_ = os.RemoveAll(probe)
+		return dir
+	}
+	return os.TempDir()
 }

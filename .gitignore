@@ -34,3 +34,6 @@ release/
 
 # ---- go-winres 生成的 COFF 资源对象（每次构建按版本/图标重生成）----
 rsrc_windows_*.syso
+
+# --selftest 的临时目录（优先放 exe 旁边，见 main.go 的 selftestTempDir）
+.selftest/
