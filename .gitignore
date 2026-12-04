@@ -37,3 +37,6 @@ rsrc_windows_*.syso
 
 # --selftest 的临时目录（优先放 exe 旁边，见 main.go 的 selftestTempDir）
 .selftest/
+
+# npm 的本地缓存（受限网络下用 --cache 指过来）
+.npm-cache/
