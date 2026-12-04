@@ -197,13 +197,16 @@ release\WarframeRelicDB.exe --selftest    # 无界面自检，7 项，末行 RES
 > 需要 WebView2 Runtime（Windows 11 自带；Windows 10 及更早的系统要先装
 > Microsoft Edge WebView2 Runtime），缺它双击 exe 会弹中文提示后退出。
 
-`build-app.mjs` 自己设好 `GOROOT/GOPATH/GOCACHE/GOPROXY/CGO_ENABLED=0`（Go 装在仓库内
-`.tools/go`，不在 PATH 里），用
-`-ldflags "-s -w -H=windowsgui -X main.appVersion=<version> -X github.com/egoist/mygo.production=1"` 编译。`-H=windowsgui` 让双击启动
-不带控制台黑窗，但从终端启动时 stdout 仍被继承。
+`build-app.mjs` 自己算好构建环境：本地用仓库内 `.tools/go` 那份 Go（不在 PATH 里），
+缓存（`GOCACHE`/`GOMODCACHE`/`GOTMPDIR`）也一律收进 `.tools/`；CI 里直接用
+`actions/setup-go` 放进 PATH 的 `go`。编译参数固定
+`-ldflags "-s -w -H=windowsgui -X main.appVersion=<version> -X github.com/egoist/mygo.production=1"`，
+`-H=windowsgui` 让双击启动不带控制台黑窗，但从终端启动时 stdout 仍被继承。
 
-**发版号唯一来源**：仓库根 `version.json` 的 `version`。它落在 exe 文件名、exe 属性里的
+**发版号唯一来源**：仓库根 `version.json` 的 `version`。它落在 exe 属性里的
 `FileVersion`（v2.0.2 起由 `go-winres` 写进 PE 资源）、`--version`、`--selftest` 与设置页「关于」里。
+**exe 文件名不含版本号**（v2.5.0 起固定为 `WarframeRelicDB.exe`），因为应用内「一键更新」要按
+固定文件名原地替换自己。
 
 `--selftest` 不建窗口、不碰真实用户目录（需要落盘的检查项各自在 `os.TempDir()` 下建临时
 目录、跑完即删），7 项检查覆盖内嵌
@@ -214,42 +217,47 @@ release\WarframeRelicDB.exe --selftest    # 无界面自检，7 项，末行 RES
 > 应用是**唯一的分发形态**。旧的 C# WebView2 壳、`node server/index.ts` HTTP 服务与全部
 > TS 数据管线已在 2.0.0 删除（历史见 [CHANGELOG](CHANGELOG.md) 的 `## [2.0.0]`）。
 
-### 发版流程（CHANGELOG + tag 是硬要求）
+### 发版流程（改号 + 两份 CHANGELOG + tag + push）
 
-每次发版都必须写两份 CHANGELOG 并打 tag，缺一步 `scripts/release.ts` 会拒绝：
-
-- `CHANGELOG.user.md` —— **用户视角**，写「你能看到什么变化」，会被编进程序、是弹出窗与 GitHub Release 的正文。
-- `CHANGELOG.md` —— 开发视角的完整记录，只给维护者看。
+本地只做四件事；构建、自检、上传 GitHub Release 全由 CI 完成
+（`.github/workflows/release.yml`，推 `v*` tag 触发）。
 
 ```powershell
 # 1) 改发版号（唯一来源）
-notepad version.json                  # "version": "2.0.1"
+notepad version.json                  # "version": "2.5.4"
 
-# 2) 在 CHANGELOG.user.md 与 CHANGELOG.md 顶部各写一节
-#    ## [2.0.1] - 2026-12-05
+# 2) 在 CHANGELOG.user.md（用户视角 → 弹出窗与 Release 正文）与
+#    CHANGELOG.md（开发视角）顶部各写一节
+#    ## [2.5.4] - 2026-12-05
 #    ### 修复
 #    - ...
 
-# 3) 重新构建
-node scripts/build-local.ts
-node scripts/build-app.mjs
-node scripts/app-check.ts
-
-# 4) 提交改动后发版
+# 3) 校验、提交、打 tag、推送
+node scripts/release.ts --check       # 只校验：版本号 / CHANGELOG / tag 冲突 / 工作区
 git add -A; git commit -m "fix: ..."
-node scripts/release.ts --check               # 只校验：版本号 / CHANGELOG / tag 冲突 / 工作区
-node scripts/release.ts -m "修复 xxx"          # 校验 → 提交 CHANGELOG → 打 v<版本> tag
+git tag -a v2.5.4 -m "v2.5.4"
+git push origin main
+git push origin v2.5.4
+
+# 4) 看 CI（约 2 分钟）；成功后核验
+gh run watch
+gh release view v2.5.4
 ```
+
+为什么上传交给 CI：Release 的创建与资产上传都走 GitHub API，本机要有可用的网络出口与
+凭据（这台机器上本机 `gh` 会被审核侧拦）；Actions 里的 `GITHUB_TOKEN` 天然可用，
+本机就只剩「改号 + 写日志 + 打 tag」这些文件级工作。
 
 规则细节：
 
-- **版本号只有一个来源**：根 `version.json`。`release.ts`、`build-app.mjs` 都读它。
-- **CHANGELOG 必须有对应章节**：`## [x.y.z]` 要能在 `CHANGELOG.md` 里找到，且正文必须有
-  `### 新增/变更/修复/移除` 之类的小节、不少于 40 字符。
-- **tag 名就是 `v<版本>`**，annotated tag；已存在会拒绝。
-- **工作区必须干净**（只允许未跟踪文件）。
-- 沙箱等禁止 Node spawn 的环境里，`release.ts` 会做完文件级校验并提示手动执行
-  `git tag -a v<版本> -m "..."`。
+- **版本号只有一个来源**：根 `version.json`。`release.ts`、`build-app.mjs`、CI 都读它。
+- **两份 CHANGELOG 都要有 `## [x.y.z]` 小节**：`CHANGELOG.md` 是开发视角的完整记录，
+  `CHANGELOG.user.md` 只写用户能感知的变化；Release 正文与程序内的更新日志弹窗都取后者。
+- **tag 名就是 `v<版本>`**，annotated tag；已存在会拒绝（`release.ts` 校验与 CI 的
+  `gh release create` 都按这个约定）。
+- **产物名固定 `release/WarframeRelicDB.exe`**，不带版本号 —— 应用内「一键更新」按固定
+  文件名原地替换自己。
+- 想本地出一份包（不发布）：`node scripts/build-app.mjs`，产物在 `release/`（gitignore）。
 - 完整历史见 [CHANGELOG.md](CHANGELOG.md)。
 
 ---
@@ -298,14 +306,16 @@ warframe-wiki/
 │  ├─ gen-icon.ps1          # 画 resources/icon.ico（System.Drawing，7 个尺寸）
 │  ├─ app-check.ts          # 自动挑 release/ 里最新 exe 跑 --selftest
 │  ├─ smoke-test.ts         # 冒烟测试（30 项）
-│  ├─ locale-check.ts       # 中文-only / 点击复制 / 页内查找 / 中英空格 / 更新日志 / 旧架构（108 项）
+│  ├─ locale-check.ts       # 中文-only / 点击复制 / 页内查找 / 中英空格 / 更新日志 / 旧架构（113 项）
 │  ├─ render-check.ts       # 按版本视图的分类顺序核对（59 个 tab）
-│  ├─ release.ts            # ★ 发版：校验 version + CHANGELOG → 提交 → 打 tag
-│  ├─ release-gh.mjs        # ★ 上传 GitHub Release（正文取 CHANGELOG.user.md）
+│  ├─ release.ts            # ★ 发版校验：version + 两份 CHANGELOG + tag 冲突 + 工作区
+│  ├─ release-gh.mjs        # ★ 建 GitHub Release 并上传 exe（CI 调用；正文取 CHANGELOG.user.md）
 │  ├─ setup-go.mjs          # 下载仓库内 Go 工具链到 .tools/
 │  ├─ go-env.ps1            # 把 .tools/go 塞进当前 PowerShell 的 PATH
 │  ├─ esbuild-local-shim.mjs
 │  └─ lib/paths.ts          # 校验脚本用的三个数据文件路径
+├─ .github/workflows/       # CI：release.yml（推 v* tag → 构建 + 自检 + 发布）
+├─ references/              # 设计/计划/数据管线/应用发版文档与验收记录
 ├─ data/                    # 内嵌基线（进 exe）
 │  ├─ relics.json           # 前端唯一数据源（3,460,758 B，约 3.3MB）
 │  ├─ names.json            # 官方中文名字典（导入校验的基线）
