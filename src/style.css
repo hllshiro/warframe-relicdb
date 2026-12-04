@@ -180,6 +180,14 @@
   .ownprog.part { color: #bcd8ff; background: rgba(77,159,255,.10); border-color: rgba(77,159,255,.26); }
   .ownprog.done { color: var(--ok); background: rgba(63,178,127,.16); border-color: rgba(63,178,127,.34); }
   .owncell { display: inline-block; margin-right: 8px; vertical-align: middle; }
+  /* 抽屉掉落表左侧的稀有度小标签（与 .drop chip 同色系，但更小、不承载复制） */
+  .rtag {
+    display: inline-block; padding: 0 6px; border-radius: 4px; font-size: 11.5px;
+    line-height: 1.6; border: 1px solid transparent; white-space: nowrap;
+  }
+  .rtag.c { color: var(--common); background: rgba(200,132,60,.11); border-color: rgba(200,132,60,.28); }
+  .rtag.u { color: var(--uncommon); background: rgba(195,203,214,.10); border-color: rgba(195,203,214,.26); }
+  .rtag.r { color: var(--rare); background: rgba(240,192,64,.12); border-color: rgba(240,192,64,.30); }
   .ownbadge {
     margin-left: 4px; font-size: 10px; background: var(--ok); color: #08120d;
     border-radius: 8px; padding: 0 5px; font-weight: 700;

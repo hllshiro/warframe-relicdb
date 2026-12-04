@@ -6,12 +6,13 @@
 import { computed } from 'vue';
 import { dItem, dRelic } from '@/core/format.ts';
 import { itemOwned, ownCount, partFilled } from '@/core/owns.ts';
-import { TIER_CN } from '@shared/constants.ts';
-import type { RelicLocation } from '@shared/types.ts';
+import { RARITY_CN, TIER_CN } from '@shared/constants.ts';
+import type { Rarity, RelicDrop, RelicLocation } from '@shared/types.ts';
 import LocList from '@/components/LocList.ts';
 import DropChips from '@/components/DropChips.ts';
 import RelicChipList from '@/components/RelicChipList.ts';
 import OwnStep from '@/components/OwnStep.ts';
+import { rarityClass } from '@/components/cells.ts';
 import {
   bumpOwnCount,
   closeDrawer,
@@ -53,14 +54,34 @@ const locsByPlanet = computed<Array<{ planet: string; planetCN: string | null; l
   return [...map.values()];
 });
 
-const dropGroups = computed(() => {
+/**
+ * 掉落的扁平列表（稀有 → 罕见 → 常见），每项一行、带自己的数量控件。
+ * 分组 chip 挤在一行时放不下 `− 1 +`，改成一行一项反而更像「掉落表」。
+ *
+ * 注意用 `relic.drops`（`RelicDrop`，带 part/rarity），不要用 `relic.rare` 那三个
+ * 列表——它们是 `RelicDropBrief`，没有部件名，算不出拥有记录的键。
+ */
+const dropOrder = ['Rare', 'Uncommon', 'Common'] as const;
+const dropRows = computed(() => {
   const r = relic.value;
   if (!r) return [];
-  return [
-    { rarity: 'Rare' as const, label: '稀有', drops: r.rare },
-    { rarity: 'Uncommon' as const, label: '罕见', drops: r.uncommon },
-    { rarity: 'Common' as const, label: '常见', drops: r.common },
-  ].filter((g) => g.drops.length > 0);
+  const rows: Array<{ rarity: Rarity; label: string; drop: RelicDrop }> = [];
+  for (const rarity of dropOrder) {
+    for (const drop of r.drops) {
+      if (drop.rarity !== rarity) continue;
+      rows.push({ rarity, label: RARITY_CN[rarity] ?? rarity, drop });
+    }
+  }
+  return rows;
+});
+
+/** 这颗遗物的掉落里已经凑齐了几项 */
+const relicOwned = computed(() => {
+  const rows = dropRows.value;
+  if (!rows.length) return { done: 0, total: 0 };
+  let done = 0;
+  for (const row of rows) if (partFilled(row.drop.item, row.drop.part)) done += 1;
+  return { done, total: rows.length };
 });
 
 const statusText = computed(() => {
@@ -192,6 +213,34 @@ const transStats = computed(() => {
           </div>
         </div>
 
+        <div v-if="relic.drops.length" class="dsec">
+          <h3>
+            掉落（{{ relic.drops.length }} 项）
+            <span class="muted transtat">{{ relicOwned.done }}/{{ relicOwned.total }} 已凑齐</span>
+          </h3>
+          <div
+            v-for="row in dropRows"
+            :key="`${row.drop.item}|${row.drop.part}`"
+            class="drow"
+          >
+            <span class="k">
+              <span class="rtag" :class="rarityClass(row.rarity)">{{ row.label }}</span>
+            </span>
+            <span class="v">
+              <span class="owncell">
+                <OwnStep
+                  :count="ownCount(row.drop.item, row.drop.part)"
+                  :filled="partFilled(row.drop.item, row.drop.part)"
+                  :label="row.drop.fullCN || row.drop.full"
+                  @minus="bumpOwnCount(row.drop.item, row.drop.part, -1)"
+                  @plus="bumpOwnCount(row.drop.item, row.drop.part, 1)"
+                />
+              </span>
+              <DropChips :drops="[row.drop]" :rarity="row.rarity" :on-item="openItem" />
+            </span>
+          </div>
+        </div>
+
         <div v-if="relic.locations.length" class="dsec">
           <h3>出处（{{ relic.locations.length }} 处）</h3>
           <div v-for="group in locsByPlanet" :key="group.planet" class="drow">
@@ -203,16 +252,6 @@ const transStats = computed(() => {
             >{{ group.planetCN ?? group.planet }}</span>
             <span class="v">
               <LocList :locs="group.locs" :max="99" :focus="focusLocation" />
-            </span>
-          </div>
-        </div>
-
-        <div v-if="relic.drops.length" class="dsec">
-          <h3>掉落（{{ relic.drops.length }} 项）</h3>
-          <div v-for="g in dropGroups" :key="g.rarity" class="drow">
-            <span class="k">{{ g.label }}</span>
-            <span class="v">
-              <DropChips :drops="g.drops" :rarity="g.rarity" :on-item="openItem" />
             </span>
           </div>
         </div>
