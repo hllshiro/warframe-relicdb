@@ -193,22 +193,6 @@ export interface DatasetStatusResponse {
   generatedAt: string;
 }
 
-/** API.Sync / API.ImportNames 的返回（与 Go 的 pipeline.Result 同形） */
-export interface SyncResult {
-  target: string;
-  entries: number;
-  bytes: number;
-  durationMs: number;
-}
-
-/** sync:progress 事件的载荷（与 Go 的 app.Progress 同形） */
-export interface SyncProgress {
-  target: 'relics' | 'versions';
-  stage: string;
-  done: number;
-  total: number;
-}
-
 /**
  * 本次启动 owns.json 的恢复来源（Go 侧 owns.Snapshot.recovered）：
  *  - `backup`：主文件缺失/损坏，数据取自 `.bak`，可能缺少最近的录入；
@@ -228,8 +212,8 @@ export interface AppInfo {
   relicCount: number;
   itemCount: number;
   generatedAt: string;
-  /** 下次同步会用的中文名基线来源 */
-  namesSource: 'user' | 'embedded' | 'none';
+  /** 程序里内嵌的中文名基线（数据随版本发，没有「用户导入」这条路了） */
+  namesSource: 'embedded' | 'none';
 }
 
 /**

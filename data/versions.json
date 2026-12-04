@@ -1,919 +1,919 @@
 {
-  "meta": {
-    "sources": [
-      "Module:Warframes/data 的 Introduced 字段（WARFRAME Wiki）",
-      "Module:Weapons/data/primary 的 Introduced 字段（WARFRAME Wiki）",
-      "Module:Weapons/data/secondary 的 Introduced 字段（WARFRAME Wiki）",
-      "Module:Weapons/data/melee 的 Introduced 字段（WARFRAME Wiki）",
-      "Module:Weapons/data/archwing 的 Introduced 字段（WARFRAME Wiki）",
-      "Module:Companions/data 的 Introduced 字段（WARFRAME Wiki）"
-    ],
-    "generatedAt": "2026-11-28T02:46:43.251Z",
-    "total": 176,
-    "matched": 162,
-    "unmatched": [
-      "Ayatan Amber Star",
-      "Exilus Weapon Adapter",
-      "Fass",
-      "Forma",
-      "Jahu",
-      "Kavasa Prime",
-      "Khra",
-      "Kuva",
-      "Lohk",
-      "Netra",
-      "Ris",
-      "Riven Sliver",
-      "Vome",
-      "Xata"
-    ],
-    "byVersion": [
-      {
-        "version": "44",
-        "count": 3
-      },
-      {
-        "version": "43",
-        "count": 3
-      },
-      {
-        "version": "42.0.6",
-        "count": 3
-      },
-      {
-        "version": "41",
-        "count": 3
-      },
-      {
-        "version": "39.1",
-        "count": 3
-      },
-      {
-        "version": "38.6",
-        "count": 3
-      },
-      {
-        "version": "38.0.10",
-        "count": 3
-      },
-      {
-        "version": "37.0.9",
-        "count": 3
-      },
-      {
-        "version": "36.1",
-        "count": 3
-      },
-      {
-        "version": "36.0.7",
-        "count": 1
-      },
-      {
-        "version": "35.5.9",
-        "count": 3
-      },
-      {
-        "version": "35.0.9",
-        "count": 3
-      },
-      {
-        "version": "34",
-        "count": 3
-      },
-      {
-        "version": "33.6",
-        "count": 3
-      },
-      {
-        "version": "32.3.6",
-        "count": 3
-      },
-      {
-        "version": "32.2.5",
-        "count": 3
-      },
-      {
-        "version": "32.0.9",
-        "count": 3
-      },
-      {
-        "version": "31.7",
-        "count": 3
-      },
-      {
-        "version": "31.3",
-        "count": 3
-      },
-      {
-        "version": "31",
-        "count": 3
-      },
-      {
-        "version": "30.7",
-        "count": 3
-      },
-      {
-        "version": "30.3",
-        "count": 3
-      },
-      {
-        "version": "29.9",
-        "count": 3
-      },
-      {
-        "version": "29.3",
-        "count": 3
-      },
-      {
-        "version": "28.2",
-        "count": 3
-      },
-      {
-        "version": "27.3.6",
-        "count": 3
-      },
-      {
-        "version": "27.0.4",
-        "count": 3
-      },
-      {
-        "version": "25.8",
-        "count": 3
-      },
-      {
-        "version": "25.3",
-        "count": 3
-      },
-      {
-        "version": "24.5.8",
-        "count": 3
-      },
-      {
-        "version": "24.2.2",
-        "count": 3
-      },
-      {
-        "version": "24.0.6",
-        "count": 1
-      },
-      {
-        "version": "23.9",
-        "count": 3
-      },
-      {
-        "version": "23.0.3",
-        "count": 3
-      },
-      {
-        "version": "22.16.4",
-        "count": 3
-      },
-      {
-        "version": "22.7",
-        "count": 3
-      },
-      {
-        "version": "21.6",
-        "count": 3
-      },
-      {
-        "version": "20.6.2",
-        "count": 3
-      },
-      {
-        "version": "19.11.5",
-        "count": 3
-      },
-      {
-        "version": "19.8.1",
-        "count": 1
-      },
-      {
-        "version": "19.0.7",
-        "count": 3
-      },
-      {
-        "version": "18.12",
-        "count": 3
-      },
-      {
-        "version": "18.4.12",
-        "count": 3
-      },
-      {
-        "version": "17.6",
-        "count": 2
-      },
-      {
-        "version": "16.11",
-        "count": 3
-      },
-      {
-        "version": "16.1",
-        "count": 2
-      },
-      {
-        "version": "15.7",
-        "count": 3
-      },
-      {
-        "version": "14.8",
-        "count": 3
-      },
-      {
-        "version": "13.7",
-        "count": 3
-      },
-      {
-        "version": "13",
-        "count": 1
-      },
-      {
-        "version": "12.4",
-        "count": 4
-      },
-      {
-        "version": "11.5",
-        "count": 1
-      },
-      {
-        "version": "11",
-        "count": 3
-      },
-      {
-        "version": "10",
-        "count": 3
-      },
-      {
-        "version": "9",
-        "count": 5
-      },
-      {
-        "version": "8",
-        "count": 2
-      },
-      {
-        "version": "7.10",
-        "count": 1
-      },
-      {
-        "version": "The Silver Grove 3",
-        "count": 1
-      },
-      {
-        "version": "Hotfix: The Silver Grove 3",
-        "count": 2
-      }
-    ]
+ "meta": {
+  "sources": [
+   "Module:Warframes/data 的 Introduced 字段（WARFRAME Wiki）",
+   "Module:Weapons/data/primary 的 Introduced 字段（WARFRAME Wiki）",
+   "Module:Weapons/data/secondary 的 Introduced 字段（WARFRAME Wiki）",
+   "Module:Weapons/data/melee 的 Introduced 字段（WARFRAME Wiki）",
+   "Module:Weapons/data/archwing 的 Introduced 字段（WARFRAME Wiki）",
+   "Module:Companions/data 的 Introduced 字段（WARFRAME Wiki）"
+  ],
+  "generatedAt": "2026-12-04T06:41:25.919Z",
+  "total": 176,
+  "matched": 162,
+  "unmatched": [
+   "Ayatan Amber Star",
+   "Exilus Weapon Adapter",
+   "Fass",
+   "Forma",
+   "Jahu",
+   "Kavasa Prime",
+   "Khra",
+   "Kuva",
+   "Lohk",
+   "Netra",
+   "Ris",
+   "Riven Sliver",
+   "Vome",
+   "Xata"
+  ],
+  "byVersion": [
+   {
+    "version": "44",
+    "count": 3
+   },
+   {
+    "version": "43",
+    "count": 3
+   },
+   {
+    "version": "42.0.6",
+    "count": 3
+   },
+   {
+    "version": "41",
+    "count": 3
+   },
+   {
+    "version": "39.1",
+    "count": 3
+   },
+   {
+    "version": "38.6",
+    "count": 3
+   },
+   {
+    "version": "38.0.10",
+    "count": 3
+   },
+   {
+    "version": "37.0.9",
+    "count": 3
+   },
+   {
+    "version": "36.1",
+    "count": 3
+   },
+   {
+    "version": "36.0.7",
+    "count": 1
+   },
+   {
+    "version": "35.5.9",
+    "count": 3
+   },
+   {
+    "version": "35.0.9",
+    "count": 3
+   },
+   {
+    "version": "34",
+    "count": 3
+   },
+   {
+    "version": "33.6",
+    "count": 3
+   },
+   {
+    "version": "32.3.6",
+    "count": 3
+   },
+   {
+    "version": "32.2.5",
+    "count": 3
+   },
+   {
+    "version": "32.0.9",
+    "count": 3
+   },
+   {
+    "version": "31.7",
+    "count": 3
+   },
+   {
+    "version": "31.3",
+    "count": 3
+   },
+   {
+    "version": "31",
+    "count": 3
+   },
+   {
+    "version": "30.7",
+    "count": 3
+   },
+   {
+    "version": "30.3",
+    "count": 3
+   },
+   {
+    "version": "29.9",
+    "count": 3
+   },
+   {
+    "version": "29.3",
+    "count": 3
+   },
+   {
+    "version": "28.2",
+    "count": 3
+   },
+   {
+    "version": "27.3.6",
+    "count": 3
+   },
+   {
+    "version": "27.0.4",
+    "count": 3
+   },
+   {
+    "version": "25.8",
+    "count": 3
+   },
+   {
+    "version": "25.3",
+    "count": 3
+   },
+   {
+    "version": "24.5.8",
+    "count": 3
+   },
+   {
+    "version": "24.2.2",
+    "count": 3
+   },
+   {
+    "version": "24.0.6",
+    "count": 1
+   },
+   {
+    "version": "23.9",
+    "count": 3
+   },
+   {
+    "version": "23.0.3",
+    "count": 3
+   },
+   {
+    "version": "22.16.4",
+    "count": 3
+   },
+   {
+    "version": "22.7",
+    "count": 3
+   },
+   {
+    "version": "21.6",
+    "count": 3
+   },
+   {
+    "version": "20.6.2",
+    "count": 3
+   },
+   {
+    "version": "19.11.5",
+    "count": 3
+   },
+   {
+    "version": "19.8.1",
+    "count": 1
+   },
+   {
+    "version": "19.0.7",
+    "count": 3
+   },
+   {
+    "version": "18.12",
+    "count": 3
+   },
+   {
+    "version": "18.4.12",
+    "count": 3
+   },
+   {
+    "version": "17.6",
+    "count": 2
+   },
+   {
+    "version": "16.11",
+    "count": 3
+   },
+   {
+    "version": "16.1",
+    "count": 2
+   },
+   {
+    "version": "15.7",
+    "count": 3
+   },
+   {
+    "version": "14.8",
+    "count": 3
+   },
+   {
+    "version": "13.7",
+    "count": 3
+   },
+   {
+    "version": "13",
+    "count": 1
+   },
+   {
+    "version": "12.4",
+    "count": 4
+   },
+   {
+    "version": "11.5",
+    "count": 1
+   },
+   {
+    "version": "11",
+    "count": 3
+   },
+   {
+    "version": "10",
+    "count": 3
+   },
+   {
+    "version": "9",
+    "count": 5
+   },
+   {
+    "version": "8",
+    "count": 2
+   },
+   {
+    "version": "7.10",
+    "count": 1
+   },
+   {
+    "version": "The Silver Grove 3",
+    "count": 1
+   },
+   {
+    "version": "Hotfix: The Silver Grove 3",
+    "count": 2
+   }
+  ]
+ },
+ "items": {
+  "Acceltra Prime": {
+   "version": "35.0.9",
+   "kind": "主武器"
   },
-  "items": {
-    "Acceltra Prime": {
-      "version": "35.0.9",
-      "kind": "主武器"
-    },
-    "Afentis Prime": {
-      "version": "43",
-      "kind": "主武器"
-    },
-    "Afuris Prime": {
-      "version": "32.2.5",
-      "kind": "副武器"
-    },
-    "Akarius Prime": {
-      "version": "35.0.9",
-      "kind": "副武器"
-    },
-    "Akbolto Prime": {
-      "version": "22.7",
-      "kind": "副武器"
-    },
-    "Akbronco Prime": {
-      "version": "12.4",
-      "kind": "副武器"
-    },
-    "Akjagara Prime": {
-      "version": "24.2.2",
-      "kind": "副武器"
-    },
-    "Aklex Prime": {
-      "version": "19.8.1",
-      "kind": "副武器"
-    },
-    "Akmagnus Prime": {
-      "version": "36.0.7",
-      "kind": "副武器"
-    },
-    "Aksomati Prime": {
-      "version": "27.0.4",
-      "kind": "副武器"
-    },
-    "Akstiletto Prime": {
-      "version": "18.12",
-      "kind": "副武器"
-    },
-    "Akvasto Prime": {
-      "version": "24.0.6",
-      "kind": "副武器"
-    },
-    "Alternox Prime": {
-      "version": "41",
-      "kind": "主武器"
-    },
-    "Ankyros Prime": {
-      "version": "12.4",
-      "kind": "近战"
-    },
-    "Ash Prime": {
-      "version": "16.11",
-      "kind": "战甲"
-    },
-    "Astilla Prime": {
-      "version": "30.3",
-      "kind": "主武器"
-    },
-    "Athodai Prime": {
-      "version": "43",
-      "kind": "副武器"
-    },
-    "Atlas Prime": {
-      "version": "25.8",
-      "kind": "战甲"
-    },
-    "Ballistica Prime": {
-      "version": "21.6",
-      "kind": "副武器"
-    },
-    "Banshee Prime": {
-      "version": "19.11.5",
-      "kind": "战甲"
-    },
-    "Baruuk Prime": {
-      "version": "32.2.5",
-      "kind": "战甲"
-    },
-    "Baza Prime": {
-      "version": "27.0.4",
-      "kind": "主武器"
-    },
-    "Bo Prime": {
-      "version": "13.7",
-      "kind": "近战"
-    },
-    "Boar Prime": {
-      "version": "10",
-      "kind": "主武器"
-    },
-    "Boltor Prime": {
-      "version": "12.4",
-      "kind": "主武器"
-    },
-    "Braton Prime": {
-      "version": "9",
-      "kind": "主武器"
-    },
-    "Bronco Prime": {
-      "version": "9",
-      "kind": "副武器"
-    },
-    "Burston Prime": {
-      "version": "11.5",
-      "kind": "主武器"
-    },
-    "Caliban Prime": {
-      "version": "39.1",
-      "kind": "战甲"
-    },
-    "Carrier Prime": {
-      "version": "16.11",
-      "kind": "守护/同伴"
-    },
-    "Cedo Prime": {
-      "version": "38.0.10",
-      "kind": "主武器"
-    },
-    "Cernos Prime": {
-      "version": "19.0.7",
-      "kind": "主武器"
-    },
-    "Chroma Prime": {
-      "version": "23.9",
-      "kind": "战甲"
-    },
-    "Citrine Prime": {
-      "version": "44",
-      "kind": "战甲"
-    },
-    "Cobra & Crane Prime": {
-      "version": "32.2.5",
-      "kind": "近战"
-    },
-    "Corinth Prime": {
-      "version": "27.3.6",
-      "kind": "主武器"
-    },
-    "Corufell Prime": {
-      "version": "44",
-      "kind": "近战"
-    },
-    "Corvas Prime": {
-      "version": "31.3",
-      "kind": "Archwing"
-    },
-    "Daikyu Prime": {
-      "version": "38.6",
-      "kind": "主武器"
-    },
-    "Dakra Prime": {
-      "version": "10",
-      "kind": "近战"
-    },
-    "Destreza Prime": {
-      "version": "23.0.3",
-      "kind": "近战"
-    },
-    "Dethcube Prime": {
-      "version": "25.8",
-      "kind": "守护/同伴"
-    },
-    "Dual Kamas Prime": {
-      "version": "17.6",
-      "kind": "近战"
-    },
-    "Dual Keres Prime": {
-      "version": "31.7",
-      "kind": "近战"
-    },
-    "Dual Zoren Prime": {
-      "version": "38.0.10",
-      "kind": "近战"
-    },
-    "Ember Prime": {
-      "version": "11",
-      "kind": "战甲"
-    },
-    "Epitaph Prime": {
-      "version": "36.1",
-      "kind": "副武器"
-    },
-    "Equinox Prime": {
-      "version": "24.5.8",
-      "kind": "战甲"
-    },
-    "Euphona Prime": {
-      "version": "19.11.5",
-      "kind": "副武器"
-    },
-    "Fang Prime": {
-      "version": "9",
-      "kind": "近战"
-    },
-    "Fragor Prime": {
-      "version": "18.12",
-      "kind": "近战"
-    },
-    "Frost Prime": {
-      "version": "7.10",
-      "kind": "战甲"
-    },
-    "Fulmin Prime": {
-      "version": "33.6",
-      "kind": "主武器"
-    },
-    "Galatine Prime": {
-      "version": "Hotfix: The Silver Grove 3",
-      "kind": "近战"
-    },
-    "Gara Prime": {
-      "version": "30.3",
-      "kind": "战甲"
-    },
-    "Garuda Prime": {
-      "version": "31.3",
-      "kind": "战甲"
-    },
-    "Gauss Prime": {
-      "version": "35.0.9",
-      "kind": "战甲"
-    },
-    "Glaive Prime": {
-      "version": "11",
-      "kind": "近战"
-    },
-    "Gram Prime": {
-      "version": "23.9",
-      "kind": "近战"
-    },
-    "Grendel Prime": {
-      "version": "34",
-      "kind": "战甲"
-    },
-    "Guandao Prime": {
-      "version": "29.3",
-      "kind": "近战"
-    },
-    "Gunsen Prime": {
-      "version": "33.6",
-      "kind": "近战"
-    },
-    "Gyre Prime": {
-      "version": "41",
-      "kind": "战甲"
-    },
-    "Harrow Prime": {
-      "version": "31",
-      "kind": "战甲"
-    },
-    "Helios Prime": {
-      "version": "19.11.5",
-      "kind": "守护/同伴"
-    },
-    "Hikou Prime": {
-      "version": "14.8",
-      "kind": "副武器"
-    },
-    "Hildryn Prime": {
-      "version": "32.3.6",
-      "kind": "战甲"
-    },
-    "Hydroid Prime": {
-      "version": "21.6",
-      "kind": "战甲"
-    },
-    "Hystrix Prime": {
-      "version": "31.7",
-      "kind": "副武器"
-    },
-    "Inaros Prime": {
-      "version": "28.2",
-      "kind": "战甲"
-    },
-    "Ivara Prime": {
-      "version": "27.0.4",
-      "kind": "战甲"
-    },
-    "Karyst Prime": {
-      "version": "28.2",
-      "kind": "近战"
-    },
-    "Kestrel Prime": {
-      "version": "41",
-      "kind": "近战"
-    },
-    "Khora Prime": {
-      "version": "31.7",
-      "kind": "战甲"
-    },
-    "Knell Prime": {
-      "version": "31",
-      "kind": "副武器"
-    },
-    "Kogake Prime": {
-      "version": "22.7",
-      "kind": "近战"
-    },
-    "Kompressa Prime": {
-      "version": "38.6",
-      "kind": "副武器"
-    },
-    "Kronen Prime": {
-      "version": "22.16.4",
-      "kind": "近战"
-    },
-    "Larkspur Prime": {
-      "version": "32.3.6",
-      "kind": "Archwing"
-    },
-    "Latron Prime": {
-      "version": "8",
-      "kind": "主武器"
-    },
-    "Lavos Prime": {
-      "version": "38.0.10",
-      "kind": "战甲"
-    },
-    "Lex Prime": {
-      "version": "13",
-      "kind": "副武器"
-    },
-    "Limbo Prime": {
-      "version": "23.0.3",
-      "kind": "战甲"
-    },
-    "Loki Prime": {
-      "version": "13.7",
-      "kind": "战甲"
-    },
-    "Mag Prime": {
-      "version": "10",
-      "kind": "战甲"
-    },
-    "Magnus Prime": {
-      "version": "30.7",
-      "kind": "副武器"
-    },
-    "Masseter Prime": {
-      "version": "34",
-      "kind": "近战"
-    },
-    "Mesa Prime": {
-      "version": "24.2.2",
-      "kind": "战甲"
-    },
-    "Mirage Prime": {
-      "version": "22.7",
-      "kind": "战甲"
-    },
-    "Nagantaka Prime": {
-      "version": "31.3",
-      "kind": "主武器"
-    },
-    "Nami Skyla Prime": {
-      "version": "21.6",
-      "kind": "近战"
-    },
-    "Nautilus Prime": {
-      "version": "36.1",
-      "kind": "守护/同伴"
-    },
-    "Nekros Prime": {
-      "version": "The Silver Grove 3",
-      "kind": "战甲"
-    },
-    "Nezha Prime": {
-      "version": "29.3",
-      "kind": "战甲"
-    },
-    "Nidus Prime": {
-      "version": "30.7",
-      "kind": "战甲"
-    },
-    "Nikana Prime": {
-      "version": "18.4.12",
-      "kind": "近战"
-    },
-    "Ninkondi Prime": {
-      "version": "25.3",
-      "kind": "近战"
-    },
-    "Nova Prime": {
-      "version": "15.7",
-      "kind": "战甲"
-    },
-    "Nyx Prime": {
-      "version": "14.8",
-      "kind": "战甲"
-    },
-    "Oberon Prime": {
-      "version": "20.6.2",
-      "kind": "战甲"
-    },
-    "Octavia Prime": {
-      "version": "29.9",
-      "kind": "战甲"
-    },
-    "Odonata Prime": {
-      "version": "16.1",
-      "kind": "战甲"
-    },
-    "Okina Prime": {
-      "version": "35.5.9",
-      "kind": "近战"
-    },
-    "Orthos Prime": {
-      "version": "9",
-      "kind": "近战"
-    },
-    "Pandero Prime": {
-      "version": "29.9",
-      "kind": "副武器"
-    },
-    "Pangolin Prime": {
-      "version": "27.3.6",
-      "kind": "近战"
-    },
-    "Panthera Prime": {
-      "version": "28.2",
-      "kind": "主武器"
-    },
-    "Paris Prime": {
-      "version": "9",
-      "kind": "主武器"
-    },
-    "Perigale Prime": {
-      "version": "42.0.6",
-      "kind": "主武器"
-    },
-    "Phantasma Prime": {
-      "version": "32.0.9",
-      "kind": "主武器"
-    },
-    "Protea Prime": {
-      "version": "35.5.9",
-      "kind": "战甲"
-    },
-    "Pyrana Prime": {
-      "version": "23.0.3",
-      "kind": "副武器"
-    },
-    "Quassus Prime": {
-      "version": "37.0.9",
-      "kind": "近战"
-    },
-    "Reaper Prime": {
-      "version": "8",
-      "kind": "近战"
-    },
-    "Redeemer Prime": {
-      "version": "24.2.2",
-      "kind": "近战"
-    },
-    "Revenant Prime": {
-      "version": "32.0.9",
-      "kind": "战甲"
-    },
-    "Rhino Prime": {
-      "version": "12.4",
-      "kind": "战甲"
-    },
-    "Rubico Prime": {
-      "version": "23.9",
-      "kind": "主武器"
-    },
-    "Sarofang Prime": {
-      "version": "42.0.6",
-      "kind": "近战"
-    },
-    "Saryn Prime": {
-      "version": "18.4.12",
-      "kind": "战甲"
-    },
-    "Scindo Prime": {
-      "version": "14.8",
-      "kind": "近战"
-    },
-    "Scourge Prime": {
-      "version": "31",
-      "kind": "主武器"
-    },
-    "Sevagoth Prime": {
-      "version": "36.1",
-      "kind": "战甲"
-    },
-    "Shade Prime": {
-      "version": "32.3.6",
-      "kind": "守护/同伴"
-    },
-    "Sicarus Prime": {
-      "version": "11",
-      "kind": "副武器"
-    },
-    "Silva & Aegis Prime": {
-      "version": "20.6.2",
-      "kind": "近战"
-    },
-    "Soma Prime": {
-      "version": "15.7",
-      "kind": "主武器"
-    },
-    "Spira Prime": {
-      "version": "18.4.12",
-      "kind": "副武器"
-    },
-    "Steflos Prime": {
-      "version": "44",
-      "kind": "主武器"
-    },
-    "Stradavar Prime": {
-      "version": "24.5.8",
-      "kind": "主武器"
-    },
-    "Strun Prime": {
-      "version": "30.7",
-      "kind": "主武器"
-    },
-    "Styanax Prime": {
-      "version": "43",
-      "kind": "战甲"
-    },
-    "Sybaris Prime": {
-      "version": "20.6.2",
-      "kind": "主武器"
-    },
-    "Tatsu Prime": {
-      "version": "32.0.9",
-      "kind": "近战"
-    },
-    "Tekko Prime": {
-      "version": "25.8",
-      "kind": "近战"
-    },
-    "Tenora Prime": {
-      "version": "29.9",
-      "kind": "主武器"
-    },
-    "Tiberon Prime": {
-      "version": "22.16.4",
-      "kind": "主武器"
-    },
-    "Tigris Prime": {
-      "version": "Hotfix: The Silver Grove 3",
-      "kind": "主武器"
-    },
-    "Tipedo Prime": {
-      "version": "24.5.8",
-      "kind": "近战"
-    },
-    "Titania Prime": {
-      "version": "27.3.6",
-      "kind": "战甲"
-    },
-    "Trinity Prime": {
-      "version": "17.6",
-      "kind": "战甲"
-    },
-    "Trumna Prime": {
-      "version": "37.0.9",
-      "kind": "主武器"
-    },
-    "Vadarya Prime": {
-      "version": "39.1",
-      "kind": "主武器"
-    },
-    "Valkyr Prime": {
-      "version": "19.0.7",
-      "kind": "战甲"
-    },
-    "Vasto Prime": {
-      "version": "15.7",
-      "kind": "副武器"
-    },
-    "Vauban Prime": {
-      "version": "18.12",
-      "kind": "战甲"
-    },
-    "Vectis Prime": {
-      "version": "16.11",
-      "kind": "主武器"
-    },
-    "Velox Prime": {
-      "version": "35.5.9",
-      "kind": "副武器"
-    },
-    "Venato Prime": {
-      "version": "39.1",
-      "kind": "近战"
-    },
-    "Venka Prime": {
-      "version": "19.0.7",
-      "kind": "近战"
-    },
-    "Volnus Prime": {
-      "version": "30.3",
-      "kind": "近战"
-    },
-    "Volt Prime": {
-      "version": "16.1",
-      "kind": "战甲"
-    },
-    "Voruna Prime": {
-      "version": "42.0.6",
-      "kind": "战甲"
-    },
-    "Wisp Prime": {
-      "version": "33.6",
-      "kind": "战甲"
-    },
-    "Wukong Prime": {
-      "version": "25.3",
-      "kind": "战甲"
-    },
-    "Wyrm Prime": {
-      "version": "13.7",
-      "kind": "守护/同伴"
-    },
-    "Xaku Prime": {
-      "version": "37.0.9",
-      "kind": "战甲"
-    },
-    "Yareli Prime": {
-      "version": "38.6",
-      "kind": "战甲"
-    },
-    "Zakti Prime": {
-      "version": "29.3",
-      "kind": "副武器"
-    },
-    "Zephyr Prime": {
-      "version": "22.16.4",
-      "kind": "战甲"
-    },
-    "Zhuge Prime": {
-      "version": "25.3",
-      "kind": "主武器"
-    },
-    "Zylok Prime": {
-      "version": "34",
-      "kind": "副武器"
-    }
+  "Afentis Prime": {
+   "version": "43",
+   "kind": "主武器"
+  },
+  "Afuris Prime": {
+   "version": "32.2.5",
+   "kind": "副武器"
+  },
+  "Akarius Prime": {
+   "version": "35.0.9",
+   "kind": "副武器"
+  },
+  "Akbolto Prime": {
+   "version": "22.7",
+   "kind": "副武器"
+  },
+  "Akbronco Prime": {
+   "version": "12.4",
+   "kind": "副武器"
+  },
+  "Akjagara Prime": {
+   "version": "24.2.2",
+   "kind": "副武器"
+  },
+  "Aklex Prime": {
+   "version": "19.8.1",
+   "kind": "副武器"
+  },
+  "Akmagnus Prime": {
+   "version": "36.0.7",
+   "kind": "副武器"
+  },
+  "Aksomati Prime": {
+   "version": "27.0.4",
+   "kind": "副武器"
+  },
+  "Akstiletto Prime": {
+   "version": "18.12",
+   "kind": "副武器"
+  },
+  "Akvasto Prime": {
+   "version": "24.0.6",
+   "kind": "副武器"
+  },
+  "Alternox Prime": {
+   "version": "41",
+   "kind": "主武器"
+  },
+  "Ankyros Prime": {
+   "version": "12.4",
+   "kind": "近战"
+  },
+  "Ash Prime": {
+   "version": "16.11",
+   "kind": "战甲"
+  },
+  "Astilla Prime": {
+   "version": "30.3",
+   "kind": "主武器"
+  },
+  "Athodai Prime": {
+   "version": "43",
+   "kind": "副武器"
+  },
+  "Atlas Prime": {
+   "version": "25.8",
+   "kind": "战甲"
+  },
+  "Ballistica Prime": {
+   "version": "21.6",
+   "kind": "副武器"
+  },
+  "Banshee Prime": {
+   "version": "19.11.5",
+   "kind": "战甲"
+  },
+  "Baruuk Prime": {
+   "version": "32.2.5",
+   "kind": "战甲"
+  },
+  "Baza Prime": {
+   "version": "27.0.4",
+   "kind": "主武器"
+  },
+  "Bo Prime": {
+   "version": "13.7",
+   "kind": "近战"
+  },
+  "Boar Prime": {
+   "version": "10",
+   "kind": "主武器"
+  },
+  "Boltor Prime": {
+   "version": "12.4",
+   "kind": "主武器"
+  },
+  "Braton Prime": {
+   "version": "9",
+   "kind": "主武器"
+  },
+  "Bronco Prime": {
+   "version": "9",
+   "kind": "副武器"
+  },
+  "Burston Prime": {
+   "version": "11.5",
+   "kind": "主武器"
+  },
+  "Caliban Prime": {
+   "version": "39.1",
+   "kind": "战甲"
+  },
+  "Carrier Prime": {
+   "version": "16.11",
+   "kind": "守护/同伴"
+  },
+  "Cedo Prime": {
+   "version": "38.0.10",
+   "kind": "主武器"
+  },
+  "Cernos Prime": {
+   "version": "19.0.7",
+   "kind": "主武器"
+  },
+  "Chroma Prime": {
+   "version": "23.9",
+   "kind": "战甲"
+  },
+  "Citrine Prime": {
+   "version": "44",
+   "kind": "战甲"
+  },
+  "Cobra & Crane Prime": {
+   "version": "32.2.5",
+   "kind": "近战"
+  },
+  "Corinth Prime": {
+   "version": "27.3.6",
+   "kind": "主武器"
+  },
+  "Corufell Prime": {
+   "version": "44",
+   "kind": "近战"
+  },
+  "Corvas Prime": {
+   "version": "31.3",
+   "kind": "Archwing"
+  },
+  "Daikyu Prime": {
+   "version": "38.6",
+   "kind": "主武器"
+  },
+  "Dakra Prime": {
+   "version": "10",
+   "kind": "近战"
+  },
+  "Destreza Prime": {
+   "version": "23.0.3",
+   "kind": "近战"
+  },
+  "Dethcube Prime": {
+   "version": "25.8",
+   "kind": "守护/同伴"
+  },
+  "Dual Kamas Prime": {
+   "version": "17.6",
+   "kind": "近战"
+  },
+  "Dual Keres Prime": {
+   "version": "31.7",
+   "kind": "近战"
+  },
+  "Dual Zoren Prime": {
+   "version": "38.0.10",
+   "kind": "近战"
+  },
+  "Ember Prime": {
+   "version": "11",
+   "kind": "战甲"
+  },
+  "Epitaph Prime": {
+   "version": "36.1",
+   "kind": "副武器"
+  },
+  "Equinox Prime": {
+   "version": "24.5.8",
+   "kind": "战甲"
+  },
+  "Euphona Prime": {
+   "version": "19.11.5",
+   "kind": "副武器"
+  },
+  "Fang Prime": {
+   "version": "9",
+   "kind": "近战"
+  },
+  "Fragor Prime": {
+   "version": "18.12",
+   "kind": "近战"
+  },
+  "Frost Prime": {
+   "version": "7.10",
+   "kind": "战甲"
+  },
+  "Fulmin Prime": {
+   "version": "33.6",
+   "kind": "主武器"
+  },
+  "Galatine Prime": {
+   "version": "Hotfix: The Silver Grove 3",
+   "kind": "近战"
+  },
+  "Gara Prime": {
+   "version": "30.3",
+   "kind": "战甲"
+  },
+  "Garuda Prime": {
+   "version": "31.3",
+   "kind": "战甲"
+  },
+  "Gauss Prime": {
+   "version": "35.0.9",
+   "kind": "战甲"
+  },
+  "Glaive Prime": {
+   "version": "11",
+   "kind": "近战"
+  },
+  "Gram Prime": {
+   "version": "23.9",
+   "kind": "近战"
+  },
+  "Grendel Prime": {
+   "version": "34",
+   "kind": "战甲"
+  },
+  "Guandao Prime": {
+   "version": "29.3",
+   "kind": "近战"
+  },
+  "Gunsen Prime": {
+   "version": "33.6",
+   "kind": "近战"
+  },
+  "Gyre Prime": {
+   "version": "41",
+   "kind": "战甲"
+  },
+  "Harrow Prime": {
+   "version": "31",
+   "kind": "战甲"
+  },
+  "Helios Prime": {
+   "version": "19.11.5",
+   "kind": "守护/同伴"
+  },
+  "Hikou Prime": {
+   "version": "14.8",
+   "kind": "副武器"
+  },
+  "Hildryn Prime": {
+   "version": "32.3.6",
+   "kind": "战甲"
+  },
+  "Hydroid Prime": {
+   "version": "21.6",
+   "kind": "战甲"
+  },
+  "Hystrix Prime": {
+   "version": "31.7",
+   "kind": "副武器"
+  },
+  "Inaros Prime": {
+   "version": "28.2",
+   "kind": "战甲"
+  },
+  "Ivara Prime": {
+   "version": "27.0.4",
+   "kind": "战甲"
+  },
+  "Karyst Prime": {
+   "version": "28.2",
+   "kind": "近战"
+  },
+  "Kestrel Prime": {
+   "version": "41",
+   "kind": "近战"
+  },
+  "Khora Prime": {
+   "version": "31.7",
+   "kind": "战甲"
+  },
+  "Knell Prime": {
+   "version": "31",
+   "kind": "副武器"
+  },
+  "Kogake Prime": {
+   "version": "22.7",
+   "kind": "近战"
+  },
+  "Kompressa Prime": {
+   "version": "38.6",
+   "kind": "副武器"
+  },
+  "Kronen Prime": {
+   "version": "22.16.4",
+   "kind": "近战"
+  },
+  "Larkspur Prime": {
+   "version": "32.3.6",
+   "kind": "Archwing"
+  },
+  "Latron Prime": {
+   "version": "8",
+   "kind": "主武器"
+  },
+  "Lavos Prime": {
+   "version": "38.0.10",
+   "kind": "战甲"
+  },
+  "Lex Prime": {
+   "version": "13",
+   "kind": "副武器"
+  },
+  "Limbo Prime": {
+   "version": "23.0.3",
+   "kind": "战甲"
+  },
+  "Loki Prime": {
+   "version": "13.7",
+   "kind": "战甲"
+  },
+  "Mag Prime": {
+   "version": "10",
+   "kind": "战甲"
+  },
+  "Magnus Prime": {
+   "version": "30.7",
+   "kind": "副武器"
+  },
+  "Masseter Prime": {
+   "version": "34",
+   "kind": "近战"
+  },
+  "Mesa Prime": {
+   "version": "24.2.2",
+   "kind": "战甲"
+  },
+  "Mirage Prime": {
+   "version": "22.7",
+   "kind": "战甲"
+  },
+  "Nagantaka Prime": {
+   "version": "31.3",
+   "kind": "主武器"
+  },
+  "Nami Skyla Prime": {
+   "version": "21.6",
+   "kind": "近战"
+  },
+  "Nautilus Prime": {
+   "version": "36.1",
+   "kind": "守护/同伴"
+  },
+  "Nekros Prime": {
+   "version": "The Silver Grove 3",
+   "kind": "战甲"
+  },
+  "Nezha Prime": {
+   "version": "29.3",
+   "kind": "战甲"
+  },
+  "Nidus Prime": {
+   "version": "30.7",
+   "kind": "战甲"
+  },
+  "Nikana Prime": {
+   "version": "18.4.12",
+   "kind": "近战"
+  },
+  "Ninkondi Prime": {
+   "version": "25.3",
+   "kind": "近战"
+  },
+  "Nova Prime": {
+   "version": "15.7",
+   "kind": "战甲"
+  },
+  "Nyx Prime": {
+   "version": "14.8",
+   "kind": "战甲"
+  },
+  "Oberon Prime": {
+   "version": "20.6.2",
+   "kind": "战甲"
+  },
+  "Octavia Prime": {
+   "version": "29.9",
+   "kind": "战甲"
+  },
+  "Odonata Prime": {
+   "version": "16.1",
+   "kind": "战甲"
+  },
+  "Okina Prime": {
+   "version": "35.5.9",
+   "kind": "近战"
+  },
+  "Orthos Prime": {
+   "version": "9",
+   "kind": "近战"
+  },
+  "Pandero Prime": {
+   "version": "29.9",
+   "kind": "副武器"
+  },
+  "Pangolin Prime": {
+   "version": "27.3.6",
+   "kind": "近战"
+  },
+  "Panthera Prime": {
+   "version": "28.2",
+   "kind": "主武器"
+  },
+  "Paris Prime": {
+   "version": "9",
+   "kind": "主武器"
+  },
+  "Perigale Prime": {
+   "version": "42.0.6",
+   "kind": "主武器"
+  },
+  "Phantasma Prime": {
+   "version": "32.0.9",
+   "kind": "主武器"
+  },
+  "Protea Prime": {
+   "version": "35.5.9",
+   "kind": "战甲"
+  },
+  "Pyrana Prime": {
+   "version": "23.0.3",
+   "kind": "副武器"
+  },
+  "Quassus Prime": {
+   "version": "37.0.9",
+   "kind": "近战"
+  },
+  "Reaper Prime": {
+   "version": "8",
+   "kind": "近战"
+  },
+  "Redeemer Prime": {
+   "version": "24.2.2",
+   "kind": "近战"
+  },
+  "Revenant Prime": {
+   "version": "32.0.9",
+   "kind": "战甲"
+  },
+  "Rhino Prime": {
+   "version": "12.4",
+   "kind": "战甲"
+  },
+  "Rubico Prime": {
+   "version": "23.9",
+   "kind": "主武器"
+  },
+  "Sarofang Prime": {
+   "version": "42.0.6",
+   "kind": "近战"
+  },
+  "Saryn Prime": {
+   "version": "18.4.12",
+   "kind": "战甲"
+  },
+  "Scindo Prime": {
+   "version": "14.8",
+   "kind": "近战"
+  },
+  "Scourge Prime": {
+   "version": "31",
+   "kind": "主武器"
+  },
+  "Sevagoth Prime": {
+   "version": "36.1",
+   "kind": "战甲"
+  },
+  "Shade Prime": {
+   "version": "32.3.6",
+   "kind": "守护/同伴"
+  },
+  "Sicarus Prime": {
+   "version": "11",
+   "kind": "副武器"
+  },
+  "Silva & Aegis Prime": {
+   "version": "20.6.2",
+   "kind": "近战"
+  },
+  "Soma Prime": {
+   "version": "15.7",
+   "kind": "主武器"
+  },
+  "Spira Prime": {
+   "version": "18.4.12",
+   "kind": "副武器"
+  },
+  "Steflos Prime": {
+   "version": "44",
+   "kind": "主武器"
+  },
+  "Stradavar Prime": {
+   "version": "24.5.8",
+   "kind": "主武器"
+  },
+  "Strun Prime": {
+   "version": "30.7",
+   "kind": "主武器"
+  },
+  "Styanax Prime": {
+   "version": "43",
+   "kind": "战甲"
+  },
+  "Sybaris Prime": {
+   "version": "20.6.2",
+   "kind": "主武器"
+  },
+  "Tatsu Prime": {
+   "version": "32.0.9",
+   "kind": "近战"
+  },
+  "Tekko Prime": {
+   "version": "25.8",
+   "kind": "近战"
+  },
+  "Tenora Prime": {
+   "version": "29.9",
+   "kind": "主武器"
+  },
+  "Tiberon Prime": {
+   "version": "22.16.4",
+   "kind": "主武器"
+  },
+  "Tigris Prime": {
+   "version": "Hotfix: The Silver Grove 3",
+   "kind": "主武器"
+  },
+  "Tipedo Prime": {
+   "version": "24.5.8",
+   "kind": "近战"
+  },
+  "Titania Prime": {
+   "version": "27.3.6",
+   "kind": "战甲"
+  },
+  "Trinity Prime": {
+   "version": "17.6",
+   "kind": "战甲"
+  },
+  "Trumna Prime": {
+   "version": "37.0.9",
+   "kind": "主武器"
+  },
+  "Vadarya Prime": {
+   "version": "39.1",
+   "kind": "主武器"
+  },
+  "Valkyr Prime": {
+   "version": "19.0.7",
+   "kind": "战甲"
+  },
+  "Vasto Prime": {
+   "version": "15.7",
+   "kind": "副武器"
+  },
+  "Vauban Prime": {
+   "version": "18.12",
+   "kind": "战甲"
+  },
+  "Vectis Prime": {
+   "version": "16.11",
+   "kind": "主武器"
+  },
+  "Velox Prime": {
+   "version": "35.5.9",
+   "kind": "副武器"
+  },
+  "Venato Prime": {
+   "version": "39.1",
+   "kind": "近战"
+  },
+  "Venka Prime": {
+   "version": "19.0.7",
+   "kind": "近战"
+  },
+  "Volnus Prime": {
+   "version": "30.3",
+   "kind": "近战"
+  },
+  "Volt Prime": {
+   "version": "16.1",
+   "kind": "战甲"
+  },
+  "Voruna Prime": {
+   "version": "42.0.6",
+   "kind": "战甲"
+  },
+  "Wisp Prime": {
+   "version": "33.6",
+   "kind": "战甲"
+  },
+  "Wukong Prime": {
+   "version": "25.3",
+   "kind": "战甲"
+  },
+  "Wyrm Prime": {
+   "version": "13.7",
+   "kind": "守护/同伴"
+  },
+  "Xaku Prime": {
+   "version": "37.0.9",
+   "kind": "战甲"
+  },
+  "Yareli Prime": {
+   "version": "38.6",
+   "kind": "战甲"
+  },
+  "Zakti Prime": {
+   "version": "29.3",
+   "kind": "副武器"
+  },
+  "Zephyr Prime": {
+   "version": "22.16.4",
+   "kind": "战甲"
+  },
+  "Zhuge Prime": {
+   "version": "25.3",
+   "kind": "主武器"
+  },
+  "Zylok Prime": {
+   "version": "34",
+   "kind": "副武器"
   }
+ }
 }

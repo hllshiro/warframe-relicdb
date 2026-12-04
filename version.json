@@ -1,4 +1,3 @@
 {
-  "version": "2.3.1",
-  "note": "发新版本时只改 version 这一行；CHANGELOG.md 里必须有同名条目，然后 node scripts/release.ts 提交并打 tag。"
+  "version": "2.4.0"
 }

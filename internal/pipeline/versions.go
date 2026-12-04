@@ -81,7 +81,7 @@ func LoadVersionModules(rawDir string) (RawModules, error) {
 }
 
 // BuildVersions 是版本索引管线的纯函数入口：六个版本模块原文 + 遗物库的物品名 →
-// data/versions.json 的完整内容。它不读文件、不写文件、不联网，落盘交给 API.Sync。
+// data/versions.json 的完整内容。它不读文件、不写文件、不联网，落盘交给 pipeline.WriteJSON（构建期由 cmd/regen 调用）。
 //
 // itemNames 是遗物库的全部物品名（data/relics.json 的 items[].item，共 176 个），
 // 顺序决定 meta.unmatched 的顺序（R17）。

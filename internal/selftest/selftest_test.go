@@ -123,88 +123,44 @@ func TestCheckFailWithoutDetail(t *testing.T) {
 // 自检只校验它被编进来了、能解析出版本号，不校验具体文案。
 const sampleChangelog = "## [9.9.9] - 2026-01-01\n\n### 新增\n\n- 一条\n"
 
-// TestRunWithRealData 断言用真实内嵌数据跑时全部检查项都过、末行是 pass=8。
-// 八项 = 三条 IPC（数据集 / 状态 / 版本）+ 三条「已拥有」落盘检查 + 一条
-// 「离线同步遗物到临时目录」+ 一条「更新日志已内嵌」。
-//
-// RawDir 显式传 data/raw（本测试就在仓库里跑，离线缓存一定在），不靠
-// resolveRawDir 从工作目录往上探测——探测失败会静默变成 SKIP，让这条测试
-// 在缺缓存的环境里假绿。
+// TestRunWithRealData 断言用真实内嵌数据跑时全部检查项都过、末行是 pass=7。
+// 七项 = 三条 IPC（数据集 / 状态 / 版本）+ 三条「已拥有」落盘检查 + 一条
+// 「更新日志已内嵌」。（v2.4.0 删掉了应用内数据同步，所以少一项。）
 func TestRunWithRealData(t *testing.T) {
 	var code int
 	out := captureStdout(t, func() {
 		code = Run(Options{
 			TempDir:   t.TempDir(),
 			Data:      os.DirFS(realData(t)),
-			RawDir:    filepath.Join(realData(t), "raw"),
 			Changelog: sampleChangelog,
 		})
 	})
 	if code != 0 {
 		t.Fatalf("Run 返回 %d，期望 0；输出：\n%s", code, out)
 	}
-	for _, name := range []string{checkDataset, checkStatus, checkVersions, checkSync, checkChangelog} {
+	for _, name := range []string{checkDataset, checkStatus, checkVersions, checkChangelog} {
 		if !strings.Contains(out, "PASS  "+name) {
 			t.Fatalf("输出里没有 %s 的 PASS 行；输出：\n%s", name, out)
 		}
 	}
-	if !strings.Contains(out, "RESULT OK pass=8 fail=0 skip=0") {
-		t.Fatalf("末行不是 RESULT OK pass=8 fail=0 skip=0；输出：\n%s", out)
+	if !strings.Contains(out, "RESULT OK pass=7 fail=0 skip=0") {
+		t.Fatalf("末行不是 RESULT OK pass=7 fail=0 skip=0；输出：\n%s", out)
 	}
 }
 
 // TestRunWithoutDataFailsAll 断言没有内嵌数据源时数据检查都判失败，而不是悄悄跳过。
-// 不依赖数据源的「已拥有」三项照旧通过；同步检查也拿不到内嵌数据，所以同样失败，
-// 末行是 pass=4 fail=4。
-//
-// 这里也钉住了 R21：没有内嵌中文名基线时同步必须失败，绝不能写出一份全英文的
-// relics.json。
+// 不依赖数据源的「已拥有」三项与「更新日志」一项照旧通过，末行是 pass=4 fail=3。
 func TestRunWithoutDataFailsAll(t *testing.T) {
 	var code int
-	// Changelog 照常传入：这条测试只验「没有数据源时数据检查必须失败」，
-	// 别让更新日志检查混进来改变计数。
 	out := captureStdout(t, func() {
 		code = Run(Options{TempDir: t.TempDir(), Changelog: sampleChangelog})
 	})
-	if code != 4 {
-		t.Fatalf("Run 返回 %d，期望 4；输出：\n%s", code, out)
+	if code != 3 {
+		t.Fatalf("Run 返回 %d，期望 3；输出：\n%s", code, out)
 	}
-	// data 为 nil 时同步检查在探测离线缓存之前就判失败，所以 skip 仍是 0。
-	// 4 过 = 三条「已拥有」+ 一条「更新日志」；4 失败 = 三条 IPC + 同步。
-	if !strings.Contains(out, "RESULT FAIL pass=4 fail=4 skip=0") {
-		t.Fatalf("末行不是 RESULT FAIL pass=4 fail=4 skip=0；输出：\n%s", out)
-	}
-	if !strings.Contains(out, "FAIL  "+checkSync) {
-		t.Fatalf("输出里没有 %s 的 FAIL 行；输出：\n%s", checkSync, out)
-	}
-}
-
-// TestRunWithoutRawDirSkipsSync 断言发行版被复制到没有 data/raw 的地方跑时，
-// 同步检查只是 SKIP 并说明原因，不会被记成产品失败（评审 fix round 1 第 5 条）。
-func TestRunWithoutRawDirSkipsSync(t *testing.T) {
-	var code int
-	out := captureStdout(t, func() {
-		code = Run(Options{
-			TempDir:   t.TempDir(),
-			Data:      os.DirFS(realData(t)),
-			RawDir:    filepath.Join(t.TempDir(), "没有这个目录"),
-			Changelog: sampleChangelog,
-		})
-	})
-	if code != 0 {
-		t.Fatalf("Run 返回 %d，期望 0；输出：\n%s", code, out)
-	}
-	if !strings.Contains(out, "SKIP  "+checkSync) {
-		t.Fatalf("输出里没有 %s 的 SKIP 行；输出：\n%s", checkSync, out)
-	}
-	if !strings.Contains(out, "找不到 data/raw 离线缓存") {
-		t.Fatalf("SKIP 行没有说明原因；输出：\n%s", out)
-	}
-	if strings.Contains(out, "FAIL") {
-		t.Fatalf("缺离线缓存不应记为失败；输出：\n%s", out)
-	}
-	if !strings.Contains(out, "RESULT OK pass=7 fail=0 skip=1") {
-		t.Fatalf("末行不是 RESULT OK pass=7 fail=0 skip=1；输出：\n%s", out)
+	// 4 过 = 三条「已拥有」+ 一条「更新日志」；3 失败 = 三条 IPC。
+	if !strings.Contains(out, "RESULT FAIL pass=4 fail=3 skip=0") {
+		t.Fatalf("末行不是 RESULT FAIL pass=4 fail=3 skip=0；输出：\n%s", out)
 	}
 }
 
@@ -216,7 +172,6 @@ func TestRunWithoutChangelogFails(t *testing.T) {
 		code = Run(Options{
 			TempDir:   t.TempDir(),
 			Data:      os.DirFS(realData(t)),
-			RawDir:    filepath.Join(realData(t), "raw"),
 			Changelog: "",
 		})
 	})
@@ -226,8 +181,8 @@ func TestRunWithoutChangelogFails(t *testing.T) {
 	if !strings.Contains(out, "FAIL  "+checkChangelog) {
 		t.Fatalf("输出里没有 %s 的 FAIL 行；输出：\n%s", checkChangelog, out)
 	}
-	if !strings.Contains(out, "RESULT FAIL pass=7 fail=1 skip=0") {
-		t.Fatalf("末行不是 RESULT FAIL pass=7 fail=1 skip=0；输出：\n%s", out)
+	if !strings.Contains(out, "RESULT FAIL pass=6 fail=1 skip=0") {
+		t.Fatalf("末行不是 RESULT FAIL pass=6 fail=1 skip=0；输出：\n%s", out)
 	}
 }
 

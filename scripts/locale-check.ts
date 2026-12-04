@@ -249,11 +249,21 @@ async function main(): Promise<void> {
       if (settingsSrc) bodies.set(settingsPath, settingsSrc);
     }
     check('设置页存在', settingsSrc.length > 0, 'src/features/settings/SettingsFeature.vue');
-    check('设置页经 bridge 调 API.Sync', /'API\.Sync'/.test(settingsSrc));
-    check('设置页能导入中文名快照', /'API\.ImportNames'/.test(settingsSrc));
-    // 中文名是烘进 relics.json 的，导入快照本身不会改遗物数据；文案必须说明生效时机，
-    // 否则用户会以为导入没起作用（见 task-12 deferred minor「ImportNames 不 Reload」）。
-    check('设置页说明中文名导入的生效时机', /下次同步/.test(settingsSrc));
+    // v2.4.0：应用内数据同步整体下线。数据随版本发布，同步改在项目里做
+    // （node scripts/sync-data.mjs → cmd/regen -fetch），用户量再大也不会去抓 wiki。
+    check('设置页不再有应用内同步入口', !/'API\.Sync'/.test(settingsSrc));
+    check('设置页不再有中文名快照导入', !/'API\.ImportNames'/.test(settingsSrc));
+    check('设置页说明数据随版本发布', /跟着版本走/.test(settingsSrc));
+    const apiSrc = await readFile(path.join(ROOT, 'internal', 'app', 'api.go'), 'utf8');
+    check(
+      'Go 侧没有 API.Sync / API.ImportNames',
+      !/func \(a \*API\) Sync\(/.test(apiSrc) && !/func \(a \*API\) ImportNames\(/.test(apiSrc),
+    );
+    check(
+      '项目里提供同步脚本（cmd/regen -fetch + scripts/sync-data.mjs）',
+      existsSync(path.join(ROOT, 'scripts', 'sync-data.mjs')) &&
+        /-fetch/.test(await readFile(path.join(ROOT, 'cmd', 'regen', 'main.go'), 'utf8')),
+    );
 
     const featuresSrc = bodies.get(path.join(ROOT, 'src', 'core', 'features.ts')) ?? '';
     check(

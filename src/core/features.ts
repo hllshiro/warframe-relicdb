@@ -51,12 +51,12 @@ export const FEATURES: FeatureDefinition[] = [
   {
     id: 'settings',
     title: '设置',
-    description: '数据状态、同步、中文名快照与已拥有管理',
+    description: '数据状态、已拥有与关于',
     routes: [
       {
         name: 'settings',
         title: '设置',
-        description: '数据状态、同步、中文名快照与已拥有管理',
+        description: '数据状态、已拥有与关于',
         path: '/settings',
         load: () => import('../features/settings/SettingsFeature.vue'),
       },

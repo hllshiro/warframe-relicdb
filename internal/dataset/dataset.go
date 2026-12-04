@@ -271,7 +271,7 @@ func (s *Store) UserDataDir() string {
 
 // ReadEmbedded 读取内嵌数据目录下的一份文件（根是 data/），例如 names.json。
 //
-// 中文名基线要跟着程序走，不能依赖用户目录里有没有导入过快照；API.Sync 用
+// 中文名基线要跟着程序走，不能依赖用户目录里有没有导入过快照；构建期管线用
 // 这个入口拿内嵌的 data/names.json。用户目录里的 names.json 由调用方自己先查。
 func (s *Store) ReadEmbedded(name string) ([]byte, error) {
 	data, err := fs.ReadFile(s.embedded, name)

@@ -21,6 +21,44 @@
 
 ---
 
+## [2.4.0] - 2026-12-04
+
+数据不再由应用去抓：同步搬到项目里，数据随版本发布。
+
+### 变更
+
+- **应用内数据同步下线**：设置页不再有「更新数据」与「中文名快照」两栏，`API.Sync`、
+  `API.ImportNames`、`sync:progress` 事件一并删除。设置页现在只有「数据状态 / 已拥有 / 关于」。
+  原因：数据本来就该随版本发布，而应用内同步会让每台机器各自去抓 wiki（一次约 3 MB、
+  十几次请求）——用户越多对 wiki 的负担越大，而且每台机器的数据版本都不一样，出了问题
+  很难复现。
+- **同步改在项目里做**：`node scripts/sync-data.mjs`（等价 `go run ./cmd/regen -fetch`）
+  抓最新快照 → 重生成 `data/{names,relics,versions}.json` → 打印 `git diff` 摘要，核对后提交、
+  再打包。加 `--offline` 只用已有快照重生成，`--only relics|versions|names` 只跑一条线。
+- `cmd/regen` 增加 `-fetch` 与 `-only versions`，并补上 `versions.json` 的生成（此前只有运行时
+  同步能写它）；新增 `internal/pipeline/snapshots.go` 集中声明快照模块与缓存文件名，避免脚本
+  与 `LoadRaw` 各抄一份而分叉。
+- 设置页「数据状态」多一行「中文名基线」（内嵌 / 缺失），并注明数据是打包时烘进程序的。
+- `--selftest` 从 8 项回到 7 项：去掉「离线同步遗物到临时目录」那一项（同步已不在应用里）。
+- `data/versions.json` 重新生成，缩进与 `names.json`、`relics.json` 统一为 1 空格（内容零变化，
+  旧文件是 v1 遗留的 2 空格）。
+
+### 移除
+
+- `API.Sync` / `API.ImportNames` / `sync:progress` / `WithRawDir`，以及 `internal/app/api_sync_test.go`
+  的 453 行同步测试。
+- 应用写 `<userData>/data/*.json` 的行为。旧版留下的文件仍会被读取（升级后画面不跳变），
+  只是不再覆盖。
+- 中文名快照的导入入口。`names.json` 现在是纯构建期输入，更新中文名要改
+  `data/fixtures/`（社区词库）或 `archive/dictcy.json`（官方对照表）后重跑管线。
+
+### 体积
+
+- exe 从 16,796,160 字节（16.02 MB）降到 15,051,264 字节（14.35 MB）：走掉的是一整套 HTTP
+  抓取与 JSON 解析（`net/http`、`encoding/json`）。
+
+---
+
 ## [2.3.1] - 2026-12-04
 
 去掉详情抽屉里的「中英对照」表。

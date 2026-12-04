@@ -16,6 +16,7 @@
     "check:locale": "node scripts/locale-check.ts",
     "check:versions": "node scripts/render-check.ts",
     "app": "node scripts/build-app.mjs",
+    "sync": "node scripts/sync-data.mjs",
     "app:check": "node scripts/app-check.ts"
   },
   "dependencies": {

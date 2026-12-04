@@ -44,26 +44,29 @@ node scripts/app-check.ts                    # 自动挑最新 exe 跑 --selftes
 
 ### 数据同步
 
-数据更新**在应用内**完成（设置页「更新数据」），不需要 Node.js：
+**数据随版本发布，应用里没有「同步」按钮**（v2.4.0 起）。发版前在项目里跑一次同步，
+把新快照提交进仓库，再打包 —— 这样用户量再大也不会各自去抓 wiki，exe 里的数据
+也永远与版本对得上：
 
-| 动作 | 行为 |
-| --- | --- |
-| 同步遗物掉落 | 拉 wiki 三个 Lua 模块 → 重跑管线 → 写 `<userData>/data/relics.json` → 重新加载 |
-| 同步版本索引 | 拉六个数据模块的 `Introduced` → 写 `<userData>/data/versions.json` |
-| 导入中文名快照 | 选 JSON → 校验（≥ 500 条、≥ 50 条中文名）→ 写 `<userData>/data/names.json` |
+```powershell
+node scripts/sync-data.mjs              # 抓 wiki 最新快照 → 重生成 data/*.json → 打印改动
+node scripts/sync-data.mjs --offline    # 只用 data/ 下已有快照重生成（不联网）
+node scripts/sync-data.mjs --only relics
+```
 
-`<userData>` = `%AppData%\WarframeRelicDB`。中文名是**烘进**遗物数据的，所以导入快照之后
-还要再点一次「同步遗物掉落」才在界面上生效（设置页写了这句提示）。
+它等价于 `go run ./cmd/regen -fetch`（见 `cmd/regen/main.go` 的文件头），
+做的三步是：拉三个遗物 Lua 模块与六个版本数据模块 → 写 `data/raw/` 快照 → 重生成
+`data/{names,relics,versions}.json`。中文名**不联网**：灰机 wiki 拦自动抓取，只能人工
+更新 `data/fixtures/` 与 `archive/` 的快照（见 `references/03-灰机wiki抓取方法.md`）。
 
-要更新**仓库里的内嵌基线** `data/*.json`：同步后把 `%AppData%\WarframeRelicDB\data\*.json`
-拷回仓库 `data/`，再跑 `go test ./...` 与 `node scripts/smoke-test.ts`（或 `pnpm smoke`；黄金测试会比对管线产出）。
+同步完请核对 `git diff data/` 再提交，然后跑 `go test ./...`（黄金测试会比对管线产出）。
 
 ### 校验
 
 ```powershell
 pnpm typecheck       # vue-tsc（前端）+ tsc（scripts / shared）
 pnpm smoke           # 冒烟测试：数据契约 + 中文名策略 + facets + 版本索引 + 分类排序（30 项）
-pnpm check:locale    # 中文-only / 点击复制 / 页内查找 / 中英空格 / 更新日志 / 旧架构不得回来（86 项）
+pnpm check:locale    # 中文-only / 点击复制 / 页内查找 / 中英空格 / 更新日志 / 旧架构不得回来（88 项）
 pnpm check:versions  # 按版本视图的分类顺序核对（59/59 个 tab）
 . scripts\go-env.ps1; go vet ./...; go test ./...    # Go 静态检查 + 单元/黄金测试（6 个包）
 ```
@@ -142,7 +145,7 @@ v2.3.1 起详情抽屉里不再有「中英对照」表——它把同一份数�
 node scripts/build-local.ts                      # 先出 dist/（main.go 有 //go:embed all:dist）
 node scripts/build-app.mjs                       # 生成 Windows 图标/版本资源 + 编译 → release/WarframeRelicDB-v<版本>.exe
 release\WarframeRelicDB-v2.0.2.exe --version     # 打印注入的发版号
-release\WarframeRelicDB-v2.0.2.exe --selftest    # 无界面自检，8 项，末行 RESULT OK pass=8 fail=0 skip=0
+release\WarframeRelicDB-v2.4.0.exe --selftest    # 无界面自检，7 项，末行 RESULT OK pass=7 fail=0 skip=0
 ```
 
 > 需要 WebView2 Runtime（Windows 11 自带；Windows 10 及更早的系统要先装
@@ -157,7 +160,7 @@ release\WarframeRelicDB-v2.0.2.exe --selftest    # 无界面自检，8 项，末
 `FileVersion`（v2.0.2 起由 `go-winres` 写进 PE 资源）、`--version`、`--selftest` 与设置页「关于」里。
 
 `--selftest` 不建窗口、不碰真实用户目录（需要落盘的检查项各自在 `os.TempDir()` 下建临时
-目录、跑完即删），8 项检查覆盖内嵌
+目录、跑完即删），7 项检查覆盖内嵌
 数据集/状态/版本索引、用 `data/raw/` 离线重跑一次遗物同步（条目数不减、`Revision` +1、中文名仍在、
 内嵌字节不变）、`owns.json` 的写入/重启/损坏恢复。找不到 `data/raw` 时同步那项输出 `SKIP`
 （`RESULT OK pass=6 fail=0 skip=1`），不算失败。
@@ -208,11 +211,11 @@ node scripts/release.ts -m "修复 xxx"          # 校验 → 提交 CHANGELOG �
 warframe-wiki/
 ├─ main.go                  # 入口：embed dist/ 与 data/、窗口（无菜单栏）、--selftest/--version/--dev-url
 ├─ internal/
-│  ├─ app/                  # IPC 后端：Dataset/Status/Versions/Info/Sync/ImportNames + 已拥有
+│  ├─ app/                  # IPC 后端：Dataset/Status/Versions/Info + 已拥有 + 更新日志
 │  ├─ dataset/              # 内嵌 vs 用户目录数据的读取、状态与 Golden 解析
 │  ├─ owns/                 # 已拥有存储（原子写 + .bak + 损坏留档）
 │  ├─ pipeline/             # 三条数据管线 + Lua 解析 + wiki 模块抓取 + 黄金测试
-│  └─ selftest/             # --selftest 的 8 项检查
+│  └─ selftest/             # --selftest 的 7 项检查
 ├─ index.html               # Vite 入口
 ├─ vite.config.ts           # 别名 @ → src、@shared → shared；端口 4173 只服务前端开发
 ├─ tsconfig*.json           # app(DOM) / node(scripts 与 shared) 两套配置
@@ -239,14 +242,14 @@ warframe-wiki/
 │     │  ├─ components/     # ViewTabs / ToolbarBar / FilterPanel / FilterRow / ChipBar
 │     │  │                  # ActivePills / AppFooter / DetailDrawer / OwnPanel
 │     │  └─ views/          # RelicsView / PartsView / ItemsView / VersionsView
-│     └─ settings/          # 设置页：数据状态 / 更新数据 / 中文名快照 / 已拥有 / 关于
+│     └─ settings/          # 设置页：数据状态 / 已拥有 / 关于
 ├─ scripts/                 # 校验、构建与发版（不产出 data/）
 │  ├─ build-local.ts        # 沙箱友好的前端构建（esbuild 垫片）
 │  ├─ build-app.mjs         # ★ 图标/版本资源 + go build → release/WarframeRelicDB-v<版本>.exe
 │  ├─ gen-icon.ps1          # 画 resources/icon.ico（System.Drawing，7 个尺寸）
 │  ├─ app-check.ts          # 自动挑 release/ 里最新 exe 跑 --selftest
 │  ├─ smoke-test.ts         # 冒烟测试（30 项）
-│  ├─ locale-check.ts       # 中文-only / 点击复制 / 页内查找 / 中英空格 / 更新日志 / 旧架构（86 项）
+│  ├─ locale-check.ts       # 中文-only / 点击复制 / 页内查找 / 中英空格 / 更新日志 / 旧架构（88 项）
 │  ├─ render-check.ts       # 按版本视图的分类顺序核对（59 个 tab）
 │  ├─ release.ts            # ★ 发版：校验 version + CHANGELOG → 提交 → 打 tag
 │  ├─ setup-go.mjs          # 下载仓库内 Go 工具链到 .tools/
@@ -296,12 +299,11 @@ warframe-wiki/
 | --- | --- |
 | `API.Dataset` / `API.Status` / `API.Versions` | 数据集 / 状态 / 版本索引 |
 | `API.Info` | 版本、Go 版本、数据目录、已拥有文件、条数、中文名来源 |
-| `API.Sync` | 同步 `relics` 或 `versions`（进度走 `sync:progress` 事件） |
-| `API.ImportNames` | 弹文件框导入中文名快照 |
+| `API.Changelog` / `API.UiState` / `API.MarkVersionSeen` | 更新日志与「哪个版本已经看过」 |
 | `API.Owns` / `API.SetOwn` / `API.ClearOwns` | 已拥有 读 / 写 / 清 |
 | `API.ExportOwns` / `API.ImportOwns` | 已拥有 导出 / 导入（导入支持 `replace` 整份替换、`merge` 只补更大的值） |
 
-事件：`sync:progress`（`{ target, stage, done, total }`）、`owns:changed`（`owns.Snapshot`）。
+事件：`owns:changed`（`owns.Snapshot`）。
 Go 返回 error 时 Promise 以 `CallError` reject。完整签名与用户数据目录见
 [应用与构建](references/05-应用与构建.md)。
 
@@ -359,8 +361,6 @@ Go 返回 error 时 Promise 以 `CallError` reject。完整签名与用户数据
   `userdict.json` 的抓取方式：`api.php?action=parse&contentmodel=wikitext&prop=text`
   + `{{Ch|英文名}}` 逐名求值（见 [灰机 wiki 抓取方法](references/03-灰机wiki抓取方法.md)，
   避开 350KB 原文抓不全的问题）。
-- 仓库内嵌基线 `data/*.json` 没有一条命令能直接重新生成：管线只写
-  `%AppData%\WarframeRelicDB\data\`，更新基线要手工拷回（见「数据同步」）。
 - 已拥有是单实例约定，没有跨进程文件锁。
 - 移动端未适配（布局按 ≥1400px 宽设计）。
 
