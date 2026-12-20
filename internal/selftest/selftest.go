@@ -3,7 +3,9 @@
 // 所有检查项都只碰纯逻辑与临时目录，所以 --selftest 可以在没有桌面环境的地方
 // （CI、沙箱、远程会话）跑完并给出确定结论，不会开窗口、不监听端口。
 //
-// 数据与 IPC 的检查项用真实的内嵌数据跑：800 条遗物、176 件物品、162 条版本索引。
+// 数据与 IPC 的检查项用真实的内嵌数据跑：期望条数取自数据文件自己声明的计数
+// （relics.json 的 stats.totalRelics / totalItems、versions.json 的 meta.matched），
+// 所以数据同步后不用来改死数字（800/176/162 那种写法每同步一次就碎一次）。
 // 它们只构造 dataset.Store 与 app.NewAPI，不经过 mygo.Bind——绑定只在正常启动时
 // 发生，--selftest 在那之前就 return 了。
 //
@@ -15,6 +17,7 @@
 package selftest
 
 import (
+	"encoding/json"
 	"fmt"
 	"io"
 	"io/fs"
@@ -25,6 +28,56 @@ import (
 	"warframe-relicdb/internal/dataset"
 	"warframe-relicdb/internal/owns"
 )
+
+// expectedCounts 是数据文件自己声明的条数。自检拿它当期望值，而不是写死数字。
+type expectedCounts struct {
+	relics   int
+	items    int
+	versions int
+}
+
+// readExpectedCounts 从内嵌 data/ 里读出三份期望计数：
+// relics.json 的 stats.totalRelics / totalItems，以及 versions.json 的 meta.matched。
+// 任何一份读不到、解析不了或计数非正都返回错误，让调用方把三条 IPC 都记失败。
+func readExpectedCounts(data fs.FS) (expectedCounts, error) {
+	var relicDoc struct {
+		Stats struct {
+			TotalRelics int `json:"totalRelics"`
+			TotalItems  int `json:"totalItems"`
+		} `json:"stats"`
+	}
+	b, err := fs.ReadFile(data, "relics.json")
+	if err != nil {
+		return expectedCounts{}, fmt.Errorf("读取 relics.json 失败：%w", err)
+	}
+	if err := json.Unmarshal(b, &relicDoc); err != nil {
+		return expectedCounts{}, fmt.Errorf("解析 relics.json 失败：%w", err)
+	}
+
+	var verDoc struct {
+		Meta struct {
+			Matched int `json:"matched"`
+		} `json:"meta"`
+	}
+	b, err = fs.ReadFile(data, "versions.json")
+	if err != nil {
+		return expectedCounts{}, fmt.Errorf("读取 versions.json 失败：%w", err)
+	}
+	if err := json.Unmarshal(b, &verDoc); err != nil {
+		return expectedCounts{}, fmt.Errorf("解析 versions.json 失败：%w", err)
+	}
+
+	exp := expectedCounts{
+		relics:   relicDoc.Stats.TotalRelics,
+		items:    relicDoc.Stats.TotalItems,
+		versions: verDoc.Meta.Matched,
+	}
+	if exp.relics <= 0 || exp.items <= 0 || exp.versions <= 0 {
+		return expectedCounts{}, fmt.Errorf(
+			"数据声明的计数不合法：totalRelics=%d totalItems=%d matched=%d", exp.relics, exp.items, exp.versions)
+	}
+	return exp, nil
+}
 
 // Checker 累计检查结果。Check 逐项打印结论，Report 打印末行汇总。
 type Checker struct {
@@ -128,6 +181,11 @@ func checkIPC(c *Checker, data fs.FS) {
 		failAll("没有传入内嵌数据源")
 		return
 	}
+	exp, err := readExpectedCounts(data)
+	if err != nil {
+		failAll("读取数据声明计数失败：" + err.Error())
+		return
+	}
 	ds, err := dataset.NewStore(data, "")
 	if err != nil {
 		failAll("加载内嵌数据失败：" + err.Error())
@@ -135,32 +193,33 @@ func checkIPC(c *Checker, data fs.FS) {
 	}
 	api := app.NewAPI(ds, nil)
 
-	// API.Dataset：完整数据集，800 条遗物 + 176 件物品。
+	// API.Dataset：完整数据集，条数对齐 relics.json 的 stats。
 	if d, err := api.Dataset(); err != nil {
 		c.Check(checkDataset, false, err.Error())
 	} else if d == nil {
 		c.Check(checkDataset, false, "返回 nil")
 	} else {
-		c.Check(checkDataset, len(d.Relics) == 800 && len(d.Items) == 176,
-			fmt.Sprintf("relics=%d items=%d", len(d.Relics), len(d.Items)))
+		c.Check(checkDataset, len(d.Relics) == exp.relics && len(d.Items) == exp.items,
+			fmt.Sprintf("relics=%d（期望 %d） items=%d（期望 %d）",
+				len(d.Relics), exp.relics, len(d.Items), exp.items))
 	}
 
 	// API.Status：没有用户目录，所以来源必须是 embedded，计数来自 stats。
 	if st, err := api.Status(); err != nil {
 		c.Check(checkStatus, false, err.Error())
 	} else {
-		c.Check(checkStatus, st.Source == "embedded" && st.Relics == 800,
-			fmt.Sprintf("source=%s relics=%d", st.Source, st.Relics))
+		c.Check(checkStatus, st.Source == "embedded" && st.Relics == exp.relics,
+			fmt.Sprintf("source=%s relics=%d（期望 %d）", st.Source, st.Relics, exp.relics))
 	}
 
-	// API.Versions：162 条版本索引（不是 176：只覆盖 matched 的物品）。
+	// API.Versions：条数对齐 versions.json 的 meta.matched（只覆盖 matched 的物品）。
 	if v, err := api.Versions(); err != nil {
 		c.Check(checkVersions, false, err.Error())
 	} else if v == nil {
 		c.Check(checkVersions, false, "返回 nil")
 	} else {
-		c.Check(checkVersions, len(v.Items) == 162,
-			fmt.Sprintf("items=%d", len(v.Items)))
+		c.Check(checkVersions, len(v.Items) == exp.versions,
+			fmt.Sprintf("items=%d（期望 %d）", len(v.Items), exp.versions))
 	}
 }
 

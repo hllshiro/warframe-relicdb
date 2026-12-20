@@ -12,7 +12,12 @@ local MissionData = {
 		["The Murmur"] = "MurmurIcon.png",
 		["Scaldra"] = "ScaldraIcon.png",
 		["Techrot"] = "TechrotIcon.png",
-		["Duviri"] = "DuviriIcon.png"
+		["Duviri"] = "DuviriIcon.png",
+		["Fornax Alliance"] = "FornaxAllianceSyndicate(xWhite).png",
+		["Cleaving Glaive"] = "CleavingGlaiveSyndicate(xWhite).png",
+		["Fornax Drowners"] = "IconFornaxDrowners(xWhite).png",
+		["Sump Dazannah"] = "SumpDazannah(xWhite).svg",
+		
 	},
 	["RegionResources"] = {
 		Mercury = { "Ferrite", "Polymer Bundle", "Morphics", "Detonite Ampule" },
@@ -35,6 +40,8 @@ local MissionData = {
 		['Höllvania'] = { "Höllvanian Pitchweave Fragment", "Experimental Arc-Relay", "Efervon Sample", "Techrot Chitin", "Techrot Motherboard"},
 		["Kuva Fortress"] = { "Salvage", "Circuits", "Neural Sensors", "Detonite Ampule" },
 		["Zariman Ten Zero"] = { "Ferrite", "Alloy Plate", "Voidgel Orb", "Entrati Lanthorn" },
+		["Fornax"] = { "Chimeric Distillate", "Chips", "Hive-Drowned Core", "Hydraulystic Fluid", "Lastbloom Signet", "Sentient Vitalizer", "Universal Amniotika" },
+		["Perita"] = { "Distilled Lashali" },
 	},
 	["MissionTypes"] = {
 		Assassination = {
@@ -526,6 +533,66 @@ local MissionData = {
 			Introduced = "42",
 			InternalName = "MT_PAINT_FLOOD",
 			IsEndless = false
+		},
+		["Racket"] = {
+			Name = "Racket",
+			Link = "Racket",
+			Index = 47,
+			Introduced = "45",
+			InternalName = "MT_RACKET",
+			IsEndless = true,
+			RewardRotation = "AABC"
+		},
+		["Mayhem"] = {
+			Name = "Mayhem",
+			Link = "Mayhem",
+			Index = 49,
+			Introduced = "45",
+			InternalName = "MT_MAYHEM",
+			IsEndless = true,
+			RewardRotation = "AABC"
+		},
+		["Sandstorm Survival"] = {
+			Name = "Sandstorm Survival",
+			Link = "Sandstorm Survival",
+			Index = 8,
+			Introduced = "45",
+			InternalName = "MT_SURVIVAL",
+			IsEndless = true,
+			RewardRotation = "AABC"
+		},
+		["Harvest"] = {
+			Name = "Harvest",
+			Link = "Harvest",
+			Index = 8,
+			Introduced = "45",
+			InternalName = "MT_DEFENSE",
+			IsEndless = true,
+			RewardRotation = "AABC"
+		},
+		["Engineer Defense"] = {
+			Name = "Engineer Defense",
+			Link = "Engineer Defense",
+			Index = 9,
+			Introduced = "45",
+			InternalName = "MT_MOBILE_DEFENSE",
+			IsEndless = false
+		},
+		["Convoy"] = {
+			Name = "Convoy",
+			Link = "Convoy",
+			Index = 48,
+			Introduced = "45",
+			InternalName = "MT_CONVOY_DEFENSE",
+			IsEndless = true
+		},
+		["Nightwalk"] = {
+			Name = "Nightwalk",
+			Link = "Nightwalk",
+			Index = 51,
+			Introduced = "45",
+			InternalName = "MT_NIGHT_WALK",
+			IsEndless = true
 		}
 	},
 	-- Gameplay modifiers or unique gameplay objectives within a particular the mission type
@@ -564,6 +631,12 @@ local MissionData = {
 			Link = "Survival#Conjunction Survival",
 			LocationNote = "[[Yuvarium]], [[Lua]] or [[Circulus]], [[Lua]]"
 		},
+		["Convoy"] = {
+			Introduced = "45",
+			Name = "Convoy",
+			Link = "Convoy",
+			LocationNote = "*[[Basalt]], [[Perita]]"
+		},
 		["Corpus Veil Proxima Point of Interest"] = {
 			Name = "Corpus Veil Proxima Point of Interest",
 			Link = "Veil Proxima",
@@ -599,6 +672,11 @@ local MissionData = {
 			Name = "Earth Proxima Derelict Point of Interest",
 			Link = "Earth Proxima",
 			LocationNote = "Completing [[Points of Interest]] on any node in [[Earth Proxima]]"
+		},		
+		["Elder Rustgarden Bounty"] = {
+			Name = "Elder Rustgarden Bounty",
+			Link = "Elder Rustgarden#Mantanimax",
+			LocationNote = "*[[Elder Rustgarden]], [[Fornax]]; talk to [[Mantanimax]]"
 		},
 		["Enter Nihil's Oubliette"] = {
 			Name = "Enter Nihil's Oubliette",
@@ -669,6 +747,16 @@ local MissionData = {
 			Name = "Kuva Siphon",
 			Link = "Kuva Siphon",
 			LocationNote = "See alerts tab in in-game [[World State Window]] for active Kuva Siphon nodes, must complete [[The War Within]] quest" 
+		},		
+		["Lastbloom Lounge Bounty"] = {
+			Name = "Lastbloom Lounge Bounty",
+			Link = "Lastbloom Lounge#Larynde",
+			LocationNote = "*[[Lastbloom Lounge]], [[Fornax]]; talk to [[Larynde]]"
+		},		
+		["Manifold 90-BF Bounty"] = {
+			Name = "Manifold 90-BF Bounty",
+			Link = "Manifold 90-BF#Ikkilyst",
+			LocationNote = "*[[Manifold 90-BF]], [[Fornax]]; talk to [[Ikkilyst]]"
 		},
 		["Necralisk Bounty"] = {
 			Name = "Necralisk Bounty",
@@ -1158,6 +1246,32 @@ local MissionData = {
 		{ Name = "Recall: Prime Vanguard", Link = "The Perita Rebellion", Image = "Tau12MinPeople.png", Planet = "Dark Refractory", Type = "The Perita Rebellion", Quotes = "The Perita Rebellion/Quotes", Tileset = "Perita", Enemy = "Anarchs", MinLevel = 65, MaxLevel = 70, DropTableAlias = "Recall: Prime Vanguard", MasteryExp = 0, InternalName = "SolNode252", Introduced = "41", Requirements = "Must have [[The Old Peace]] completed to access", IsTracked = true, Boss = "Prime Vanguard" },
 		{ Name = "The Guilty", Link = "The Guilty", Image = "PeritaHardModeImageWide.png", Planet = "Dark Refractory", Type = "The Guilty", Quotes = "The Guilty/Quotes", Tileset = "Perita", Enemy = "Anarchs", MinLevel = 165, MaxLevel = 170, DropTableAlias = "The Guilty", MasteryExp = 0, InternalName = "SolNode257", Introduced = "42", Requirements = "", IsTracked = true },
 
+		-- Fornax
+		{ Name = "Lastbloom Lounge to Manifold 90-BF Assassination", Link = "Lastbloom Lounge to Manifold 90-BF Assassination", Planet = "Fornax", Type = "Assassination", Quotes = "Assassination/Quotes", Tileset = "Fornax", Enemy = "Fornax Drowners", MinLevel = 70, MaxLevel = 75, DropTableAlias = "FornaxAssassination", MasteryExp = 250, InternalName = "TauNode102", Introduced = "45", NextNodes = {}, PreviousNodes = {}, IsTracked = true, CreditReward = 7900, Drops = {} },
+		{ Name = "Lastbloom Lounge to Manifold 90-BF Void Cascade", Link = "Lastbloom Lounge to Manifold 90-BF Void Cascade", Planet = "Fornax", Type = "Void Cascade", Quotes = "Void Cascade/Quotes", Tileset = "Fornax", Enemy = "Fornax Drowners", MinLevel = 70, MaxLevel = 75, DropTableAlias = "FornaxVoidCascade", MasteryExp = 150, InternalName = "TauNode104", Introduced = "45", NextNodes = {}, PreviousNodes = {}, IsTracked = true, CreditReward = 7900 },
+		{ Name = "Lastbloom Lounge to Elder Rustgarden Mayhem", Link = "Lastbloom Lounge to Elder Rustgarden Mayhem", Planet = "Fornax", Type = "Mayhem", Tileset = "Fornax", Enemy = "Fornax Drowners", MinLevel = 70, MaxLevel = 75, DropTableAlias = "FornaxMayhem", MasteryExp = 150, InternalName = "TauNode112", Introduced = "45", NextNodes = {}, PreviousNodes = {}, IsTracked = true, CreditReward = 7900 },
+		{ Name = "Lastbloom Lounge to Elder Rustgarden Survival", Link = "Lastbloom Lounge to Elder Rustgarden Survival", Planet = "Fornax", Type = "Survival", Quotes = "Survival/Quotes", Tileset = "Fornax", Enemy = "Fornax Drowners", MinLevel = 70, MaxLevel = 75, DropTableAlias = "FornaxSurvival", MasteryExp = 150, InternalName = "TauNode124", Introduced = "45", NextNodes = {}, PreviousNodes = {}, IsTracked = true, CreditReward = 7900 },
+		{ Name = "Manifold 90-BF to Lastbloom Lounge Mayhem", Link = "Manifold 90-BF to Lastbloom Lounge Mayhem", Planet = "Fornax", Type = "Mayhem", Tileset = "Fornax", Enemy = "Fornax Drowners", MinLevel = 70, MaxLevel = 75, DropTableAlias = "FornaxMayhem", MasteryExp = 0, InternalName = "TauNode113", Introduced = "45", NextNodes = {}, PreviousNodes = {}, IsTracked = false, CreditReward = 7900 },
+		{ Name = "Manifold 90-BF to Lastbloom Lounge Spy", Link = "Manifold 90-BF to Lastbloom Lounge Spy", Planet = "Fornax", Type = "Spy", Quotes = "Spy/Quotes", Tileset = "Fornax", Enemy = "Fornax Drowners", MinLevel = 70, MaxLevel = 75, DropTableAlias = "FornaxSpy", MasteryExp = 150, InternalName = "TauNode122", Introduced = "45", NextNodes = {}, PreviousNodes = {}, IsTracked = true, CreditReward = 7900 },
+		{ Name = "Manifold 90-BF to Elder Rustgarden Racket", Link = "Manifold 90-BF to Elder Rustgarden Racket", Planet = "Fornax", Type = "Racket", Quotes = "Racket/Quotes", Tileset = "Fornax", Enemy = "Fornax Drowners", MinLevel = 70, MaxLevel = 75, DropTableAlias = "FornaxRacket", MasteryExp = 150, InternalName = "TauNode120", Introduced = "45", NextNodes = {}, PreviousNodes = {}, IsTracked = true, CreditReward = 7900 },
+		{ Name = "Manifold 90-BF to Elder Rustgarden Survival", Link = "Manifold 90-BF to Elder Rustgarden Survival", Planet = "Fornax", Type = "Survival", Quotes = "Survival/Quotes", Tileset = "Fornax", Enemy = "Fornax Drowners", MinLevel = 70, MaxLevel = 75, DropTableAlias = "FornaxSurvival", MasteryExp = 0, InternalName = "TauNode125", Introduced = "45", NextNodes = {}, PreviousNodes = {}, IsTracked = false, CreditReward = 7900 },
+		{ Name = "Elder Rustgarden to Lastbloom Lounge Racket", Link = "Elder Rustgarden to Lastbloom Lounge Racket", Planet = "Fornax", Type = "Racket", Quotes = "Racket/Quotes", Tileset = "Fornax", Enemy = "Fornax Drowners", MinLevel = 70, MaxLevel = 75, DropTableAlias = "FornaxRacket", MasteryExp = 0, InternalName = "TauNode121", Introduced = "45", NextNodes = {}, PreviousNodes = {}, IsTracked = false, CreditReward = 7900 },
+		{ Name = "Elder Rustgarden to Lastbloom Lounge Spy", Link = "Elder Rustgarden to Lastbloom Lounge Spy", Planet = "Fornax", Type = "Spy", Quotes = "Spy/Quotes", Tileset = "Fornax", Enemy = "Fornax Drowners", MinLevel = 70, MaxLevel = 75, DropTableAlias = "FornaxSpy", MasteryExp = 0, InternalName = "TauNode123", Introduced = "45", NextNodes = {}, PreviousNodes = {}, IsTracked = false, CreditReward = 7900 },
+		{ Name = "Elder Rustgarden to Manifold 90-BF Assassination", Link = "Elder Rustgarden to Manifold 90-BF Assassination", Planet = "Fornax", Type = "Assassination", Quotes = "Assassination/Quotes", Tileset = "Fornax", Enemy = "Fornax Drowners", MinLevel = 70, MaxLevel = 75, DropTableAlias = "FornaxAssassination", MasteryExp = 0, InternalName = "TauNode103", Introduced = "45", NextNodes = {}, PreviousNodes = {}, IsTracked = false, CreditReward = 7900, Drops = {} },
+		{ Name = "Elder Rustgarden to Manifold 90-BF Void Cascade", Link = "Elder Rustgarden to Manifold 90-BF Void Cascade", Planet = "Fornax", Type = "Void Cascade", Quotes = "Void Cascade/Quotes", Tileset = "Fornax", Enemy = "Fornax Drowners", MinLevel = 70, MaxLevel = 75, DropTableAlias = "FornaxVoidCascade", MasteryExp = 0, InternalName = "TauNode105", Introduced = "45", NextNodes = {}, PreviousNodes = {}, IsTracked = false, CreditReward = 7900 },
+		{ Name = "Lastbloom Lounge", Link = "Lastbloom Lounge", Planet = "Fornax", Type = "Hub", Quotes = "Lastbloom Lounge/Quotes", Tileset = "Fornax", Enemy = "Fornax Alliance", MinLevel = 0, MaxLevel = 0, MasteryExp = 0, InternalName = "FornaxCasinoHub", Introduced = "45", Requirements = "Must have [[Tau (Quest)]] completed to access", CreditReward = 0 , IsTracked = false },
+		{ Name = "Manifold 90-BF", Link = "Manifold 90-BF", Planet = "Fornax", Type = "Hub", Quotes = "Manifold 90-BF/Quotes", Tileset = "Fornax", Enemy = "Fornax Alliance", MinLevel = 0, MaxLevel = 0, MasteryExp = 0, InternalName = "FornaxDocksHub1", Introduced = "45", Requirements = "Must have [[Tau (Quest)]] completed to access", CreditReward = 0 , IsTracked = false },
+		{ Name = "Elder Rustgarden", Link = "Elder Rustgarden", Planet = "Fornax", Type = "Hub", Quotes = "Elder Rustgarden/Quotes", Tileset = "Fornax", Enemy = "Fornax Alliance", MinLevel = 0, MaxLevel = 0, MasteryExp = 0, InternalName = "FornaxJunkyardHub2", Introduced = "45", Requirements = "Must have [[Tau (Quest)]] completed to access", CreditReward = 0 , IsTracked = false },
+
+		-- Perita
+		{ Name = "Olivine", Link = "Olivine", Planet = "Perita", Type = "Exterminate", Quotes = "Exterminate/Quotes", Tileset = "Perita", Enemy = "Sump Dazannah", MinLevel = 70, MaxLevel = 75, DropTableAlias = "PeritaExterminate", MasteryExp = 150, InternalName = "TauNode151", Introduced = "45", NextNodes = {"World-Seeder Oasis"}, PreviousNodes = {}, IsTracked = true, CreditsReward = 7900 },
+		{ Name = "World-Seeder Oasis", Link = "World-Seeder Oasis", Planet = "Perita", Type = "Hub", Quotes = "World-Seeder Oasis/Quotes", Tileset = "Perita", Enemy = "Tenno", MinLevel = 0, MaxLevel = 0, MasteryExp = 0, InternalName = "PeritaHub", Introduced = "45", NextNodes = {"Ooid"}, PreviousNodes = {"Olivine"}, Requirements = "Must have [[Tau (Quest)]] completed to access", CreditReward = 0 , IsTracked = false },
+		{ Name = "Ooid", Link = "Ooid", Planet = "Perita", Type = "Sandstorm Survival", Quotes = "Sandstorm Survival/Quotes", Tileset = "Perita", Enemy = "Sump Dazannah", MinLevel = 70, MaxLevel = 75, DropTableAlias = "PeritaSandstormSurvival", MasteryExp = 150, InternalName = "TauNode152", Introduced = "45", NextNodes = {"Coral"}, PreviousNodes = {"World-Seeder Oasis"}, IsTracked = true, CreditsReward = 7900 },
+		{ Name = "Coral", Link = "Coral", Planet = "Perita", Type = "Harvest", Quotes = "Harvest/Quotes", Tileset = "Perita", Enemy = "Sump Dazannah", MinLevel = 70, MaxLevel = 75, DropTableAlias = "PeritaHarvest", MasteryExp = 150, InternalName = "TauNode155", Introduced = "45", NextNodes = {"Silica"}, PreviousNodes = {"Ooid"}, IsTracked = true, CreditsReward = 7900 },
+		{ Name = "Silica", Link = "Silica", Planet = "Perita", Type = "Engineer Defense", Quotes = "Engineer Defense/Quotes", Tileset = "Perita", Enemy = "Sump Dazannah", MinLevel = 70, MaxLevel = 75, DropTableAlias = "PeritaEngineerDefense", MasteryExp = 150, InternalName = "TauNode154", Introduced = "45", NextNodes = {"Basalt"}, PreviousNodes = {"Coral"}, IsTracked = true, CreditsReward = 7900 },
+		{ Name = "Basalt", Link = "Basalt", Planet = "Perita", Type = "Convoy", Quotes = "Convoy/Quotes", Tileset = "Perita", Enemy = "Sump Dazannah", MinLevel = 70, MaxLevel = 75, DropTableAlias = "PeritaConvoy", MasteryExp = 150, InternalName = "TauNode156", Introduced = "45", NextNodes = {"Garnet"}, PreviousNodes = {"Silica"}, IsTracked = true, CreditsReward = 7900 },
+		{ Name = "Garnet", Link = "Garnet", Planet = "Perita", Type = "Assassination", Quotes = "Garnet/Quotes", Tileset = "Perita", Enemy = "Sump Dazannah", MinLevel = 70, MaxLevel = 75, DropTableAlias = "PeritaAssassination", MasteryExp = 250, InternalName = "TauNode153", Introduced = "45", NextNodes = {}, PreviousNodes = {"Basalt"}, IsTracked = true, CreditsReward = 7900, Drops = {} },
+
 		-- Empyrean
 		{ Name = "Technocyte Coda Concert", Link = "Technocyte Coda", Planet = "Earth Proxima", Type = "Assassination", Quotes = "Assassination/Quotes", Tileset = "Technocyte Coda Stadium", Enemy = "Techrot", MinLevel = 100, MaxLevel = 100, FighterMinLevel = 20, FighterMaxLevel = 30, MaxFighters = 0, MaxCrewships = 0, Objectives = 0, Drops = {}, MasteryExp = 0, InternalName = "CrewBattleNode559", IsHidden = true, Introduced = "38.5", IsRailjack = true, Requirements = "Must complete [[The Hex (Quest)|The Hex]] quest to access and active [[Technocyte Coda]]." },
 		{ Name = "Free Flight", Link = "Free Flight", Planet = "Earth Proxima", Type = "Free Flight", Quotes = "Free Flight/Quotes", Tileset = "Free Space", Enemy = "Grineer", MinLevel = 1, MaxLevel = 1, MasteryExp = 0, FighterMinLevel = 1, FighterMaxLevel = 1, MaxFighters = 0, MaxCrewships = 0, Objectives = 0, InternalName = "CrewBattleNode556", Introduced = "27", IsRailjack = true, CreditReward = 0 },
@@ -1199,7 +1313,7 @@ local MissionData = {
 		{ Name = "Nsu Grid", Link = "Nsu Grid", Planet = "Veil Proxima", Type = "Skirmish", Quotes = "Skirmish/Quotes", Tileset = "Free Space", Enemy = "Grineer", MinLevel = 80, MaxLevel = 90, DropTableAlias = "VeilProximaSkirmish", CacheDropTableAlias = "VeilProximaCaches", ExtraDropTableAlias = "GrineerProximaExtra", FighterMinLevel = 32, FighterMaxLevel = 35, MaxFighters = 90, MaxCrewships = 6, Objectives = 2, MasteryExp = 0, InternalName = "CrewBattleNode550", Introduced = "27", IsRailjack = true, NextNodes = { "Flexa" }, PreviousNodes = { "Peregrine Axis" }, Requirements = "Must have [[Intrinsics]] Rank 7 or higher to access and [[Chimera Prologue]] completed", AdditionalCreditReward = 80000 },
 		{ Name = "R-9 Cloud", Link = "R-9 Cloud", Planet = "Veil Proxima", Type = "Skirmish", Quotes = "Skirmish/Quotes", Tileset = "Free Space", Enemy = "Grineer", MinLevel = 80, MaxLevel = 90, DropTableAlias = "VeilProximaSkirmish", CacheDropTableAlias = "VeilProximaCaches", ExtraDropTableAlias = "GrineerProximaExtra", FighterMinLevel = 40, FighterMaxLevel = 43, MaxFighters = 90, MaxCrewships = 6, Objectives = 2, MasteryExp = 0, InternalName = "CrewBattleNode555", Introduced = "27", IsRailjack = true, NextNodes = { "Calabash" }, PreviousNodes = { "H-2 Cloud" }, Requirements = "Must have [[Intrinsics]] Rank 7 or higher to access and [[Chimera Prologue]] completed", AdditionalCreditReward = 115000 },
 		{ Name = "H-2 Cloud", Link = "H-2 Cloud", Planet = "Veil Proxima", Type = "Skirmish", Quotes = "Skirmish/Quotes", Tileset = "Free Space", Enemy = "Grineer", MinLevel = 80, MaxLevel = 90, DropTableAlias = "VeilProximaSkirmish", CacheDropTableAlias = "VeilProximaCaches", ExtraDropTableAlias = "GrineerProximaExtra", FighterMinLevel = 38, FighterMaxLevel = 41, MaxFighters = 90, MaxCrewships = 6, Objectives = 2, MasteryExp = 0, InternalName = "CrewBattleNode554", Introduced = "27", IsRailjack = true, NextNodes = { "R-9 Cloud" }, PreviousNodes = { "Flexa" }, Requirements = "Must have [[Intrinsics]] Rank 7 or higher to access and [[Chimera Prologue]] completed", AdditionalCreditReward = 135000 },
-		{ Name = "Flexa", Link = "Flexa", Planet = "Veil Proxima", Type = "Skirmish", Quotes = "Skirmish/Quotes", Tileset = "Free Space", Enemy = "Grineer", MinLevel = 80, MaxLevel = 90, DropTableAlias = "VeilProximaSkirmish", CacheDropTableAlias = "VeilProximaCaches", ExtraDropTableAlias = "VeilProximaExtra", FighterMinLevel = 36, FighterMaxLevel = 39, MaxFighters = 90, MaxCrewships = 6, Objectives = 2, ObjectiveDetails = "Chance for Galleon Assassinate", MasteryExp = 0, InternalName = "CrewBattleNode553", Introduced = "27", IsRailjack = true, NextNodes = { "H-2 Cloud" }, PreviousNodes = { "Nsu Grid" }, Requirements = "Must have [[Intrinsics]] Rank 7 or higher to access and [[Chimera Prologue]] completed", AdditionalCreditReward = 85000 },
+		{ Name = "Flexa", Link = "Flexa", Planet = "Veil Proxima", Type = "Skirmish", Quotes = "Skirmish/Quotes", Tileset = "Free Space", Enemy = "Grineer", MinLevel = 80, MaxLevel = 90, DropTableAlias = "VeilProximaSkirmish", CacheDropTableAlias = "VeilProximaCaches", ExtraDropTableAlias = "GrineerProximaExtra", FighterMinLevel = 36, FighterMaxLevel = 39, MaxFighters = 90, MaxCrewships = 6, Objectives = 2, ObjectiveDetails = "Chance for Galleon Assassinate", MasteryExp = 0, InternalName = "CrewBattleNode553", Introduced = "27", IsRailjack = true, NextNodes = { "H-2 Cloud" }, PreviousNodes = { "Nsu Grid" }, Requirements = "Must have [[Intrinsics]] Rank 7 or higher to access and [[Chimera Prologue]] completed", AdditionalCreditReward = 85000 },
 		{ Name = "Calabash", Link = "Calabash", Planet = "Veil Proxima", Type = "Exterminate", Quotes = "Empyrean/Quotes", Tileset = "Free Space", Enemy = "Corpus", MinLevel = 45, MaxLevel = 49, DropTableAlias = "VeilProximaExterminate", CacheDropTableAlias = "CorpusVeilProximaCaches", ExtraDropTableAlias = "CorpusProximaExtra", FighterMinLevel = 45, FighterMaxLevel = 48, MaxFighters = 0, MaxCrewships = 0, Objectives = 0, MasteryExp = 0, InternalName = "CrewBattleNode538", Introduced = "29.10", IsRailjack = true, NextNodes = { "Numina" }, PreviousNodes = { "R-9 Cloud" }, Requirements = "Must have [[Intrinsics]] Rank 7 or higher to access and [[Chimera Prologue]] completed", AdditionalCreditReward = 125000 },
 		{ Name = "Numina", Link = "Numina", Planet = "Veil Proxima", Type = "Volatile", Quotes = "Volatile/Quotes", Tileset = "Free Space", Enemy = "Corpus", MinLevel = 48, MaxLevel = 52, DropTableAlias = "VeilProximaVolatile", CacheDropTableAlias = "CorpusVeilProximaCaches", ExtraDropTableAlias = "CorpusProximaExtra", FighterMinLevel = 48, FighterMaxLevel = 52, MaxFighters = 0, MaxCrewships = 0, Objectives = 0, MasteryExp = 0, InternalName = "CrewBattleNode539", Introduced = "29.10", IsRailjack = true, NextNodes = { "Arc Silver" }, PreviousNodes = { "Calabash" }, Requirements = "Must have [[Intrinsics]] Rank 7 or higher to access and [[Chimera Prologue]] completed", AdditionalCreditReward = 131250 },
 		{ Name = "Arc Silver", Link = "Arc Silver", Planet = "Veil Proxima", Type = "Defense", Quotes = "Empyrean/Quotes", Tileset = "Free Space", Enemy = "Corpus", MinLevel = 51, MaxLevel = 55, DropTableAlias = "VeilProximaDefense", CacheDropTableAlias = "CorpusVeilProximaCaches", ExtraDropTableAlias = "CorpusProximaExtra", FighterMinLevel = 51, FighterMaxLevel = 55, MaxFighters = 0, MaxCrewships = 0, Objectives = 0, MasteryExp = 0, InternalName = "CrewBattleNode540", Introduced = "29.10", IsRailjack = true, NextNodes = { "Erato" }, PreviousNodes = { "Numina" }, Requirements = "Must have [[Intrinsics]] Rank 7 or higher to access and [[Chimera Prologue]] completed", AdditionalCreditReward = 137500 },

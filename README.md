@@ -24,10 +24,10 @@ IPC，没有 HTTP 服务、不监听端口。
 
 | 功能 | 路由 | 内容 |
 | --- | --- | --- |
-| 遗物表 | `/relics` | 800 个遗物（41 个当前在库），按档位 / 稀有度 / 地图 / 任务类型多维筛选 |
-| 部件表 | `/relics/parts` | 607 个 Prime 部件，看某部件出自哪些遗物 |
-| 物品总览 | `/relics/items` | 176 件 Prime 物品，51 件当前可凑齐 |
-| 按版本浏览 | `/relics/versions` | 162 件物品按发布版本分 59 个 tab（新→旧），每个版本列出物品 → 零件 → 出处遗物 |
+| 遗物表 | `/relics` | 840 个遗物（63 个当前在库），按档位 / 稀有度 / 地图 / 任务类型多维筛选 |
+| 部件表 | `/relics/parts` | 619 个 Prime 部件，看某部件出自哪些遗物 |
+| 物品总览 | `/relics/items` | 180 件 Prime 物品，75 件当前可凑齐 |
+| 按版本浏览 | `/relics/versions` | 165 件物品按发布版本分 60 个 tab（新→旧），每个版本列出物品 → 零件 → 出处遗物 |
 
 共同能力：详情抽屉（点击行）、CSV 导出、单击复制游戏文本、`Ctrl+F` 页内查找、
 **已拥有**计数（部件级，见下）、每个版本首次打开时弹更新日志。
@@ -63,7 +63,7 @@ IPC，没有 HTTP 服务、不监听端口。
 - 遗物与掉落：[WARFRAME Wiki](https://wiki.warframe.com/) 的 `Module:Void/data`、`Module:Void/DropTables`、`Module:Void/DropTables/Missions`。
 - 发布版本：Wiki 的六个数模块的 `Introduced` 字段。
 - 中文名：灰机 wiki 的社区词库 `Data:UserDict`（优先）与官方对照表 `Data:DictCY`（兜底）。
-- **只使用既有中文名，查不到就留空**，不推导、不拼接、不用国服译名；当前 116/176 件物品有中文名，缺的 60 件按英文原名显示。
+- **只使用既有中文名，查不到就留空**，不推导、不拼接、不用国服译名；当前 116/180 件物品有中文名，缺的 64 件按英文原名显示。
 
 数据来源与管线的细节见 [数据来源与管线](references/01-数据来源与管线.md)。
 
@@ -380,9 +380,9 @@ Go 返回 error 时 Promise 以 `CallError` reject。完整签名与用户数据
   2. 物品 ← 灰机 wiki `Data:DictCY.tabx` 的「**国际服名称**」列（词库没有时兜底）；
   3. 地图 / 任务类型 ← 灰机 wiki 页面重定向（英文页名 → 中文页名）。
 - **规则（严格）**：只使用既有中文名。查不到就留 `null`，界面只显示英文；
-  不推导、不拼接、不使用国服译名。当前 176 个物品里 **116 个有中文名**。
+  不推导、不拼接、不使用国服译名。当前 180 个物品里 **116 个有中文名**。
   未收录清单见 `data/relics.json` 的 `meta.cnCoverage.missing`
-  （60 个 = 51 个战甲（国际服战甲名不翻译）+ 8 个安魂 MOD + `Forma`）。
+  （64 个 = 52 个战甲（国际服战甲名不翻译）+ 8 个安魂 MOD + `Forma` + 3 件暂无中文名的新物品）。
 - **只有中文显示**：英文原名只能靠 `Ctrl+单击` 复制查看（详情抽屉的中英对照表已在 v2.3.1 去掉）。
 
 ---
@@ -445,7 +445,7 @@ Go 返回 error 时 Promise 以 `CallError` reject。完整签名与用户数据
 
 - 条目名优先取**显式键名**（`["Ash Prime"] = { ..., Link = "Ash" }` 的 `Link` 是基础名，用它会把所有 Prime 塌缩到基础名）。
 - 版本号归一化：去掉末尾 `.0` 段（`44.0` 与 `44` 合并），比较时按数字逐段倒序；非数字版本（如 `The Silver Grove 3`）排在最后。
-- 当前覆盖率 **162/176**：14 个没有版本的是 13 个非发行物（`Forma`、`Kuva`、`Riven Sliver`、`Ayatan Amber Star`、`Exilus Weapon Adapter`、8 个安魂 MOD）与 `Kavasa Prime`。
+- 当前覆盖率 **165/180**：15 个没有版本的是 13 个非发行物（`Forma`、`Kuva`、`Riven Sliver`、`Ayatan Amber Star`、`Exilus Weapon Adapter`、8 个安魂 MOD）、`Kavasa Prime` 与 `Vadarya`。
 - 遗物的 `introduced` 是**遗物**的引进版本，不是物品发布版本，所以不能拿它给物品分组。
 
 ---

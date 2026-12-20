@@ -8,9 +8,9 @@
    "Module:Weapons/data/archwing 的 Introduced 字段（WARFRAME Wiki）",
    "Module:Companions/data 的 Introduced 字段（WARFRAME Wiki）"
   ],
-  "generatedAt": "2026-12-04T06:41:25.919Z",
-  "total": 176,
-  "matched": 162,
+  "generatedAt": "2026-12-20T07:41:36.658Z",
+  "total": 180,
+  "matched": 165,
   "unmatched": [
    "Ayatan Amber Star",
    "Exilus Weapon Adapter",
@@ -24,10 +24,15 @@
    "Netra",
    "Ris",
    "Riven Sliver",
+   "Vadarya",
    "Vome",
    "Xata"
   ],
   "byVersion": [
+   {
+    "version": "45",
+    "count": 3
+   },
    {
     "version": "44",
     "count": 3
@@ -579,6 +584,10 @@
    "version": "22.16.4",
    "kind": "近战"
   },
+  "Kullervo Prime": {
+   "version": "45",
+   "kind": "战甲"
+  },
   "Larkspur Prime": {
    "version": "32.3.6",
    "kind": "Archwing"
@@ -718,6 +727,10 @@
   "Quassus Prime": {
    "version": "37.0.9",
    "kind": "近战"
+  },
+  "Rauta Prime": {
+   "version": "45",
+   "kind": "主武器"
   },
   "Reaper Prime": {
    "version": "8",
@@ -865,6 +878,10 @@
   },
   "Venka Prime": {
    "version": "19.0.7",
+   "kind": "近战"
+  },
+  "Vitrica Prime": {
+   "version": "45",
    "kind": "近战"
   },
   "Volnus Prime": {

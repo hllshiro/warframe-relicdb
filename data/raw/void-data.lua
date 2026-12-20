@@ -29,7 +29,6 @@ local DUCAT_EXCEPTIONS = {
 		["Bronco Prime"] = { Barrel = 25 },
 		["Gauss Prime"] = {["Blueprint"] = 25 },
 		["Panthera Prime"] = { Receiver = 100 },
-		["Fang Prime"] = { Blueprint = 15 },
 		["Limbo Prime"] = { ["Neuroptics Blueprint"] = 100 },
 		["Caliban Prime"] = { ["Neuroptics Blueprint"] = 100 },
 		["Exilus Weapon Adapter"] = { Blueprint = 0 },
@@ -44,6 +43,8 @@ local DUCAT_EXCEPTIONS = {
 		["Ris"] = { [""] = 0 },
 		["Netra"] = { [""] = 0 },
 		["Khra"] = { [""] = 0 },
+		["Nautilus Prime"] = {["Blueprint"] = 100 },
+		["Vadarya Prime"] = {["Blueprint"] = 100 },
 	}
 
 local RelicData = {}
@@ -879,6 +880,7 @@ RelicData = {
 		Introduced = "43.0",
 		Name = "Axi A21",
 		Tier = "Axi",
+		Vaulted = "45.0",
 	},	
 	["Axi A22"] = {
 		Drops = {
@@ -917,6 +919,7 @@ RelicData = {
 		Introduced = "43.0",
 		Name = "Axi A22",
 		Tier = "Axi",
+		Vaulted = "45.0",
 	},	
 	["Axi A23"] = {
 		Drops = {
@@ -956,6 +959,117 @@ RelicData = {
 		Tier = "Axi",
 		Vaulted = "44.0",
 	},	
+	["Axi A24"] = {
+		Drops = {
+			{
+				Item = "Bronco Prime",
+				Part = "Blueprint",
+				Rarity = "Common",
+			},
+			{
+				Item = "Yareli Prime",
+				Part = "Chassis Blueprint",
+				Rarity = "Common",
+			},
+			{
+				Item = "Vitrica Prime",
+				Part = "Blueprint",
+				Rarity = "Common",
+			},
+			{
+				Item = "Afentis Prime",
+				Part = "Barrel",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Daikyu Prime",
+				Part = "Upper Limb",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Alternox Prime",
+				Part = "Blueprint",
+				Rarity = "Rare",
+			},
+		},
+		Introduced = "45.0",
+		Name = "Axi A24",
+		Tier = "Axi",
+	},
+	["Axi A25"] = {
+		Drops = {
+			{
+				Item = "Fang Prime",
+				Part = "Blueprint",
+				Rarity = "Common",
+			},
+			{
+				Item = "Corufell Prime",
+				Part = "Stock",
+				Rarity = "Common",
+			},
+			{
+				Item = "Venato Prime",
+				Part = "Handle",
+				Rarity = "Common",
+			},
+			{
+				Item = "Styanax Prime",
+				Part = "Systems Blueprint",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Vadarya Prime",
+				Part = "Receiver",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Athodai Prime",
+				Part = "Barrel",
+				Rarity = "Rare",
+			},
+		},
+		Introduced = "45.0",
+		Name = "Axi A25",
+		Tier = "Axi",
+	},
+	["Axi A27"] = {
+		Drops = {
+			{
+				Item = "Forma",
+				Part = "Blueprint",
+				Rarity = "Common",
+			},
+			{
+				Item = "Ember Prime",
+				Part = "Neuroptics Blueprint",
+				Rarity = "Common",
+			},
+			{
+				Item = "Hikou Prime",
+				Part = "Blueprint",
+				Rarity = "Common",
+			},
+			{
+				Item = "Mag Prime",
+				Part = "Chassis Blueprint",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Scindo Prime",
+				Part = "Handle",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Akjagara Prime",
+				Part = "Barrel",
+				Rarity = "Rare",
+			},
+		},
+		Introduced = "45.0",
+		Name = "Axi A27",
+		Tier = "Axi",
+	},
 	["Axi B1"] = {
 		Drops = {
 			{
@@ -1302,28 +1416,29 @@ RelicData = {
 	["Axi B10"] = {
 		Drops = {
 			{
+				Item = "Burston Prime",
+				Part = "Stock",
+				Rarity = "Common",
+			},
+			{
 				Item = "Forma",
 				Part = "Blueprint",
 				Rarity = "Common",
 			},
 			{
 				Item = "Nautilus Prime",
-				Part = "Blueprint",
+				Part = "Carapace",
 				Rarity = "Common",
 			},
+
 			{
 				Item = "Burston Prime",
-				Part = "Blueprint",
-				Rarity = "Common",
-			},
-			{
-				Item = "Sevagoth Prime",
-				Part = "Systems Blueprint",
+				Part = "Barrel",
 				Rarity = "Uncommon",
 			},
 			{
-				Item = "Epitaph Prime",
-				Part = "Barrel",
+				Item = "Nami Skyla Prime",
+				Part = "Handle",
 				Rarity = "Uncommon",
 			},
 			{
@@ -1336,6 +1451,44 @@ RelicData = {
 		Name = "Axi B10",
 		Tier = "Axi",
 		Vaulted = "44.0",
+	},
+	["Axi B13"] = {
+		Drops = {
+			{
+				Item = "Vectis Prime",
+				Part = "Barrel",
+				Rarity = "Common",
+			},
+			{
+				Item = "Mesa Prime",
+				Part = "Chassis Blueprint",
+				Rarity = "Common",
+			},
+			{
+				Item = "Carrier Prime",
+				Part = "Blueprint",
+				Rarity = "Common",
+			},
+			{
+				Item = "Frost Prime",
+				Part = "Systems Blueprint",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Forma",
+				Part = "Blueprint",
+				ItemCount = 2,
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Boar Prime",
+				Part = "Stock",
+				Rarity = "Rare",
+			},
+		},
+		Introduced = "45.0",
+		Name = "Axi B13",
+		Tier = "Axi",	
 	},
 	["Axi C1"] = {
 		Drops = {
@@ -1831,6 +1984,44 @@ RelicData = {
 		Name = "Axi C13",
 		Tier = "Axi",
 	},
+	["Axi C14"] = {
+		Drops = {
+			{
+				Item = "Burston Prime",
+				Part = "Stock",
+				Rarity = "Common",
+			},
+			{
+				Item = "Daikyu Prime",
+				Part = "Blueprint",
+				Rarity = "Common",
+			},
+			{
+				Item = "Vadarya",
+				Part = "Stock",
+				Rarity = "Common",
+			},
+			{
+				Item = "Perigale Prime",
+				Part = "Receiver",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Forma",
+				ItemCount = 2,
+				Part = "Blueprint",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Citrine Prime",
+				Part = "Blueprint",
+				Rarity = "Rare",
+			},
+		},
+		Introduced = "45.0",
+		Name = "Axi C14",
+		Tier = "Axi",
+	},
 	["Axi D1"] = {
 		Drops = {
 			{
@@ -2059,6 +2250,7 @@ RelicData = {
 		Introduced = "42.0.6",
 		Name = "Axi D6",
 		Tier = "Axi",
+		Vaulted = "45.0",
 	},
 	["Axi E1"] = {
 		Drops = {
@@ -2251,6 +2443,43 @@ RelicData = {
 		Name = "Axi F3",
 		Tier = "Axi",
 		Vaulted = "38.6",
+	},
+	["Axi F6"] = {
+		Drops = {
+			{
+				Item = "Bronco Prime",
+				Part = "Barrel",
+				Rarity = "Common",
+			},
+			{
+				Item = "Latron Prime",
+				Part = "Barrel",
+				Rarity = "Common",
+			},
+			{
+				Item = "Forma",
+				Part = "Blueprint",
+				Rarity = "Common",
+			},
+			{
+				Item = "Reaper Prime",
+				Part = "Blade",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Redeemer Prime",
+				Part = "Blueprint",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Frost Prime",
+				Part = "Blueprint",
+				Rarity = "Rare",
+			},
+		},
+		Introduced = "45.0",
+		Name = "Axi F6",
+		Tier = "Axi",
 	},
 	["Axi G1"] = {
 		Drops = {
@@ -3708,6 +3937,80 @@ RelicData = {
 		Tier = "Axi",
 		Vaulted = "33.0.14",
 	},
+	["Axi K13"] = {
+		Drops = {
+			{
+				Item = "Caliban Prime",
+				Part = "Chassis Blueprint",
+				Rarity = "Common",
+			},
+			{
+				Item = "Steflos Prime",
+				Part = "Receiver",
+				Rarity = "Common",
+			},
+			{
+				Item = "Styanax Prime",
+				Part = "Blueprint",
+				Rarity = "Common",
+			},
+			{
+				Item = "Kestrel Prime",
+				Part = "Blueprint",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Rauta Prime",
+				Part = "Stock",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Kompressa Prime",
+				Part = "Barrel",
+				Rarity = "Rare",
+			},
+		},
+		Introduced = "45.0",
+		Name = "Axi K13",
+		Tier = "Axi",
+	},
+	["Axi K14"] = {
+		Drops = {
+			{
+				Item = "Lex Prime",
+				Part = "Barrel",
+				Rarity = "Common",
+			},
+			{
+				Item = "Afentis Prime",
+				Part = "Handle",
+				Rarity = "Common",
+			},
+			{
+				Item = "Paris Prime",
+				Part = "Blueprint",
+				Rarity = "Common",
+			},
+			{
+				Item = "Kompressa Prime",
+				Part = "Receiver",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Gyre Prime",
+				Part = "Chassis Blueprint",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Kullervo Prime",
+				Part = "Neuroptics Blueprint",
+				Rarity = "Rare",
+			},
+		},
+		Introduced = "45.0",
+		Name = "Axi K14",
+		Tier = "Axi",
+	},
 	["Axi L1"] = {
 		Drops = {
 			{
@@ -4666,6 +4969,11 @@ RelicData = {
 	["Axi N14"] = {
 		Drops = {
 			{
+				Item = "Bronco Prime",
+				Part = "Blueprint",
+				Rarity = "Common",
+			},
+			{
 				Item = "Forma",
 				Part = "Blueprint",
 				Rarity = "Common",
@@ -4673,11 +4981,6 @@ RelicData = {
 			{
 				Item = "Hydroid Prime",
 				Part = "Chassis Blueprint",
-				Rarity = "Common",
-			},
-			{
-				Item = "Bronco Prime",
-				Part = "Blueprint",
 				Rarity = "Common",
 			},
 			{
@@ -4700,6 +5003,43 @@ RelicData = {
 		Name = "Axi N14",
 		Tier = "Axi",
 		Vaulted = "44.0",
+	},
+	["Axi N26"] = {
+		Drops = {
+			{
+				Item = "Forma",
+				Part = "Blueprint",
+				Rarity = "Common",
+			},
+			{
+				Item = "Reaper Prime",
+				Part = "Handle",
+				Rarity = "Common",
+			},
+			{
+				Item = "Vasto Prime",
+				Part = "Receiver",
+				Rarity = "Common",
+			},
+			{
+				Item = "Scindo Prime",
+				Part = "Blueprint",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Volt Prime",
+				Part = "Chassis Blueprint",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Nyx Prime",
+				Part = "Neuroptics Blueprint",
+				Rarity = "Rare",
+			},
+		},
+		Introduced = "45.0",
+		Name = "Axi N26",
+		Tier = "Axi",
 	},
 	["Axi O1"] = {
 		Drops = {
@@ -5387,6 +5727,7 @@ RelicData = {
 		Introduced = "43.0",
 		Name = "Axi P10",
 		Tier = "Axi",
+		Vaulted = "45.0",
 	},
 	["Axi R1"] = {
 		Drops = {
@@ -6339,6 +6680,44 @@ RelicData = {
 		},
 		Introduced = "44.0",
 		Name = "Axi S21",
+		Tier = "Axi",
+		Vaulted = "45.0",
+	},
+	["Axi S22"] = {
+		Drops = {
+			{
+				Item = "Frost Prime",
+				Part = "Neuroptics Blueprint",
+				Rarity = "Common",
+			},
+			{
+				Item = "Forma",
+				Part = "Blueprint",
+				Rarity = "Common",
+			},
+			{
+				Item = "Ash Prime",
+				Part = "Chassis Blueprint",
+				Rarity = "Common",
+			},
+			{
+				Item = "Nova Prime",
+				Part = "Blueprint",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Vasto Prime",
+				Part = "Blueprint",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Scindo Prime",
+				Part = "Blade",
+				Rarity = "Rare",
+			},
+		},
+		Introduced = "45.0",
+		Name = "Axi S22",
 		Tier = "Axi",
 	},
 	["Axi T1"] = {
@@ -8134,6 +8513,44 @@ RelicData = {
 		Introduced = "44.0",
 		Name = "Lith A13",
 		Tier = "Lith",
+		Vaulted = "45.0",
+	},
+	["Lith A14"] = {
+		Drops = {
+			{
+				Item = "Forma",
+				Part = "Blueprint",
+				Rarity = "Common",
+			},
+			{
+				Item = "Braton Prime",
+				Part = "Stock",
+				Rarity = "Common",
+			},
+			{
+				Item = "Orthos Prime",
+				Part = "Handle",
+				Rarity = "Common",
+			},
+			{
+				Item = "Athodai Prime",
+				Part = "Receiver",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Kullervo Prime",
+				Part = "Chassis Blueprint",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Alternox Prime",
+				Part = "Stock",
+				Rarity = "Rare",
+			},
+		},
+		Introduced = "45.0",
+		Name = "Lith A14",
+		Tier = "Lith",
 	},
 	["Lith B1"] = {
 		Drops = {
@@ -9162,6 +9579,7 @@ RelicData = {
 		Introduced = "44.0",
 		Name = "Lith C15",
 		Tier = "Lith",
+		Vaulted = "45.0",
 	},
 	["Lith D1"] = {
 		Drops = {
@@ -10154,7 +10572,84 @@ RelicData = {
 		Introduced = "41",
 		Name = "Lith G14",
 		Tier = "Lith",
-	},	
+		Vaulted = "45.0",
+	},
+	["Lith G15"] = {
+		Drops = {
+			{
+				Item = "Lex Prime",
+				Part = "Receiver",
+				Rarity = "Common",
+			},
+			{
+				Item = "Fang Prime",
+				Part = "Blade",
+				Rarity = "Common",
+			},
+			{
+				Item = "Akbronco Prime",
+				Part = "Blueprint",
+				Rarity = "Common",
+			},
+			{
+				Item = "Forma",
+				ItemCount = 2,
+				Part = "Blueprint",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Paris Prime",
+				Part = "Grip",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Gyre Prime",
+				Part = "Neuroptics Blueprint",
+				Rarity = "Rare",
+			},
+		},
+		Introduced = "45.0",
+		Name = "Lith G15",
+		Tier = "Lith",
+	},
+	["Lith G16"] = {
+		Drops = {
+			{
+				Item = "Bronco Prime",
+				Part = "Receiver",
+				Rarity = "Common",
+			},
+			{
+				Item = "Rhino Prime",
+				Part = "Systems Blueprint",
+				Rarity = "Common",
+			},
+			{
+				Item = "Sicarus Prime",
+				Part = "Blueprint",
+				Rarity = "Common",
+			},
+			{
+				Item = "Boltor Prime",
+				Part = "Receiver",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Forma",
+				Part = "Blueprint",
+				ItemCount = 2,
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Glaive Prime",
+				Part = "Blueprint",
+				Rarity = "Rare",
+			},
+		},
+		Introduced = "45.0",
+		Name = "Lith G16",
+		Tier = "Lith",
+	},
 	["Lith H1"] = {
 		Drops = {
 			{
@@ -11338,6 +11833,7 @@ RelicData = {
 		Introduced = "44.0",
 		Name = "Lith L8",
 		Tier = "Lith",
+		Vaulted = "45.0",
 	},	
 	["Lith M1"] = {
 		Drops = {
@@ -11721,6 +12217,80 @@ RelicData = {
 		Name = "Lith M10",
 		Tier = "Lith",
 		Vaulted = "39.1" 
+	},
+	["Lith M11"] = {
+		Drops = {
+			{
+				Item = "Wyrm Prime",
+				Part = "Cerebrum",
+				Rarity = "Common",
+			},
+			{
+				Item = "Bo Prime",
+				Part = "Blueprint",
+				Rarity = "Common",
+			},
+			{
+				Item = "Forma",
+				Part = "Blueprint",
+				Rarity = "Common",
+			},
+			{
+				Item = "Volt Prime",
+				Part = "Systems Blueprint",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Akjagara Prime",
+				Part = "Link",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Mag Prime",
+				Part = "Blueprint",
+				Rarity = "Rare",
+			},
+		},
+		Introduced = "45.0",
+		Name = "Lith M11",
+		Tier = "Lith",
+	},
+	["Lith M12"] = {
+		Drops = {
+			{
+				Item = "Mag Prime",
+				Part = "Systems Blueprint",
+				Rarity = "Common",
+			},
+			{
+				Item = "Forma",
+				Part = "Blueprint",
+				Rarity = "Common",
+			},
+			{
+				Item = "Bo Prime",
+				Part = "Ornament",
+				Rarity = "Common",
+			},
+			{
+				Item = "Nyx Prime",
+				Part = "Chassis Blueprint",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Vectis Prime",
+				Part = "Blueprint",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Mesa Prime",
+				Part = "Neuroptics Blueprint",
+				Rarity = "Rare",
+			},
+		},
+		Introduced = "45.0",
+		Name = "Lith M12",
+		Tier = "Lith",
 	},
 	["Lith N1"] = {
 		Drops = {
@@ -12448,6 +13018,43 @@ RelicData = {
 		Tier = "Lith",
 		Vaulted = "43.0",
 	},
+	["Lith N27"] = {
+		Drops = {
+			{
+				Item = "Forma",
+				Part = "Blueprint",
+				Rarity = "Common",
+			},
+			{
+				Item = "Hikou Prime",
+				Part = "Stars",
+				Rarity = "Common",
+			},
+			{
+				Item = "Reaper Prime",
+				Part = "Blueprint",
+				Rarity = "Common",
+			},
+			{
+				Item = "Ash Prime",
+				Part = "Blueprint",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Dakra Prime",
+				Part = "Blueprint",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Nova Prime",
+				Part = "Chassis Blueprint",
+				Rarity = "Rare",
+			},
+		},
+		Introduced = "45.0",
+		Name = "Lith N27",
+		Tier = "Lith",
+	},
 	["Lith O1"] = {
 		Drops = {
 			{
@@ -12601,6 +13208,44 @@ RelicData = {
 		Name = "Lith O4",
 		Tier = "Lith",
 		Vaulted = "41",
+	},
+	["Lith O8"] = {
+		Drops = {
+			{
+				Item = "Latron Prime",
+				Part = "Receiver",
+				Rarity = "Common",
+			},
+			{
+				Item = "Redeemer Prime",
+				Part = "Blade",
+				Rarity = "Common",
+			},
+			{
+				Item = "Loki Prime",
+				Part = "Neuroptics Blueprint",
+				Rarity = "Common",
+			},
+			{
+				Item = "Forma",
+				Part = "Blueprint",
+				ItemCount = 2,
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Mesa Prime",
+				Part = "Systems Blueprint",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Odonata Prime",
+				Part = "Wings Blueprint",
+				Rarity = "Rare",
+			},
+		},
+		Introduced = "45.0",
+		Name = "Lith O8",
+		Tier = "Lith",
 	},
 	["Lith P1"] = {
 		Drops = {
@@ -12947,6 +13592,43 @@ RelicData = {
 		Tier = "Lith",
 		Vaulted = "38.0.10",
 	},
+	["Lith P10"] = {
+		Drops = {
+			{
+				Item = "Burston Prime",
+				Part = "Blueprint",
+				Rarity = "Common",
+			},
+			{
+				Item = "Forma",
+				Part = "Blueprint",
+				Rarity = "Common",
+			},
+			{
+				Item = "Caliban Prime",
+				Part = "Chassis Blueprint",
+				Rarity = "Common",
+			},
+			{
+				Item = "Daikyu Prime",
+				Part = "Lower Limb",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Yareli Prime",
+				Part = "Blueprint",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Perigale Prime",
+				Part = "Barrel",
+				Rarity = "Rare",
+			},
+		},
+		Introduced = "45.0",
+		Name = "Lith P10",
+		Tier = "Lith",
+	},
 	["Lith Q1"] = {
 		Drops = {
 			{
@@ -13250,6 +13932,44 @@ RelicData = {
 		Name = "Lith R5",
 		Tier = "Lith",
 		Vaulted = "36.1",
+	},
+	["Lith R6"] = {
+		Drops = {
+			{
+				Item = "Styanax Prime",
+				Part = "Blueprint",
+				Rarity = "Common",
+			},
+			{
+				Item = "Perigale Prime",
+				Part = "Stock",
+				Rarity = "Common",
+			},
+			{
+				Item = "Kompressa Prime",
+				Part = "Blueprint",
+				Rarity = "Common",
+			},
+			{
+				Item = "Forma",
+				ItemCount = 2,
+				Part = "Blueprint",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Fang Prime",
+				Part = "Handle",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Rauta Prime",
+				Part = "Blueprint",
+				Rarity = "Rare",
+			},
+		},
+		Introduced = "45.0",
+		Name = "Lith R6",
+		Tier = "Lith",
 	},
 	["Lith S1"] = {
 		Drops = {
@@ -13977,33 +14697,33 @@ RelicData = {
 	["Lith S20"] = {
 		Drops = {
 			{
+				Item = "Ballistica Prime",
+				Part = "Lower Limb",
+				Rarity = "Common",
+			},
+			{
+				Item = "Bronco Prime",
+				Part = "Receiver",
+				Rarity = "Common",
+			},
+			{
 				Item = "Forma",
 				Part = "Blueprint",
 				Rarity = "Common",
 			},
 			{
-				Item = "Ballistica Prime",
-				Part = "Receiver",
-				Rarity = "Common",
-			},
-			{
-				Item = "Burston Prime",
-				Part = "Receiver",
-				Rarity = "Common",
-			},
-			{
-				Item = "Bronco Prime",
+				Item = "Epitaph Prime",
 				Part = "Barrel",
-				Rarity = "Uncommon",
-			},
-			{
-				Item = "Hydroid Prime",
-				Part = "Blueprint",
 				Rarity = "Uncommon",
 			},
 			{
 				Item = "Sevagoth Prime",
 				Part = "Blueprint",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Sevagoth Prime",
+				Part = "Chassis Blueprint",
 				Rarity = "Rare",
 			},
 		},
@@ -14964,6 +15684,82 @@ RelicData = {
 		},
 		Introduced = "43.0",
 		Name = "Lith V11",
+		Tier = "Lith",
+		Vaulted = "45.0",
+	},
+	["Lith V12"] = {
+		Drops = {
+			{
+				Item = "Bronco Prime",
+				Part = "Receiver",
+				Rarity = "Common",
+			},
+			{
+				Item = "Paris Prime",
+				Part = "String",
+				Rarity = "Common",
+			},
+			{
+				Item = "Braton Prime",
+				Part = "Blueprint",
+				Rarity = "Common",
+			},
+			{
+				Item = "Vadarya Prime",
+				Part = "Barrel",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Steflos Prime",
+				Part = "Stock",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Voruna Prime",
+				Part = "Systems Blueprint",
+				Rarity = "Rare",
+			},
+		},
+		Introduced = "45.0",
+		Name = "Lith V12",
+		Tier = "Lith",
+	},
+	["Lith V20"] = {
+		Drops = {
+			{
+				Item = "Volt Prime",
+				Part = "Blueprint",
+				Rarity = "Common",
+			},
+			{
+				Item = "Latron Prime",
+				Part = "Stock",
+				Rarity = "Common",
+			},
+			{
+				Item = "Mag Prime",
+				Part = "Neuroptics Blueprint",
+				Rarity = "Common",
+			},
+			{
+				Item = "Forma",
+				Part = "Blueprint",
+				ItemCount = 2,
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Wyrm Prime",
+				Part = "Systems",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Vectis Prime",
+				Part = "Receiver",
+				Rarity = "Rare",
+			},
+		},
+		Introduced = "45.0",
+		Name = "Lith V20",
 		Tier = "Lith",
 	},
 	["Lith W1"] = {
@@ -16185,6 +16981,43 @@ RelicData = {
 		Tier = "Meso",
 		Vaulted = "36.0.5",
 	},
+	["Meso B14"] = {
+		Drops = {
+			{
+				Item = "Ankyros Prime",
+				Part = "Blueprint",
+				Rarity = "Common",
+			},
+			{
+				Item = "Akbronco Prime",
+				Part = "Blueprint",
+				Rarity= "Common",
+			},
+			{
+				Item = "Forma",
+				Part = "Blueprint",
+				Rarity = "Common",
+			},
+			{
+				Item = "Rhino Prime",
+				Part = "Chassis Blueprint",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Glaive Prime",
+				Part = "Disc",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Boltor Prime",
+				Part = "Blueprint",
+				Rarity = "Rare", 
+			},
+		},
+		Introduced = "45.0",
+		Name = "Meso B14",
+		Tier = "Meso"
+	},
 	["Meso C1"] = {
 		Drops = {
 			{
@@ -16605,6 +17438,45 @@ RelicData = {
 		Introduced = "44.0",
 		Name = "Meso C11",
 		Tier = "Meso",
+		Vaulted = "45.0",
+	},
+	["Meso C16"] = {
+		Drops = {
+			{
+				Item = "Odonata Prime",
+				Part = "Systems Blueprint",
+				Rarity = "Common",
+			},
+			{
+				Item = "Ember Prime",
+				Part = "Chassis Blueprint",
+				Rarity = "Common",
+			},
+			{
+				Item = "Boar Prime",
+				Part = "Blueprint",
+				Rarity = "Common",
+			},
+			{
+				Item = "Ash Prime",
+				Part = "Neuroptics Blueprint",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Forma",
+				ItemCount = 2,
+				Part = "Blueprint",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Carrier Prime",
+				Part = "Cerebrum",
+				Rarity = "Rare",
+			}
+		},
+		Introduced = "45.0",
+		Name = "Meso C16",
+		Tier = "Meso",
 	},
 	["Meso D1"] = {
 		Drops = {
@@ -16909,6 +17781,7 @@ RelicData = {
 		Introduced = "42.0.6",
 		Name = "Meso D8",
 		Tier = "Meso",
+		Vaulted = "45.0",
 	},
 	["Meso D9"] = {
 		Drops = {
@@ -16945,6 +17818,44 @@ RelicData = {
 		},
 		Introduced = "44.0",
 		Name = "Meso D9",
+		Tier = "Meso",
+		Vaulted = "45.0",
+	},
+	["Meso D10"] = {
+		Drops = {
+			{
+				Item = "Gyre Prime",
+				Part = "Systems Blueprint",
+				Rarity = "Common",
+			},
+			{
+				Item = "Perigale Prime",
+				Part = "Blueprint",
+				Rarity = "Common",
+			},
+			{
+				Item = "Forma",
+				Part = "Blueprint",
+				Rarity = "Common",
+			},
+			{
+				Item = "Voruna Prime",
+				Part = "Chassis Blueprint",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Sarofang Prime",
+				Part = "Blueprint",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Daikyu Prime",
+				Part = "Grip",
+				Rarity = "Rare",
+			},
+		},
+		Introduced = "45.0",
+		Name = "Meso D10",
 		Tier = "Meso",
 	},
 	["Meso E1"] = {
@@ -17222,23 +18133,23 @@ RelicData = {
 				Rarity = "Common",
 			},
 			{
+				Item = "Nami Skyla Prime",
+				Part = "Blueprint",
+				Rarity = "Common",
+			},
+			{
 				Item = "Sevagoth Prime",
 				Part = "Neuroptics Blueprint",
 				Rarity = "Common",
 			},
 			{
-				Item = "Bronco Prime",
-				Part = "Receiver",
-				Rarity = "Common",
-			},
-			{
 				Item = "Hydroid Prime",
-				Part = "Neuroptics Blueprint",
+				Part = "Blueprint",
 				Rarity = "Uncommon",
 			},
 			{
-				Item = "Ballistica Prime",
-				Part = "Lower Limb",
+				Item = "Nautilus Prime",
+				Part = "Systems",
 				Rarity = "Uncommon",
 			},
 			{
@@ -17251,6 +18162,43 @@ RelicData = {
 		Name = "Meso E8",
 		Tier = "Meso",
 		Vaulted = "44.0",
+	},
+	["Meso E9"] = {
+		Drops = {
+			{
+				Item = "Carrier Prime",
+				Part = "Carapace",
+				Rarity = "Common",
+			},
+			{
+				Item = "Akjagara Prime",
+				Part = "Blueprint",
+				Rarity = "Common",
+			},
+			{
+				Item = "Forma",
+				Part = "Blueprint",
+				Rarity = "Common",
+			},
+			{
+				Item = "Nyx Prime",
+				Part = "Systems Blueprint",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Bo Prime",
+				Part = "Handle",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Ember Prime",
+				Part = "Blueprint",
+				Rarity = "Rare",
+			},
+		},
+		Introduced = "45.0",
+		Name = "Meso E9",
+		Tier = "Meso",
 	},
 	["Meso F1"] = {
 		Drops = {
@@ -21305,6 +22253,118 @@ RelicData = {
 		Tier = "Meso",
 		Vaulted = "38.0.12",
 	},
+	["Meso S16"] = {
+		Drops = {
+			{
+				Item = "Alternox Prime",
+				Part = "Receiver",
+				Rarity = "Common",
+			},
+			{
+				Item = "Corufell Prime",
+				Part = "Blueprint",
+				Rarity = "Common",
+			},
+			{
+				Item = "Bronco Prime",
+				Part = "Barrel",
+				Rarity = "Common",
+			},
+			{
+				Item = "Venato Prime",
+				Part = "Blueprint",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Kullervo Prime",
+				Part = "Systems Blueprint",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Steflos Prime",
+				Part = "Barrel",
+				Rarity = "Rare",
+			},
+		},
+		Introduced = "45.0",
+		Name = "Meso S16",
+		Tier = "Meso",
+	},
+	["Meso S23"] = {
+		Drops = {
+			{
+				Item = "Carrier Prime",
+				Part = "Systems",
+				Rarity = "Common",
+			},
+			{
+				Item = "Nova Prime",
+				Part = "Systems Blueprint",
+				Rarity = "Common",
+			},
+			{
+				Item = "Hikou Prime",
+				Part = "Pouch",
+				Rarity = "Common",
+			},
+			{
+				Item = "Boar Prime",
+				Part = "Barrel",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Forma",
+				Part = "Blueprint",
+				ItemCount = 2,
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Soma Prime",
+				Part = "Stock",
+				Rarity = "Rare",
+			}
+		},
+		Introduced = "45.0",
+		Name = "Meso S23",
+		Tier = "Meso",
+	},
+	["Meso S24"] = {
+		Drops = {
+			{
+				Item = "Bronco Prime",
+				Part = "Blueprint",
+				Rarity = "Common",
+			},
+			{
+				Item = "Boltor Prime",
+				Part = "Barrel",
+				Rarity = "Common",
+			},
+			{
+				Item = "Forma",
+				Part = "Blueprint",
+				Rarity = "Common",
+			},
+			{
+				Item = "Ankyros Prime",
+				Part = "Blade",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Rhino Prime",
+				Part = "Neuroptics Blueprint",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Sicarus Prime",
+				Part = "Receiver",
+				Rarity = "Rare",
+			},
+		},
+		Introduced = "45.0",
+		Name = "Meso S24",
+		Tier = "Meso"
+	},
 	["Meso T1"] = {
 		Drops = {
 			{
@@ -22256,6 +23316,160 @@ RelicData = {
 		},
 		Introduced = "44.0",
 		Name = "Meso V17",
+		Tier = "Meso",
+		Vaulted = "45.0",
+
+	},
+	["Meso V18"] = {
+		Drops = {
+			{
+				Item = "Athodai Prime",
+				Part = "Blueprint",
+				Rarity = "Common",
+			},
+			{
+				Item = "Rauta Prime",
+				Part = "Barrel",
+				Rarity = "Common",
+			},
+			{
+				Item = "Burston Prime",
+				Part = "Receiver",
+				Rarity = "Common",
+			},
+			{
+				Item = "Caliban Prime",
+				Part = "Blueprint",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Orthos Prime",
+				Part = "Blade",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Vadarya Prime",
+				Part = "Blueprint",
+				Rarity = "Rare",
+			},
+		},
+		Introduced = "45.0",
+		Name = "Meso V18",
+		Tier = "Meso",
+	},
+	["Meso V19"] = {
+		Drops = {
+			{
+				Item = "Dakra Prime",
+				Part = "Handle",
+				Rarity = "Common",
+			},
+			{
+				Item = "Soma Prime",
+				Part = "Blueprint",
+				Rarity = "Common",
+			},
+			{
+				Item = "Wyrm Prime",
+				Part = "Blueprint",
+				Rarity = "Common",
+			},
+			{
+				Item = "Vectis Prime",
+				Part = "Stock",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Forma",
+				ItemCount = 2,
+				Part = "Blueprint",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Volt Prime",
+				Part = "Neuroptics Blueprint",
+				Rarity = "Rare",
+			},
+		},
+		Introduced = "45.0",
+		Name = "Meso V19",
+		Tier = "Meso",
+	},
+	["Meso V20"] = {
+		Drops = {
+			{
+				Item = "Vadarya Prime",
+				Part = "Blueprint",
+				Rarity = "Common",
+			},
+			{
+				Item = "Kestrel Prime",
+				Part = "Blade",
+				Rarity = "Common",
+			},
+			{
+				Item = "Paris Prime",
+				Part = "Upper Limb",
+				Rarity = "Common",
+			},
+			{
+				Item = "Forma",
+				ItemCount= 2,
+				Part = "Blueprint",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Kompressa Prime",
+				Part = "Receiver",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Vitrica Prime",
+				Part = "Handle",
+				Rarity = "Rare",
+			},
+		},
+		Introduced = "45.0",
+		Name = "Meso V20",
+		Tier = "Meso",
+		Vaulted = "45.0.2",
+	},
+	["Meso V21"] = {
+		Drops = {
+			{
+				Item = "Lex Prime",
+				Part = "Blueprint",
+				Rarity = "Common",
+			},
+			{
+				Item = "Kestrel Prime",
+				Part = "Blade",
+				Rarity = "Common",
+			},
+			{
+				Item = "Paris Prime",
+				Part = "Upper Limb",
+				Rarity = "Common",
+			},
+			{
+				Item = "Forma",
+				ItemCount= 2,
+				Part = "Blueprint",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Kompressa Prime",
+				Part = "Receiver",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Vitrica Prime",
+				Part = "Handle",
+				Rarity = "Rare",
+			},
+		},
+		Introduced = "45.0",
+		Name = "Meso V21",
 		Tier = "Meso",
 	},
 	["Meso W1"] = {
@@ -23398,6 +24612,83 @@ RelicData = {
 		Introduced = "43.0",
 		Name = "Neo A16",
 		Tier = "Neo",
+		Vaulted = "45.0",
+	},
+	["Neo A17"] = {
+		Drops = {
+			{
+				Item = "Daikyu Prime",
+				Part = "String",
+				Rarity = "Common",
+			},
+			{
+				Item = "Kullervo Prime",
+				Part = "Blueprint",
+				Rarity = "Common",
+			},
+			{
+				Item = "Sarofang Prime",
+				Part = "Handle",
+				Rarity = "Common",
+			},
+			{
+				Item = "Forma",
+				ItemCount = 2,
+				Part = "Blueprint",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Alternox Prime",
+				Part = "Barrel",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Afentis Prime",
+				Part = "Blueprint",
+				Rarity = "Rare",
+			},
+		},
+		Introduced = "45.0",
+		Name = "Neo A17",
+		Tier = "Neo",
+	},
+	["Neo A26"] = {
+		Drops = {
+			{
+				Item = "Loki Prime",
+				Part = "Blueprint",
+				Rarity = "Common",
+			},
+			{
+				Item = "Boar Prime",
+				Part = "Receiver",
+				Rarity = "Common",
+			},
+			{
+				Item = "Frost Prime",
+				Part = "Chassis Blueprint",
+				Rarity = "Common",
+			},
+			{
+				Item = "Soma Prime",
+				Part = "Receiver",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Forma",
+				Part = "Blueprint",
+				ItemCount = 2,
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Ash Prime",
+				Part = "Systems Blueprint",
+				Rarity = "Rare",
+			},
+		},
+		Introduced = "45.0",
+		Name = "Neo A26",
+		Tier = "Neo",
 	},
 	["Neo B1"] = {
 		Drops = {
@@ -24157,6 +25448,44 @@ RelicData = {
 		Introduced = "44.0",
 		Name = "Neo C11",
 		Tier = "Neo",
+		Vaulted = "45.0",
+	},	
+	["Neo C12"] = {
+		Drops = {
+			{
+				Item = "Forma",
+				Part = "Blueprint",
+				Rarity = "Common",
+			},
+			{
+				Item = "Lex Prime",
+				Part = "Receiver",
+				Rarity = "Common",
+			},
+			{
+				Item = "Burston Prime",
+				Part = "Blueprint",
+				Rarity = "Common",
+			},
+			{
+				Item = "Gyre Prime",
+				Part = "Blueprint",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Vitrica Prime",
+				Part = "Blade",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Caliban Prime",
+				Part = "Systems Blueprint",
+				Rarity = "Rare",
+			},
+		},
+		Introduced = "45.0",
+		Name = "Neo C12",
+		Tier = "Neo",
 	},	
 	["Neo D1"] = {
 		Drops = {
@@ -24540,6 +25869,43 @@ RelicData = {
 		Name = "Neo D10",
 		Tier = "Neo",
 		Vaulted = "41",
+	},
+	["Neo D11"] = {
+		Drops = {
+			{
+				Item = "Forma",
+				Part = "Blueprint",
+				Rarity = "Common",
+			},
+			{
+				Item = "Vasto Prime",
+				Part = "Barrel",
+				Rarity = "Common",
+			},
+			{
+				Item = "Nova Prime",
+				Part = "Neuroptics Blueprint",
+				Rarity = "Common",
+			},
+			{
+				Item = "Akjagara Prime",
+				Part = "Receiver",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Loki Prime",
+				Part = "Chassis Blueprint",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Dakra Prime",
+				Part = "Blade",
+				Rarity = "Rare",
+			},
+		},
+		Introduced = "45.0",
+		Name = "Neo D11",
+		Tier = "Neo",
 	},
 	["Neo E1"] = {
 		Drops = {
@@ -25344,28 +26710,28 @@ RelicData = {
 	["Neo H5"] = {
 		Drops = {
 			{
+				Item = "Burston Prime",
+				Part = "Receiver",
+				Rarity = "Common",
+			},
+			{
+				Item = "Epitaph Prime",
+				Part = "Blueprint",
+				Rarity = "Common",
+			},
+			{
 				Item = "Forma",
 				Part = "Blueprint",
 				Rarity = "Common",
 			},
 			{
-				Item = "Burston Prime",
-				Part = "Stock",
-				Rarity = "Common",
-			},
-			{
-				Item = "Nami Skyla Prime",
-				Part = "Handle",
-				Rarity = "Common",
-			},
-			{
-				Item = "Nautilus Prime",
-				Part = "Systems",
+				Item = "Ballistica Prime",
+				Part = "String",
 				Rarity = "Uncommon",
 			},
 			{
-				Item = "Sevagoth Prime",
-				Part = "Chassis Blueprint",
+				Item = "Ballistica Prime",
+				Part = "Upper Limb",
 				Rarity = "Uncommon",
 			},
 			{
@@ -26024,6 +27390,43 @@ RelicData = {
 		Name = "Neo L4",
 		Tier = "Neo",
 		Vaulted = "38.0.10",
+	},
+	["Neo L9"] = {
+		Drops = {
+			{
+				Item = "Forma",
+				Part = "Blueprint",
+				Rarity = "Common",
+			},
+			{
+				Item = "Soma Prime",
+				Part = "Barrel",
+				Rarity = "Common",
+			},
+			{
+				Item = "Wyrm Prime",
+				Part = "Carapace",
+				Rarity = "Common",
+			},
+			{
+				Item = "Mesa Prime",
+				Part = "Blueprint",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Odonata Prime",
+				Part = "Blueprint",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Loki Prime",
+				Part = "Systems Blueprint",
+				Rarity = "Rare",
+			},
+		},
+		Introduced = "45.0",
+		Name = "Neo L9",
+		Tier = "Neo",
 	},
 	["Neo M1"] = {
 		Drops = {
@@ -27179,33 +28582,33 @@ RelicData = {
 	["Neo N25"] = {
 		Drops = {
 			{
+				Item = "Burston Prime",
+				Part = "Blueprint",
+				Rarity = "Common",
+			},
+			{
 				Item = "Forma",
 				Part = "Blueprint",
 				Rarity = "Common",
 			},
 			{
-				Item = "Epitaph Prime",
-				Part = "Blueprint",
+				Item = "Sevagoth Prime",
+				Part = "Systems Blueprint",
 				Rarity = "Common",
 			},
 			{
 				Item = "Ballistica Prime",
-				Part = "String",
-				Rarity = "Common",
-			},
-			{
-				Item = "Burston Prime",
-				Part = "Barrel",
+				Part = "Receiver",
 				Rarity = "Uncommon",
 			},
 			{
-				Item = "Nami Skyla Prime",
-				Part = "Blueprint",
+				Item = "Hydroid Prime",
+				Part = "Neuroptics Blueprint",
 				Rarity = "Uncommon",
 			},
 			{
 				Item = "Nautilus Prime",
-				Part = "Cerebrum",
+				Part = "Blueprint",
 				Rarity = "Rare",
 			},
 		},
@@ -28013,6 +29416,118 @@ RelicData = {
 		Name = "Neo R5",
 		Tier = "Neo",
 		Vaulted = "32.3",
+	},
+	["Neo R6"] = {
+		Drops = {
+			{
+				Item = "Burston Prime",
+				Part = "Barrel",
+				Rarity = "Common",
+			},
+			{
+				Item = "Paris Prime",
+				Part = "Lower Limb",
+				Rarity = "Common",
+			},
+			{
+				Item = "Citrine Prime",
+				Part = "Chassis Blueprint",
+				Rarity = "Common",
+			},
+			{
+				Item = "Voruna Prime",
+				Part = "Neuroptics Blueprint",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Akbronco Prime",
+				Part = "Link",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Rauta Prime",
+				Part = "Receiver",
+				Rarity = "Rare",
+			},
+		},
+		Introduced = "45.0",
+		Name = "Neo R6",
+		Tier = "Neo",
+	},
+	["Neo R7"] = {
+		Drops = {
+			{
+				Item = "Odonata Prime",
+				Part = "Harness Blueprint",
+				Rarity = "Common",
+			},
+			{
+				Item = "Nyx Prime",
+				Part = "Blueprint",
+				Rarity = "Common",
+			},
+			{
+				Item = "Forma",
+				Part = "Blueprint",
+				Rarity = "Common",
+			},
+			{
+				Item = "Ember Prime",
+				Part = "Systems Blueprint",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Latron Prime",
+				Part = "Blueprint",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Redeemer Prime",
+				Part = "Handle",
+				Rarity = "Rare",
+			},
+		},
+		Introduced = "45.0",
+		Name = "Neo R7",
+		Tier = "Neo",
+	},
+	["Neo R8"] = {
+		Drops = {
+			{
+				Item = "Sicarus Prime",
+				Part = "Barrel",
+				Rarity = "Common",
+			},
+			{
+				Item = "Ankyros Prime",
+				Part = "Gauntlet",
+				Rarity = "Common",
+			},
+			{
+				Item = "Boltor Prime",
+				Part = "Stock",
+				Rarity = "Common",
+			},
+			{
+				Item = "Glaive Prime",
+				Part = "Blade",
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Forma",
+				Part = "Blueprint",
+				ItemCount = 2,
+				Rarity = "Uncommon",
+			},
+			{
+				Item = "Rhino Prime",
+				Part = "Blueprint",
+				Rarity = "Rare",
+			},
+		},
+		Introduced = "45.0",
+		Name = "Neo R8",
+		Tier = "Neo"
 	},
 	["Neo S1"] = {
 		Drops = {
@@ -29658,6 +31173,7 @@ RelicData = {
 		Introduced = "44.0",
 		Name = "Neo V13",
 		Tier = "Neo",
+		Vaulted = "45.0",
 	},
 	["Neo W1"] = {
 		Drops = {

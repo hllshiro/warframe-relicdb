@@ -4,7 +4,7 @@
  *   node scripts/smoke-test.ts
  *
  * 覆盖：
- *  1. data/relics.json 结构与关键计数（800 遗物 / 41 在库 / 176 物品 / 51 可凑齐）
+ *  1. data/relics.json 结构与关键计数（840 遗物 / 63 在库 / 180 物品 / 75 可凑齐）
  *  2. 遗物 ↔ 物品的双向一致性（每个 drop 都能在 items 里找到，每个 part 的 sources 都指向真实遗物）
  *  3. 中文名策略（itemCN 要么是空，要么不含 ASCII 之外的臆造；fullCN 与 itemCN 前缀一致）
  *  4. facets 的计数与在库遗物一致
@@ -45,11 +45,11 @@ async function testDataset(): Promise<RelicDataset> {
   console.log('\n[1] 数据集结构');
   const data = await loadDataset();
   check('顶层字段齐全', ['meta', 'stats', 'facets', 'relics', 'items'].every((k) => k in data));
-  check('遗物 800 个', data.relics.length === 800, `实际 ${data.relics.length}`);
-  check('在库 41 个', data.stats.availableRelics === 41, `实际 ${data.stats.availableRelics}`);
-  check('Prime 物品 176 个', data.stats.totalItems === 176, `实际 ${data.stats.totalItems}`);
-  check('可凑齐 51 个', data.stats.obtainableItems === 51, `实际 ${data.stats.obtainableItems}`);
-  check('部件行 607 行', data.items.reduce((n, it) => n + it.parts.length, 0) === 607);
+  check('遗物 840 个', data.relics.length === 840, `实际 ${data.relics.length}`);
+  check('在库 63 个', data.stats.availableRelics === 63, `实际 ${data.stats.availableRelics}`);
+  check('Prime 物品 180 个', data.stats.totalItems === 180, `实际 ${data.stats.totalItems}`);
+  check('可凑齐 75 个', data.stats.obtainableItems === 75, `实际 ${data.stats.obtainableItems}`);
+  check('部件行 619 行', data.items.reduce((n, it) => n + it.parts.length, 0) === 619);
 
   console.log('\n[2] 遗物 ↔ 物品一致性');
   const itemNames = new Set(data.items.map((it) => it.item));
@@ -105,7 +105,7 @@ async function testDataset(): Promise<RelicDataset> {
       }
     }
   }
-  check('fullCN === itemCN + " " + partCN（全部 607 行）', badFull.length === 0, badFull.slice(0, 3).map((b) => b[0]).join(', '));
+  check('fullCN === itemCN + " " + partCN（全部 619 行）', badFull.length === 0, badFull.slice(0, 3).map((b) => b[0]).join(', '));
   check('fullCN 与 itemCN 空值口径一致', nullMix.length === 0, nullMix.slice(0, 3).join(', '));
 
   console.log('\n[4] facets');

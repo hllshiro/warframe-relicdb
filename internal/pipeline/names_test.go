@@ -44,6 +44,7 @@ func TestClassify(t *testing.T) {
 		{"Carrier Prime", "守护/宠物"},
 		{"Skana Prime", "近战"},
 		{"Silva & Aegis Prime", "近战"},
+		{"Vitrica Prime", "近战"},
 		{"Lex Prime", "副武器"},
 		{"Aklex Prime", "副武器"},
 		{"Twin Grakatas Prime", "副武器"},

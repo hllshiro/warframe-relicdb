@@ -81,17 +81,17 @@ func TestLoadRealData(t *testing.T) {
 	if st.Source != "embedded" {
 		t.Errorf("Source = %q，想要 embedded", st.Source)
 	}
-	if st.Relics != 800 {
-		t.Errorf("Status.Relics = %d，想要 800", st.Relics)
+	if st.Relics != 840 {
+		t.Errorf("Status.Relics = %d，想要 840", st.Relics)
 	}
-	if st.Items != 176 {
-		t.Errorf("Status.Items = %d，想要 176", st.Items)
+	if st.Items != 180 {
+		t.Errorf("Status.Items = %d，想要 180", st.Items)
 	}
-	if len(d.Relics) != 800 {
-		t.Errorf("len(Relics) = %d，想要 800", len(d.Relics))
+	if len(d.Relics) != 840 {
+		t.Errorf("len(Relics) = %d，想要 840", len(d.Relics))
 	}
-	if len(d.Items) != 176 {
-		t.Errorf("len(Items) = %d，想要 176", len(d.Items))
+	if len(d.Items) != 180 {
+		t.Errorf("len(Items) = %d，想要 180", len(d.Items))
 	}
 	// Status 的四个计数是 stats 映射，不是结构体透传；顺带核对 GeneratedAt 来源。
 	if got, want := st.GeneratedAt, d.Stats.GeneratedAt; got != want {
@@ -111,11 +111,11 @@ func TestVaultedCount(t *testing.T) {
 			vaulted++
 		}
 	}
-	if vaulted != 759 {
-		t.Errorf("vaulted==true 的遗物数 = %d，想要 759", vaulted)
+	if vaulted != 777 {
+		t.Errorf("vaulted==true 的遗物数 = %d，想要 777", vaulted)
 	}
-	if s.Status().Vaulted != 759 {
-		t.Errorf("Status.Vaulted = %d，想要 759", s.Status().Vaulted)
+	if s.Status().Vaulted != 777 {
+		t.Errorf("Status.Vaulted = %d，想要 777", s.Status().Vaulted)
 	}
 }
 
@@ -194,8 +194,8 @@ func TestCorruptUserOverrideIgnored(t *testing.T) {
 	if got := s.Status().Source; got != "embedded" {
 		t.Errorf("Source = %q，想要 embedded", got)
 	}
-	if len(s.Dataset().Relics) != 800 {
-		t.Errorf("回退到内嵌数据后 len(Relics) = %d，想要 800", len(s.Dataset().Relics))
+	if len(s.Dataset().Relics) != 840 {
+		t.Errorf("回退到内嵌数据后 len(Relics) = %d，想要 840", len(s.Dataset().Relics))
 	}
 }
 

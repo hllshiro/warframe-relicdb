@@ -932,6 +932,40 @@ return {
 			Tradable = false,
 			Type = "Kubrow" 
 		},
+		Laika = {
+			Armor = 500,
+			Attacks = {
+				{
+					AttackName = "Stena-Zix",
+					CritChance = 0.3,
+					CritMultiplier = 3,
+					Damage = { Impact = 75, Puncture = 75, Slash = 225 },
+					StatusChance = 0.25,
+					TotalDamage = 375
+				}
+			},
+			Category = "Pets",
+			CodexSecret = false,
+			Energy = 100,
+			Health = 750,
+			ExcludeFromCodex = true,
+			Description = "Brysko rescued her from the trash heap where Entrati had consigned her; a fellow experiment, discarded and left for dead. Laika knows who saved her, and her Stena-Zix claws will tear through anything to protect him.",
+			--Icon = "",
+			Image = "Laika.png",
+			InternalName = "/Lotus/Powersuits/Brysko/Hound/BryskoHoundSuit",
+			Introduced = "45",
+			Link = "Laika",
+			Mastery = 0,
+			Name = "Laika",
+			Polarities = { "Penjaga", "Penjaga", "Omni", "Penjaga" },
+			ProductCategory = "SpecialItems",
+			SellPrice = 0,
+			Shield = 275,
+			SquadPortrait = "LaikaLargePortrait.png",
+			Stamina = 8,
+			Tradable = false,
+			Type = "Hound" 
+		},
 		["Lambeo Moa"] = {
 			BuildPrice = 50000,
 			BuildQuantity = 1,

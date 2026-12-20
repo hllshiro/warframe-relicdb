@@ -66,16 +66,16 @@ func TestStatusReportsEmbedded(t *testing.T) {
 	if st.Path != "" {
 		t.Fatalf("status.path = %q，没有用户目录时应为空串", st.Path)
 	}
-	if st.Relics != 800 {
-		t.Fatalf("status.relics = %d，期望 800", st.Relics)
+	if st.Relics != 840 {
+		t.Fatalf("status.relics = %d，期望 840", st.Relics)
 	}
-	if st.Items != 176 {
-		t.Fatalf("status.items = %d，期望 176", st.Items)
+	if st.Items != 180 {
+		t.Fatalf("status.items = %d，期望 180", st.Items)
 	}
 }
 
 // TestVersionsNonEmpty 断言 API.Versions 透出真实的版本索引。
-// 条数是 162 不是 176：versions.json 只覆盖 matched 的 162 件物品。
+// 条数是 165 不是 180：versions.json 只覆盖 matched 的 165 件物品。
 func TestVersionsNonEmpty(t *testing.T) {
 	api := app.NewAPI(newRealStore(t), nil)
 
@@ -86,10 +86,10 @@ func TestVersionsNonEmpty(t *testing.T) {
 	if v == nil {
 		t.Fatal("API.Versions() 返回 nil")
 	}
-	if len(v.Items) != 162 {
-		t.Fatalf("versions.items = %d 条，期望 162", len(v.Items))
+	if len(v.Items) != 165 {
+		t.Fatalf("versions.items = %d 条，期望 165", len(v.Items))
 	}
-	if v.Meta.Matched != 162 {
-		t.Fatalf("versions.meta.matched = %d，期望 162", v.Meta.Matched)
+	if v.Meta.Matched != 165 {
+		t.Fatalf("versions.meta.matched = %d，期望 165", v.Meta.Matched)
 	}
 }

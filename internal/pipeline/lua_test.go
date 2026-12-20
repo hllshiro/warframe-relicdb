@@ -183,8 +183,8 @@ func TestParseRealModule(t *testing.T) {
 	}
 
 	relics := wantMap(t, m["RelicData"], "RelicData")
-	if len(relics) != 800 {
-		t.Fatalf("RelicData 顶层键 = %d，期望 800（与 TS parseRelics 一致）", len(relics))
+	if len(relics) != 840 {
+		t.Fatalf("RelicData 顶层键 = %d，期望 840（与 TS parseRelics 一致）", len(relics))
 	}
 	prime := wantMap(t, m["PrimeData"], "PrimeData")
 	if len(prime) != 0 {

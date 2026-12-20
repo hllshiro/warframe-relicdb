@@ -24,6 +24,23 @@ v2.0.0–v2.4.0 的产物名是 `WarframeRelicDB-v<版本>.exe`，v1.2.x 及更�
 
 ---
 
+## [2.5.4] - 2026-12-20
+
+数据同步到游戏更新 45：遗物 800 → 840，物品 176 → 180，可凑齐 51 → 75。
+
+### 变更
+
+- **数据同步**：`node scripts/sync-data.mjs` 重新抓取 `Module:Void/data`（`data/raw/void-data.lua`）、`Module:DropTables/data`、`Module:Missions/data` 与六个版本模块。新增 40 个遗物（古纪 10 / 前纪 11 / 中纪 8 / 后纪 11），在库遗物 41 → 63（古纪 8→14、前纪 9→15、中纪 9→14、后纪 14→19、安魂 1→1）；新增 4 件物品：Kullervo Prime、Rauta Prime、Vitrica Prime（版本 45）与 Vadarya（1 个部件 Stock，来自 Axi C14）。部件行 607 → 619；有出处的遗物 60 → 82，在库有出处 36 → 58；facets 地图 29 → 31、任务类型 46 → 52；中文名 116 → 116（覆盖率 116/180）。
+- **`cmd/regen/main.go`**：`-fetch` 不带 `-only` 时不再报错（只有 `-only names` 才拒绝联网），可以一步重新抓取 relics + versions 并重算。
+- **`scripts/sync-data.mjs`**：给子进程设 `GOTMPDIR=.tools/gotmp`，避免受限环境里 Go 在 `%TEMP%` 建 work dir 被拒。
+- **`internal/selftest/selftest.go`**：三条 IPC 自检的期望条数改成从内嵌 `relics.json` 的 `stats.totalRelics` / `totalItems` 与 `versions.json` 的 `meta.matched` 读取，不再写死 800/176/162。
+- **分类**：`internal/pipeline/constants.go` 的近战名单补 `Vitrica`（`Vitrica Prime` 归「近战」）。
+- **测试基线**：`internal/app`、`internal/dataset`、`internal/pipeline` 的黄金测试与计数断言更新（840 遗物 / 63 在库 / 777 入库 / 180 物品 / 75 可凑齐 / 165 版本条目 / 60 版本组 / 82 有出处 / 58 在库有出处 / 中文名缺 64）；`scripts/smoke-test.ts` 计数与文案 800→840、41→63、176→180、51→75、607→619。
+- **文档**：`README.md` 与 `references/01/02/06` 的当前计数同步刷新（165/180 版本覆盖、60 个版本 tab、缺中文 64 件 = 52 战甲 + 8 安魂 MOD + `Forma` + 3 件新物品、15 件无版本含 `Vadarya`）。
+- **数据备注**：新 4 件物品在灰机 `data/fixtures/userdict.json`（2026-11-28 快照）里没有中文名；灰机 API 当前对代理与直连、Chrome UA 均返回 Cloudflare 403 人机挑战，快照未更新，按规则保持英文显示。上游 `void-data.lua` 里 Axi C14 的一条 Common 写作 `Item = "Vadarya"`（其他文件名带 `Prime`），按上游原样收录，待上游修正后下次同步自然归一。
+
+---
+
 ## [2.5.3] - 2026-12-05
 
 复制用的中文部件名去掉尾部「蓝图」；Release 改由 CI 发布。

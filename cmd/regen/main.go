@@ -58,7 +58,7 @@ func run(root, only string, fetch bool) error {
 	versionsPath := filepath.Join(dataDir, "versions.json")
 	ctx := context.Background()
 
-	if fetch && (only == "" || only == "names") {
+	if fetch && only == "names" {
 		return fmt.Errorf("-fetch 只对 relics / versions 有意义：中文名快照来自 data/fixtures 与 archive/，不联网")
 	}
 	if fetch && (only == "" || only == "relics") {

@@ -36,6 +36,9 @@ const ENV = {
   GOPATH,
   GOMODCACHE: join(GOPATH, 'pkg', 'mod'),
   GOCACHE: join(TOOLS, 'gocache'),
+  // %TEMP% 在受限环境里对子进程不可写（go 建 work dir 会 Access is denied）；
+  // 和 build-app.mjs / go-env.ps1 一样把临时目录收进仓库。
+  GOTMPDIR: join(TOOLS, 'gotmp'),
   CGO_ENABLED: '0',
   GOFLAGS: '-modcacherw',
   GOPROXY: process.env.GOPROXY || 'https://goproxy.cn,https://proxy.golang.org,direct',

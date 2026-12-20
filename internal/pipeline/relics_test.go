@@ -198,8 +198,8 @@ func TestFixtureCounts(t *testing.T) {
 
 	voidModule := mustParseModule(t, raw[ModuleVoid])
 	relics := wantMap(t, voidModule["RelicData"], "RelicData")
-	if len(relics) != 800 {
-		t.Errorf("RelicData 顶层键 = %d，期望 800", len(relics))
+	if len(relics) != 840 {
+		t.Errorf("RelicData 顶层键 = %d，期望 840", len(relics))
 	}
 
 	drops := mustParseModule(t, raw[ModuleDropTables])
@@ -214,19 +214,19 @@ func TestFixtureCounts(t *testing.T) {
 	if got := len(wantMap(t, drops["Containers"], "DropData.Containers")); got != 52 {
 		t.Errorf("DropData.Containers = %d，期望 52", got)
 	}
-	if got := len(wantMap(t, drops["Missions"], "DropData.Missions")); got != 364 {
-		t.Errorf("DropData.Missions = %d，期望 364", got)
+	if got := len(wantMap(t, drops["Missions"], "DropData.Missions")); got != 388 {
+		t.Errorf("DropData.Missions = %d，期望 388", got)
 	}
 
 	missions := mustParseModule(t, raw[ModuleMissions])
 	if got := len(missions); got != 8 {
 		t.Errorf("MissionData 顶层键 = %d，期望 8", got)
 	}
-	if got := len(wantArray(t, missions["MissionDetails"], "MissionData.MissionDetails")); got != 357 {
-		t.Errorf("MissionData.MissionDetails = %d，期望 357", got)
+	if got := len(wantArray(t, missions["MissionDetails"], "MissionData.MissionDetails")); got != 379 {
+		t.Errorf("MissionData.MissionDetails = %d，期望 379", got)
 	}
-	if got := len(wantMap(t, missions["MissionTypes"], "MissionData.MissionTypes")); got != 60 {
-		t.Errorf("MissionData.MissionTypes = %d，期望 60", got)
+	if got := len(wantMap(t, missions["MissionTypes"], "MissionData.MissionTypes")); got != 67 {
+		t.Errorf("MissionData.MissionTypes = %d，期望 67", got)
 	}
 }
 
@@ -243,18 +243,18 @@ func TestBuildRelicsParityNumbers(t *testing.T) {
 		got, want int
 		expect    int
 	}{
-		{"totalRelics", built.Stats.TotalRelics, golden.Stats.TotalRelics, 800},
-		{"availableRelics", built.Stats.AvailableRelics, golden.Stats.AvailableRelics, 41},
-		{"vaultedRelics", built.Stats.VaultedRelics, golden.Stats.VaultedRelics, 759},
-		{"totalItems", built.Stats.TotalItems, golden.Stats.TotalItems, 176},
-		{"obtainableItems", built.Stats.ObtainableItems, golden.Stats.ObtainableItems, 51},
-		{"relicsWithLocations", built.Stats.RelicsWithLocations, golden.Stats.RelicsWithLocations, 60},
-		{"availableWithLocations", built.Stats.AvailableWithLocations, golden.Stats.AvailableWithLocations, 36},
-		{"facets.planets", len(built.Facets.Planets), len(golden.Facets.Planets), 29},
-		{"facets.missionTypes", len(built.Facets.MissionTypes), len(golden.Facets.MissionTypes), 46},
-		{"cnCoverage.total", built.Meta.CNCoverage.Total, golden.Meta.CNCoverage.Total, 176},
+		{"totalRelics", built.Stats.TotalRelics, golden.Stats.TotalRelics, 840},
+		{"availableRelics", built.Stats.AvailableRelics, golden.Stats.AvailableRelics, 63},
+		{"vaultedRelics", built.Stats.VaultedRelics, golden.Stats.VaultedRelics, 777},
+		{"totalItems", built.Stats.TotalItems, golden.Stats.TotalItems, 180},
+		{"obtainableItems", built.Stats.ObtainableItems, golden.Stats.ObtainableItems, 75},
+		{"relicsWithLocations", built.Stats.RelicsWithLocations, golden.Stats.RelicsWithLocations, 82},
+		{"availableWithLocations", built.Stats.AvailableWithLocations, golden.Stats.AvailableWithLocations, 58},
+		{"facets.planets", len(built.Facets.Planets), len(golden.Facets.Planets), 31},
+		{"facets.missionTypes", len(built.Facets.MissionTypes), len(golden.Facets.MissionTypes), 52},
+		{"cnCoverage.total", built.Meta.CNCoverage.Total, golden.Meta.CNCoverage.Total, 180},
 		{"cnCoverage.translated", built.Meta.CNCoverage.Translated, golden.Meta.CNCoverage.Translated, 116},
-		{"cnCoverage.missing", len(built.Meta.CNCoverage.Missing), len(golden.Meta.CNCoverage.Missing), 60},
+		{"cnCoverage.missing", len(built.Meta.CNCoverage.Missing), len(golden.Meta.CNCoverage.Missing), 64},
 		{"itemCN 非空物品数", countItemCN(built), countItemCN(golden), 116},
 		{"nameCN 保持英文的遗物数", countNameCNSameAsName(built), countNameCNSameAsName(golden), 4},
 	}
@@ -271,10 +271,10 @@ func TestBuildRelicsParityNumbers(t *testing.T) {
 	}
 
 	wantByTier := map[string]dataset.TierStats{
-		"Lith":    {CN: "古纪", Available: 8, Vaulted: 194},
-		"Meso":    {CN: "前纪", Available: 9, Vaulted: 186},
-		"Neo":     {CN: "中纪", Available: 9, Vaulted: 187},
-		"Axi":     {CN: "后纪", Available: 14, Vaulted: 184},
+		"Lith":    {CN: "古纪", Available: 14, Vaulted: 199},
+		"Meso":    {CN: "前纪", Available: 15, Vaulted: 191},
+		"Neo":     {CN: "中纪", Available: 14, Vaulted: 190},
+		"Axi":     {CN: "后纪", Available: 19, Vaulted: 189},
 		"Requiem": {CN: "安魂", Available: 1, Vaulted: 4},
 	}
 	for tier, want := range wantByTier {

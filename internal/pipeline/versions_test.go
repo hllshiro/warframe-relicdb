@@ -101,7 +101,7 @@ func TestBuildVersionsParityNumbers(t *testing.T) {
 	built, itemNames := fixtureVersions(t)
 	golden := loadGoldenVersions(t)
 
-	if got, want := len(itemNames), 176; got != want {
+	if got, want := len(itemNames), 180; got != want {
 		t.Errorf("itemNames = %d，期望 %d", got, want)
 	}
 	cases := []struct {
@@ -109,11 +109,11 @@ func TestBuildVersionsParityNumbers(t *testing.T) {
 		got, want int
 		expect    int
 	}{
-		{"meta.total", built.Meta.Total, golden.Meta.Total, 176},
-		{"meta.matched", built.Meta.Matched, golden.Meta.Matched, 162},
-		{"len(unmatched)", len(built.Meta.Unmatched), len(golden.Meta.Unmatched), 14},
-		{"len(items)", len(built.Items), len(golden.Items), 162},
-		{"len(byVersion)", len(built.Meta.ByVersion), len(golden.Meta.ByVersion), 59},
+		{"meta.total", built.Meta.Total, golden.Meta.Total, 180},
+		{"meta.matched", built.Meta.Matched, golden.Meta.Matched, 165},
+		{"len(unmatched)", len(built.Meta.Unmatched), len(golden.Meta.Unmatched), 15},
+		{"len(items)", len(built.Items), len(golden.Items), 165},
+		{"len(byVersion)", len(built.Meta.ByVersion), len(golden.Meta.ByVersion), 60},
 		{"len(sources)", len(built.Meta.Sources), len(golden.Meta.Sources), 6},
 	}
 	for _, item := range cases {
@@ -128,7 +128,7 @@ func TestBuildVersionsParityNumbers(t *testing.T) {
 		}
 	}
 
-	// unmatched 是 14 个没有 Introduced 的输家，顺序由遗物库物品清单决定。
+	// unmatched 是 15 个没有 Introduced 的输家，顺序由遗物库物品清单决定。
 	if !reflect.DeepEqual(built.Meta.Unmatched, golden.Meta.Unmatched) {
 		t.Errorf("unmatched 不一致：\nGo = %v\nJSON = %v", built.Meta.Unmatched, golden.Meta.Unmatched)
 	}
@@ -138,11 +138,11 @@ func TestBuildVersionsParityNumbers(t *testing.T) {
 
 	// byVersion 前 5 项与后 3 项（数字来自 v1 `scripts/build-versions.ts` 的实际输出，该脚本已删除）。
 	wantFirst := []dataset.VersionCount{
+		{Version: "45", Count: 3},
 		{Version: "44", Count: 3},
 		{Version: "43", Count: 3},
 		{Version: "42.0.6", Count: 3},
 		{Version: "41", Count: 3},
-		{Version: "39.1", Count: 3},
 	}
 	wantLast := []dataset.VersionCount{
 		{Version: "7.10", Count: 1},
@@ -192,12 +192,12 @@ func TestCollectVersionEntryCounts(t *testing.T) {
 	}
 	found := make(map[string]versionEntry, 1024)
 	wantIncrements := map[string]int{
-		ModWarframes:   133,
-		ModPrimaries:   200,
-		ModSecondaries: 156,
-		ModMelee:       250,
+		ModWarframes:   135,
+		ModPrimaries:   202,
+		ModSecondaries: 157,
+		ModMelee:       253,
 		ModArchwing:    50,
-		ModCompanions:  41,
+		ModCompanions:  42,
 	}
 	for _, mod := range versionModules {
 		table, err := ParseModule(raw[mod.page])
@@ -210,7 +210,7 @@ func TestCollectVersionEntryCounts(t *testing.T) {
 			t.Errorf("%s 新增条目 = %d，期望 %d", mod.page, got, want)
 		}
 	}
-	if got, want := len(found), 830; got != want {
+	if got, want := len(found), 839; got != want {
 		t.Errorf("collect 总条目 = %d，期望 %d", got, want)
 	}
 }

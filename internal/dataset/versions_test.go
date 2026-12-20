@@ -18,18 +18,18 @@ func TestVersions(t *testing.T) {
 	if v == nil {
 		t.Fatal("Versions 返回 nil")
 	}
-	// matched=162，不是 total=176：14 个物品在 wiki 数据模块里没有发布版本。
-	if got := len(v.Items); got != 162 {
-		t.Errorf("len(Items) = %d，想要 162", got)
+	// matched=165，不是 total=180：15 个物品在 wiki 数据模块里没有发布版本。
+	if got := len(v.Items); got != 165 {
+		t.Errorf("len(Items) = %d，想要 165", got)
 	}
-	if v.Meta.Matched != 162 {
-		t.Errorf("Meta.Matched = %d，想要 162", v.Meta.Matched)
+	if v.Meta.Matched != 165 {
+		t.Errorf("Meta.Matched = %d，想要 165", v.Meta.Matched)
 	}
-	if v.Meta.Total != 176 {
-		t.Errorf("Meta.Total = %d，想要 176", v.Meta.Total)
+	if v.Meta.Total != 180 {
+		t.Errorf("Meta.Total = %d，想要 180", v.Meta.Total)
 	}
-	if got := len(v.Meta.Unmatched); got != 14 {
-		t.Errorf("len(Meta.Unmatched) = %d，想要 14", got)
+	if got := len(v.Meta.Unmatched); got != 15 {
+		t.Errorf("len(Meta.Unmatched) = %d，想要 15", got)
 	}
 	if v.Meta.GeneratedAt == "" {
 		t.Error("Meta.GeneratedAt 为空")
@@ -93,8 +93,8 @@ func TestVersionsUsesUserDirWhenNewer(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Versions 失败：%v", err)
 	}
-	if got := len(v.Items); got != 163 {
-		t.Errorf("len(Items) = %d，想要 163（用户文件多一条哨兵条目）", got)
+	if got := len(v.Items); got != 166 {
+		t.Errorf("len(Items) = %d，想要 166（用户文件多一条哨兵条目）", got)
 	}
 	if _, ok := v.Items["Sentinel Prime"]; !ok {
 		t.Error("Items 里没有 Sentinel Prime：用户 versions.json 没有被采用")
@@ -117,8 +117,8 @@ func TestVersionsIgnoresOlderUserFile(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Versions 失败：%v", err)
 	}
-	if got := len(v.Items); got != 162 {
-		t.Errorf("len(Items) = %d，想要 162（应回退内嵌 versions.json）", got)
+	if got := len(v.Items); got != 165 {
+		t.Errorf("len(Items) = %d，想要 165（应回退内嵌 versions.json）", got)
 	}
 	if _, ok := v.Items["Sentinel Prime"]; ok {
 		t.Error("Items 里出现了 Sentinel Prime：更旧的用户文件不应被采用")
@@ -147,8 +147,8 @@ func TestVersionsFallsBackOnCorruptUserFile(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Versions 失败：%v", err)
 	}
-	if got := len(v.Items); got != 162 {
-		t.Errorf("len(Items) = %d，想要 162（回退内嵌）", got)
+	if got := len(v.Items); got != 165 {
+		t.Errorf("len(Items) = %d，想要 165（回退内嵌）", got)
 	}
 }
 
@@ -159,7 +159,7 @@ func TestVersionsReloadPicksUpUserFile(t *testing.T) {
 	if err != nil {
 		t.Fatalf("NewStore 失败：%v", err)
 	}
-	if v, err := s.Versions(); err != nil || len(v.Items) != 162 {
+	if v, err := s.Versions(); err != nil || len(v.Items) != 165 {
 		t.Fatalf("初次加载版本索引异常：items=%d err=%v", len(v.Items), err)
 	}
 
@@ -171,8 +171,8 @@ func TestVersionsReloadPicksUpUserFile(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Reload 后 Versions 失败：%v", err)
 	}
-	if got := len(v.Items); got != 163 {
-		t.Errorf("Reload 后 len(Items) = %d，想要 163（用上新写的用户文件）", got)
+	if got := len(v.Items); got != 166 {
+		t.Errorf("Reload 后 len(Items) = %d，想要 166（用上新写的用户文件）", got)
 	}
 }
 
@@ -208,14 +208,14 @@ func TestReloadKeepsRelicsWhenVersionsMissing(t *testing.T) {
 	if got := s.Revision(); got != beforeRev+1 {
 		t.Errorf("Revision = %d，期望 %d（遗物数据仍应重新加载）", got, beforeRev+1)
 	}
-	if d := s.Dataset(); d == nil || len(d.Relics) != 800 {
+	if d := s.Dataset(); d == nil || len(d.Relics) != 840 {
 		t.Fatalf("遗物数据没有生效：Dataset=%v", d)
 	}
 	v, verr := s.Versions()
 	if verr != nil {
 		t.Fatalf("版本索引应保留上一份，实际报错：%v", verr)
 	}
-	if got := len(v.Items); got != 162 {
-		t.Errorf("保留的版本索引 len(Items) = %d，想要 162", got)
+	if got := len(v.Items); got != 165 {
+		t.Errorf("保留的版本索引 len(Items) = %d，想要 165", got)
 	}
 }

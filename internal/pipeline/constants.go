@@ -107,7 +107,7 @@ var melee = newSet(
 	"Dual Kamas", "Dual Keres", "Dual Zoren", "Destreza", "Fragor", "Furax",
 	"Guandao", "Gunsen", "Karyst", "Ninkondi", "Okina", "Pangolin", "Quassus",
 	"Redeemer", "Silva & Aegis", "Tatsu", "Tipedo", "Volnus", "Cobra & Crane",
-	"Skana", "War", "Hate", "Broken",
+	"Skana", "War", "Hate", "Broken", "Vitrica",
 )
 
 // secondary 是已知副武器（手枪类）。
